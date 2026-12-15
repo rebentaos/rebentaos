@@ -93,10 +93,46 @@ if (pauCard) {
   const summary = document.createElement('button'); summary.type='button'; summary.setAttribute('aria-expanded','false');
   const label = document.createElement('span');
   const bio = document.createElement('p');
-  bio.dataset.ca = "Un dels fundadors dels Rebentaos. Es creu guapo i ho és. És un noi molt sexy (menys triomfs que la Penya). Es creu el protagonista de la pel·lícula i ni la seva família sap qui és, però igualment se l’estima.";
-  bio.dataset.es = "Uno de los fundadores de los Rebentaos. Se cree guapo y lo es. Es un tío muy sexy (menos triunfos que la Penya). Se cree el protagonista de la película y ni su familia sabe quién es, pero igualmente se le quiere.";
+  bio.dataset.ca = "Un dels fundadors dels Rebentaos. Es creu guapo i, per desgràcia, ho és. Un noi molt sexy, encara que amb menys triomfs que la Penya. Es pensa que és el protagonista de la pel·lícula, però ni la seva pròpia família sap qui és. Tot i així, se l'estima igualment.";
+  bio.dataset.es = "Uno de los fundadores de los Rebentaos. Se cree guapo y, por desgracia, lo es. Un tío muy sexy, aunque con menos triunfos que la Penya. Se cree el protagonista de la película, pero ni su propia familia sabe quién es. Aun así, se le quiere igualmente.";
   function updateMemberLabel(){label.dataset.ca=details.open?'Menys informació':'Més informació';label.dataset.es=details.open?'Menos información':'Más información';label.textContent=label.dataset[document.documentElement.lang];}
   const panel=document.createElement('div'); panel.className='member-panel'; const inner=document.createElement('div'); inner.className='member-panel-inner'; inner.append(bio); panel.append(inner); panel.id='pau-bio'; panel.inert=true; summary.setAttribute('aria-controls',panel.id); summary.append(label); details.append(summary,panel); pauCard.append(details);
   bio.textContent=bio.dataset[document.documentElement.lang]; updateMemberLabel(); summary.addEventListener('click',()=>{details.open=!details.open; details.classList.toggle('is-open',details.open); summary.setAttribute('aria-expanded',String(details.open)); panel.inert=!details.open; updateMemberLabel();});
 }
 const pauStyle=document.createElement("style");pauStyle.textContent=".member-photo.pau-photo{transform:none;object-position:center}";document.head.append(pauStyle);
+
+const bielCard = [...document.querySelectorAll('#members .member')].find(card => card.querySelector('b')?.textContent === 'Biel');
+if (bielCard) {
+  const avatar = bielCard.querySelector('.avatar');
+  const photo = document.createElement('img');
+  photo.src = 'assets/biel.webp'; photo.alt = 'Biel'; photo.className = 'member-photo biel-photo'; photo.loading = 'lazy';
+  avatar.replaceChildren(photo);
+  const details = document.createElement('div'); details.open = false; details.className = 'member-details';
+  const summary = document.createElement('button'); summary.type='button'; summary.setAttribute('aria-expanded','false');
+  const label = document.createElement('span');
+  const bio = document.createElement('p');
+  bio.dataset.ca = "Un dels fundadors dels Rebentaos. És un espècimen humà de dubtosa estabilitat mental, amb una obsessió preocupant per fer-se el guapo. El nano pensa que serà pilot, però acabarà sent un espantador de noies professional.";
+  bio.dataset.es = "Uno de los fundadores de los Rebentaos. Es un espécimen humano de dudosa estabilidad mental, con una obsesión preocupante por hacerse el guapo. El chaval piensa que será piloto, pero acabará siendo un espantador de chicas profesional.";
+  function updateMemberLabel(){label.dataset.ca=details.open?'Menys informació':'Més informació';label.dataset.es=details.open?'Menos información':'Más información';label.textContent=label.dataset[document.documentElement.lang];}
+  const panel=document.createElement('div'); panel.className='member-panel'; const inner=document.createElement('div'); inner.className='member-panel-inner'; inner.append(bio); panel.append(inner); panel.id='biel-bio'; panel.inert=true; summary.setAttribute('aria-controls',panel.id); summary.append(label); details.append(summary,panel); bielCard.append(details);
+  bio.textContent=bio.dataset[document.documentElement.lang]; updateMemberLabel(); summary.addEventListener('click',()=>{details.open=!details.open; details.classList.toggle('is-open',details.open); summary.setAttribute('aria-expanded',String(details.open)); panel.inert=!details.open; updateMemberLabel();});
+}
+
+const gabrielCard = [...document.querySelectorAll('#members .member')].find(card => card.querySelector('b')?.textContent === 'Gabriel');
+if (gabrielCard) {
+  const avatar = gabrielCard.querySelector('.avatar');
+  const photo = document.createElement('img');
+  photo.src = 'assets/gabriel.webp'; photo.alt = 'Gabriel'; photo.className = 'member-photo gabriel-photo'; photo.loading = 'lazy';
+  avatar.replaceChildren(photo);
+  const details = document.createElement('div'); details.open = false; details.className = 'member-details';
+  const summary = document.createElement('button'); summary.type='button'; summary.setAttribute('aria-expanded','false');
+  const label = document.createElement('span');
+  const bio = document.createElement('p');
+  bio.dataset.ca = "Un noi de dubtosa estabilitat emocional que estudia Dret perquè algú haurà de defensar-lo quan iniciï una rave il·legal amb zazza a la línia 3 del metro de Barcelona. És un romàntic incomprès (perquè no l’estima ningú) i filòsof de barra de bar. Ha sobreviscut a l’Estartit, FM, Vinaròs i Madrid, tot i que encara no se sap ben bé com.";
+  bio.dataset.es = "Un chico de dudosa estabilidad emocional que estudia Derecho porque alguien tendrá que defenderlo cuando inicie una rave ilegal con zazza en la línea 3 del metro de Barcelona. Es un romántico incomprendido (porque no lo quiere nadie) y filósofo de barra de bar. Ha sobrevivido a l’Estartit, FM, Vinaròs y Madrid, aunque todavía no se sabe muy bien cómo.";
+  function updateMemberLabel(){label.dataset.ca=details.open?'Menys informació':'Més informació';label.dataset.es=details.open?'Menos información':'Más información';label.textContent=label.dataset[document.documentElement.lang];}
+  const panel=document.createElement('div'); panel.className='member-panel'; const inner=document.createElement('div'); inner.className='member-panel-inner'; inner.append(bio); panel.append(inner); panel.id='gabriel-bio'; panel.inert=true; summary.setAttribute('aria-controls',panel.id); summary.append(label); details.append(summary,panel); gabrielCard.append(details);
+  bio.textContent=bio.dataset[document.documentElement.lang]; updateMemberLabel(); summary.addEventListener('click',()=>{details.open=!details.open; details.classList.toggle('is-open',details.open); summary.setAttribute('aria-expanded',String(details.open)); panel.inert=!details.open; updateMemberLabel();});
+}
+
+const newMemberStyle=document.createElement("style");newMemberStyle.textContent=".member-photo.biel-photo,.member-photo.gabriel-photo{transform:none;object-position:center}";document.head.append(newMemberStyle);
