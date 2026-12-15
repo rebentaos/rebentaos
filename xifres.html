@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ca"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rebentaos en xifres | Rebentaos</title>
+<meta name="description" content="Les estadístiques dels Rebentaos: YouTube, Twitch i les nostres sèries.">
+<link rel="canonical" href="https://rebentaos.github.io/rebentaos/xifres.html">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="menu.css">
+<style>
+.stats-main{max-width:1200px;margin:auto;padding:44px 5% 60px}
+.stats-main h1{font-size:clamp(38px,5.7vw,72px);margin:0 0 12px}
+.stats-summary{color:#76545c;margin:0 0 32px}
+.stats-main section{padding:0;margin:0 0 34px}
+.stats-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--muted);padding-bottom:10px;margin-bottom:16px}
+.stats-heading h2{font-size:25px;margin:0;color:var(--wine);display:flex;gap:12px;align-items:center}
+.stats-heading h2 img{height:28px;width:28px;object-fit:contain}
+.stats-heading a{font-size:13px;font-weight:700;color:var(--wine)}
+.stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.stat-card{background:#fffaf4;border:1px solid var(--muted);border-radius:13px;padding:21px 19px;min-width:0;box-shadow:0 4px 14px #350b1708}
+.stat-card dd{font-weight:950;letter-spacing:-.05em;line-height:1.04;font-size:clamp(25px,3.8vw,48px);margin:3px 0 8px;color:var(--wine);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.stat-card dt{color:#79505b;font-size:14px;font-weight:650}
+.stat-card.primary{background:var(--wine);border-color:var(--wine)}
+.stat-card.primary dd,.stat-card.primary dt{color:var(--pearl)}
+.stats-grid dl{margin:0;display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.stats-note{font-size:12px;color:#79505b;margin:10px 0 0}
+.rank-list{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.rank-card{display:grid;grid-template-columns:32px 120px minmax(0,1fr) auto;align-items:center;gap:14px;background:#fffaf4;border:1px solid var(--muted);border-radius:10px;padding:10px;text-decoration:none}
+.rank-card:hover{border-color:var(--wine);box-shadow:0 4px 14px #350b1710}
+.rank-number{font-weight:900;color:var(--wine);font-size:20px;text-align:center}
+.rank-card img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;display:block;background:var(--dark)}
+.rank-title{font-size:14px;font-weight:750;line-height:1.3;overflow-wrap:anywhere}
+.rank-count{text-align:right;font-size:14px;font-weight:800;color:var(--wine)}
+.rank-count span{display:block;font-size:11px;font-weight:500;color:#79505b}
+.twitch-panel{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fffaf4;border:1px solid var(--muted);border-radius:13px;padding:18px 20px;flex-wrap:wrap}
+.twitch-state{font-weight:850;font-size:21px;display:flex;align-items:center;gap:9px}
+.twitch-state:before{content:"";width:10px;height:10px;border-radius:50%;background:#a99a96;display:inline-block}
+.twitch-state[data-live="true"]:before{background:#d6283d;box-shadow:0 0 0 4px #d6283d25}
+.twitch-panel .btn{font-size:13px;padding:9px 14px}
+.twitch-detail{color:#79505b;margin:4px 0 0;font-size:14px}
+@media(max-width:700px){.stats-main{padding:25px 4% 40px}.stats-main h1{font-size:36px}.stats-summary{font-size:13px;margin-bottom:22px}.stats-main section{margin-bottom:25px}.stats-heading h2{font-size:20px}.stats-heading a{font-size:11px}.stats-grid{gap:7px}.stat-card{padding:13px 8px;border-radius:9px}.stat-card dt{font-size:10px;line-height:1.25}.stat-card dd{font-size:clamp(17px,5.4vw,25px)}.rank-card{grid-template-columns:20px 76px minmax(0,1fr) auto;gap:7px;padding:8px}.rank-title{font-size:11px}.rank-number{font-size:15px}.rank-count{font-size:11px}.rank-count span{font-size:9px}.twitch-panel{padding:13px}.twitch-state{font-size:17px}}
+@media(max-width:350px){.rank-card{grid-template-columns:15px 64px minmax(0,1fr)}.rank-count{grid-column:3;text-align:left}.stat-card dd{font-size:16px}}
+</style></head>
+<body data-page="stats"><header><a class="brand" href="index.html#inici">REBENTAOS<span> EST. 2025</span></a><nav><a href="index.html#inici" data-ca="Inici" data-es="Inicio">Inici</a><a href="index.html#contingut" data-ca="Contingut" data-es="Contenido">Contingut</a><a href="index.html#videos" data-ca="Últims vídeos" data-es="Últimos vídeos">Últims vídeos</a><a href="index.html#integrants" data-ca="Integrants" data-es="Integrantes">Integrants</a><a href="index.html#esdeveniments" data-ca="Pròxims esdeveniments" data-es="Próximos eventos">Pròxims esdeveniments</a><a href="index.html#historia" data-ca="Història" data-es="Historia">Història</a></nav><select id="lang" aria-label="Idioma"><option value="ca">CAT</option><option value="es">ESP</option></select></header>
+<main class="stats-main">
+<h1 data-ca="Rebentaos en xifres" data-es="Rebentaos en cifras">Rebentaos en xifres</h1>
+<p class="stats-summary" data-ca="Les xifres de la nostra comunitat i les nostres aventures." data-es="Las cifras de nuestra comunidad y nuestras aventuras.">Les xifres de la nostra comunitat i les nostres aventures.</p>
+<section><div class="stats-heading"><h2><img src="assets/youtube.png" alt="">YouTube</h2><a href="https://www.youtube.com/@8REBENTAOS" target="_blank" rel="noopener noreferrer" data-ca="Visita el canal ↗" data-es="Visita el canal ↗">Visita el canal ↗</a></div>
+<div class="stats-grid">
+<dl class="stat-card primary"><dt data-ca="Subscriptors" data-es="Suscriptores">Subscriptors</dt><dd id="subscribers">—</dd></dl>
+<dl class="stat-card"><dt data-ca="Visualitzacions totals" data-es="Visualizaciones totales">Visualitzacions totals</dt><dd id="views">—</dd></dl>
+<dl class="stat-card"><dt data-ca="Vídeos públics" data-es="Vídeos públicos">Vídeos públics</dt><dd id="uploads">—</dd></dl>
+</div><p id="yt-update" class="stats-note" role="status"></p></section>
+<section><div class="stats-heading"><h2 data-ca="El grup" data-es="El grupo">El grup</h2></div>
+<div class="stats-grid">
+<dl class="stat-card"><dt data-ca="Integrants" data-es="Integrantes">Integrants</dt><dd>8</dd></dl>
+<dl class="stat-card"><dt data-ca="Edicions" data-es="Ediciones">Edicions</dt><dd id="seasons">—</dd></dl>
+<dl class="stat-card"><dt data-ca="Vídeos de les sèries" data-es="Vídeos de las series">Vídeos de les sèries</dt><dd id="episodes">—</dd></dl>
+</div><p class="stats-note" data-ca="Inclou els episodis i els tràilers del catàleg." data-es="Incluye los episodios y los tráilers del catálogo.">Inclou els episodis i els tràilers del catàleg.</p></section>
+<section><div class="stats-heading"><h2 data-ca="Els més vistos de les sèries" data-es="Los más vistos de las series">Els més vistos de les sèries</h2><a href="series.html" data-ca="Totes les sèries ↗" data-es="Todas las series ↗">Totes les sèries ↗</a></div>
+<ol id="ranking" class="rank-list"></ol><p id="ranking-status" class="stats-note" role="status"></p></section>
+<section><div class="stats-heading"><h2><img src="assets/twitch.png" alt="">Twitch</h2></div>
+<div class="twitch-panel"><div><div class="twitch-state" id="twitch-state">—</div><p id="twitch-detail" class="twitch-detail"></p></div><a class="btn" href="https://www.twitch.tv/rebentaos_gayming" target="_blank" rel="noopener noreferrer" data-ca="Visita el canal ↗" data-es="Visita el canal ↗">Visita el canal ↗</a></div></section>
+</main><footer><b>REBENTAOS — EST. 2025</b><a href="index.html" data-ca="Torna a l'inici" data-es="Volver al inicio">Torna a l'inici</a></footer>
+<script src="menu.js"></script><script src="xifres.js"></script></body></html>
