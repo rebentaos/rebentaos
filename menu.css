@@ -1,10 +1,12 @@
 /* Menú lateral compartit */
 header .brand-group{display:flex;align-items:center;gap:12px;min-width:0}
-.menu-toggle,.drawer-close{display:grid;place-items:center;flex:none;width:40px;height:40px;border:1px solid #f5f0e855;border-radius:8px;background:transparent;color:var(--pearl);cursor:pointer;padding:8px}
-.menu-toggle:hover,.drawer-close:hover{background:#ffffff18}
+.drawer-close{display:grid;place-items:center;flex:none;width:40px;height:40px;border:1px solid #f5f0e855;border-radius:8px;background:transparent;color:var(--pearl);cursor:pointer;padding:8px}
+.drawer-close:hover{background:#ffffff18}
+.menu-toggle{display:grid;place-items:center;flex:none;width:40px;height:40px;border:0;border-radius:0;background:transparent;color:var(--pearl);cursor:pointer;padding:0;box-shadow:none;appearance:none}
+.menu-toggle:hover{color:#d8b7c3}
 .menu-toggle:focus-visible,.drawer-close:focus-visible,.drawer a:focus-visible{outline:2px solid #f5f0e8;outline-offset:3px}
-.menu-toggle .hamburger{display:grid;gap:5px;width:20px}
-.hamburger i{height:2px;background:currentColor;border-radius:2px;display:block}
+.menu-toggle .hamburger{display:grid;grid-template-columns:26px;grid-template-rows:repeat(3,3px);gap:5px;width:26px;height:19px;align-content:center}
+.menu-toggle .hamburger i{width:26px;height:3px;min-width:26px;background:currentColor;border-radius:2px;display:block;margin:0;padding:0;transform:none}
 .drawer{position:fixed;inset:0 auto 0 0;margin:0;width:min(340px,88vw);height:100%;max-width:none;max-height:none;box-sizing:border-box;border:0;padding:24px;background:var(--dark);color:var(--pearl);overflow-y:auto;box-shadow:16px 0 45px #0004}
 .drawer::backdrop{background:#1b070db0;backdrop-filter:blur(3px)}
 .drawer[open]{animation:drawerIn .28s ease-out}
@@ -25,9 +27,16 @@ body:has(.drawer[open]){overflow:hidden}
 .season-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--muted);padding-bottom:10px;margin-bottom:18px}
 .season-head h2{margin:0;color:var(--wine)}
 .season-head span{font-size:14px;color:#79505b}
-.series-main .video-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:900px}
+.series-main .video-grid{grid-template-columns:repeat(5,minmax(0,1fr));max-width:none;gap:14px}
 .series-main .video-card{display:flex;flex-direction:column;min-width:0}
-.series-main .video-info{flex:1}
+.series-main .video-info{flex:1;padding:12px}
+.series-main .video-info h3{font-size:.89rem;line-height:1.35;margin-bottom:8px}
+.series-main .video-info span{font-size:.75rem}
+.series-main .video-play{padding:6px 12px;border-radius:8px}
+.series-main .catalog-status{font-size:.85rem;color:#79505b;margin:0 0 16px}
+@media(max-width:1100px){.series-main .video-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:850px){.series-main .video-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.series-main .video-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.series-main .video-info{padding:9px}.series-main .video-info h3{font-size:.76rem}}
 .series-main .video-info h3{overflow-wrap:anywhere}
 .series-main .channel-link{display:inline-block}
 @media(max-width:850px){header .brand-group{gap:8px}}
