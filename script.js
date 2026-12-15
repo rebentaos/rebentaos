@@ -9,3 +9,30 @@ function updateCountdown(){
  document.getElementById('countdown-ended').hidden=remaining!==0;
 }
 updateCountdown();setInterval(updateCountdown,1000);
+
+// Actualització automàtica dels últims vídeos; conserva el contingut original si falla.
+async function refreshVideos() {
+  const grid = document.querySelector('#videos .video-grid');
+  const template = grid?.querySelector('.video-card');
+  if (!template) return;
+  try {
+    const response = await fetch('https://raw.githubusercontent.com/rebentaos/rebentaos/main/videos.json', {cache: 'no-store'});
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const videos = await response.json();
+    if (!Array.isArray(videos) || videos.length < 5 || !videos.slice(0,5).every(v => v && /^[A-Za-z0-9_-]{11}$/.test(v.id) && typeof v.title === 'string' && v.title.trim())) return;
+    const cards = videos.slice(0,5).map(v => {
+      const card = template.cloneNode(true);
+      card.href = 'https://www.youtube.com/watch?v=' + v.id;
+      card.querySelector('img').src = 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg';
+      card.querySelector('h3').textContent = v.title.trim();
+      const cta = card.querySelector('[data-ca]');
+      cta.textContent = cta.dataset[document.documentElement.lang === 'es' ? 'es' : 'ca'];
+      return card;
+    });
+    grid.replaceChildren(...cards);
+  } catch (error) {
+    console.warn('No s’han pogut actualitzar els vídeos:', error);
+  }
+}
+refreshVideos();
+setInterval(refreshVideos, 300000);
