@@ -122,7 +122,8 @@ jobs:
 
                   # Todos los episodios identificados, incluso si duran menos de 3 minutos.
                   season = re.search(r"\bREBENTAOS\s*[-–—:]?\s*(\d+)\b", title, re.I)
-                  if season or duration > 180:
+                  first_season = re.search(r"^AMETLLA\b.*#\s*\d+", title, re.I)
+                  if season or first_season or duration > 180:
                       if "REBENTAOS AWARDS" not in title.upper():
                           catalog.append(item)
 
