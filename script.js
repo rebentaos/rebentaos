@@ -136,3 +136,23 @@ if (gabrielCard) {
 }
 
 const newMemberStyle=document.createElement("style");newMemberStyle.textContent=".member-photo.biel-photo,.member-photo.gabriel-photo{transform:none;object-position:center}";document.head.append(newMemberStyle);
+
+const genisCard = [...document.querySelectorAll('#members .member')].find(card => card.querySelector('b')?.textContent === 'Genís');
+if (genisCard) {
+  const avatar = genisCard.querySelector('.avatar');
+  const photo = document.createElement('img');
+  photo.src = 'assets/genis.webp'; photo.alt = 'Genís'; photo.className = 'member-photo genis-photo'; photo.loading = 'lazy';
+  avatar.replaceChildren(photo);
+  const details = document.createElement('div'); details.open = false; details.className = 'member-details';
+  const summary = document.createElement('button'); summary.type='button'; summary.setAttribute('aria-expanded','false');
+  const label = document.createElement('span');
+  const bio = document.createElement('p');
+  bio.dataset.ca = "Un dels fundadors dels Rebentaos. Un ésser humà amb una estranya por al sexe femení, encara que molt feminista. Encara no se sap com no s'ha convertit en cérvol de tant Jägermeister que beu (està al límit de l'addicció). No intenta fer-se el guapo ni el sexi, ja que no serviria de res: continuaria sent igual de pringat. Un clar exemple d'un bon rebentao.";
+  bio.dataset.es = "Uno de los fundadores de los Rebentaos. Un ser humano con un extraño miedo al sexo femenino, aunque muy feminista. Todavía no se sabe cómo no se ha convertido en ciervo de tanto Jägermeister que bebe (está al límite de la adicción). No intenta hacerse el guapo ni el sexy, ya que no serviría de nada: seguiría siendo igual de pringado. Un claro ejemplo de un buen rebentao.";
+  function updateMemberLabel(){label.dataset.ca=details.open?'Menys informació':'Més informació';label.dataset.es=details.open?'Menos información':'Más información';label.textContent=label.dataset[document.documentElement.lang];}
+  const panel=document.createElement('div'); panel.className='member-panel'; const inner=document.createElement('div'); inner.className='member-panel-inner'; inner.append(bio); panel.append(inner); panel.id='genis-bio'; panel.inert=true; summary.setAttribute('aria-controls',panel.id); summary.append(label); details.append(summary,panel); genisCard.append(details);
+  bio.textContent=bio.dataset[document.documentElement.lang]; updateMemberLabel(); summary.addEventListener('click',()=>{details.open=!details.open; details.classList.toggle('is-open',details.open); summary.setAttribute('aria-expanded',String(details.open)); panel.inert=!details.open; updateMemberLabel();});
+}
+
+
+const genisStyle=document.createElement("style");genisStyle.textContent=".member-photo.genis-photo{transform:none;object-position:center}";document.head.append(genisStyle);
