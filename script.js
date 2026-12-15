@@ -1,4 +1,4 @@
-const names=['Norbert','Biel','Gabriel','Martí','Victor','Alfonso','Pau','Genís'];for(const name of names){const card=document.createElement('article');card.className='member';const avatar=document.createElement('div');avatar.className='avatar';avatar.textContent=name[0];const label=document.createElement('b');label.textContent=name;card.append(avatar,label);document.querySelector('#members').append(card)}const selector=document.querySelector('#lang');function language(lang){document.documentElement.lang=lang;document.querySelectorAll('[data-ca]').forEach(el=>el.textContent=el.dataset[lang]);selector.value=lang;try{localStorage.setItem('rebentaos-lang',lang)}catch{}}selector.addEventListener('change',()=>language(selector.value));let saved='ca';try{saved=localStorage.getItem('rebentaos-lang')||'ca'}catch{}language(saved==='es'?'es':'ca');
+const names=['Norbert','Biel','Gabriel','Martí','Víctor','Alfonso','Pau','Genís'];for(const name of names){const card=document.createElement('article');card.className='member';const avatar=document.createElement('div');avatar.className='avatar';avatar.textContent=name[0];const label=document.createElement('b');label.textContent=name;card.append(avatar,label);document.querySelector('#members').append(card)}const selector=document.querySelector('#lang');function language(lang){document.documentElement.lang=lang;document.querySelectorAll('[data-ca]').forEach(el=>el.textContent=el.dataset[lang]);selector.value=lang;try{localStorage.setItem('rebentaos-lang',lang)}catch{}}selector.addEventListener('change',()=>language(selector.value));let saved='ca';try{saved=localStorage.getItem('rebentaos-lang')||'ca'}catch{}language(saved==='es'?'es':'ca');
 
 const awardsDate = Date.parse('2027-01-04T22:00:00+01:00');
 function updateCountdown(){
@@ -62,4 +62,23 @@ if (twitchCard) {
     try{const response=await fetch('https://raw.githubusercontent.com/rebentaos/rebentaos/main/twitch.json',{cache:'no-store'});if(!response.ok)throw Error('HTTP '+response.status);const data=await response.json();if(typeof data.live!=='boolean')throw Error('Invalid status');renderTwitch(data);}catch{renderTwitch(null);}
   }
   refreshTwitch();setInterval(refreshTwitch,60000);
+}
+
+// Fitxes dels integrants
+const victorCard = [...document.querySelectorAll('#members .member')].find(card => card.querySelector('b')?.textContent === 'Víctor');
+if (victorCard) {
+  const avatar = victorCard.querySelector('.avatar');
+  const photo = document.createElement('img');
+  photo.src = 'assets/victor.webp'; photo.alt = 'Víctor'; photo.className = 'member-photo'; photo.loading = 'lazy';
+  avatar.replaceChildren(photo);
+  const details = document.createElement('details'); details.className = 'member-details';
+  const summary = document.createElement('summary');
+  const label = document.createElement('span');
+  const bio = document.createElement('p');
+  bio.dataset.ca = "Un noi chill de collons que llegeix llibres de literatura feminista, no beu alcohol, va al gimnàs i fa 1,94 m d’alçada. L’exemple per excel·lència que fa que els Rebentaos no siguin uns rebentaos.";
+  bio.dataset.es = "Un tío chill de cojones que lee libros de literatura feminista, no bebe alcohol, va al gimnasio y mide 1,94 m. El ejemplo por excelencia que hace que los Rebentaos no sean unos rebentaos.";
+  function updateMemberLabel(){label.dataset.ca=details.open?'Menys informació':'Més informació';label.dataset.es=details.open?'Menos información':'Más información';label.textContent=label.dataset[document.documentElement.lang];}
+  summary.append(label); details.append(summary,bio); victorCard.append(details);
+  bio.textContent=bio.dataset[document.documentElement.lang]; updateMemberLabel(); details.addEventListener('toggle',updateMemberLabel);
+  const style=document.createElement('style'); style.textContent=`#members{align-items:start}.member-photo{width:100%;height:100%;object-fit:cover;object-position:50% 27%;border-radius:50%;border:3px solid var(--wine);display:block}.member .avatar{overflow:hidden}.member-details{margin-top:12px}.member-details summary{cursor:pointer;background:var(--wine);color:var(--pearl);border-radius:7px;padding:8px 5px;font-size:.85rem;font-weight:700;list-style:none}.member-details summary::-webkit-details-marker{display:none}.member-details summary::after{content:' ▾'}.member-details[open] summary::after{content:' ▴'}.member-details p{font-size:.9rem;line-height:1.5;text-align:left;overflow-wrap:anywhere;margin:12px 0 0}.member-details summary:focus-visible{outline:2px solid var(--wine);outline-offset:3px}@media(max-width:700px){.member-details summary{font-size:.72rem}.member-details p{font-size:.78rem}}`; document.head.append(style);
 }
