@@ -55,9 +55,11 @@ jobs:
           playlist = channel["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
 
           videos = []
+          catalog = []
+          seen = set()
           token = None
 
-          while len(videos) < 5:
+          while True:
               params = {
                   "part": "contentDetails",
                   "playlistId": playlist,
@@ -94,8 +96,9 @@ jobs:
                   title = v["snippet"]["title"]
                   duration = seconds(v["contentDetails"]["duration"])
 
-                  if duration <= 180:
+                  if vid in seen:
                       continue
+                  seen.add(vid)
 
                   if "VOTA REBENTAOS AWARDS" in title.upper():
                       continue
@@ -106,15 +109,22 @@ jobs:
                   if v["snippet"]["liveBroadcastContent"] != "none":
                       continue
 
-                  videos.append({
+                  item = {
                       "id": vid,
                       "title": title,
                       "url": f"https://www.youtube.com/watch?v={vid}",
-                      "thumbnail": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"
-                  })
+                      "thumbnail": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",
+                      "publishedAt": v["snippet"]["publishedAt"]
+                  }
 
-                  if len(videos) == 5:
-                      break
+                  if duration > 180 and len(videos) < 5:
+                      videos.append({k: item[k] for k in ("id", "title", "url", "thumbnail")})
+
+                  # Todos los episodios identificados, incluso si duran menos de 3 minutos.
+                  season = re.search(r"\bREBENTAOS\s*[-–—:]?\s*(\d+)\b", title, re.I)
+                  if season or duration > 180:
+                      if "REBENTAOS AWARDS" not in title.upper():
+                          catalog.append(item)
 
               token = uploads.get("nextPageToken")
 
@@ -127,13 +137,16 @@ jobs:
           with open("videos.json", "w", encoding="utf-8") as f:
               json.dump(videos, f, ensure_ascii=False, indent=2)
 
-          print("Cinco videos actualizados correctamente")
+          with open("series.json", "w", encoding="utf-8") as f:
+              json.dump(catalog, f, ensure_ascii=False, indent=2)
+
+          print(f"Cinco videos actualizados y {len(catalog)} videos en el catálogo")
           PY
 
       - name: Guardar cambios
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add videos.json
+          git add videos.json series.json
           git diff --cached --quiet || git commit -m "Actualizar videos de YouTube"
           git push
