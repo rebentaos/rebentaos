@@ -36,3 +36,30 @@ async function refreshVideos() {
 }
 refreshVideos();
 setInterval(refreshVideos, 300000);
+
+// Estat de Twitch, sense exposar credencials.
+const twitchCard = document.querySelector('.social-card[href="https://www.twitch.tv/rebentaos_gayming"]');
+if (twitchCard) {
+  const style = document.createElement('style');
+  style.textContent = `.twitch-state{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.72rem;font-weight:800;line-height:1.3;margin:4px 0}.twitch-dot{width:8px;height:8px;border-radius:50%;background:#999;flex:none}.twitch-state.is-live .twitch-dot{background:#e53935;animation:twitchPulse 1.5s infinite}.twitch-state.is-live{color:inherit}.twitch-title{font-size:.8rem;overflow-wrap:anywhere;margin:2px 0 6px}@keyframes twitchPulse{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.twitch-dot{animation:none!important}}`;
+  document.head.append(style);
+  const status = document.createElement('div'); status.className='twitch-state'; status.setAttribute('role','status');
+  const dot = document.createElement('span'); dot.className='twitch-dot'; dot.setAttribute('aria-hidden','true');
+  const label = document.createElement('span'); status.append(dot,label);
+  const title = document.createElement('div'); title.className='twitch-title'; title.hidden=true;
+  const handle = twitchCard.querySelector('.social-handle'); handle.after(status,title);
+  const cta = twitchCard.querySelector('.social-cta');
+  function translated(el,ca,es){el.dataset.ca=ca;el.dataset.es=es;el.textContent=el.dataset[document.documentElement.lang==='es'?'es':'ca'];}
+  function renderTwitch(data){
+    const live=data?.live===true, offline=data?.live===false;
+    status.classList.toggle('is-live',live);
+    translated(label,live?'EN DIRECTE':offline?'FORA DE LÍNIA':'Estat no disponible',live?'EN DIRECTO':offline?'FUERA DE LÍNEA':'Estado no disponible');
+    title.textContent=live&&typeof data.title==='string'?data.title:'';title.hidden=!title.textContent;
+    translated(cta,live?'Veure directe ↗':'Veure canal ↗',live?'Ver directo ↗':'Ver canal ↗');
+  }
+  renderTwitch(null);
+  async function refreshTwitch(){
+    try{const response=await fetch('https://raw.githubusercontent.com/rebentaos/rebentaos/main/twitch.json',{cache:'no-store'});if(!response.ok)throw Error('HTTP '+response.status);const data=await response.json();if(typeof data.live!=='boolean')throw Error('Invalid status');renderTwitch(data);}catch{renderTwitch(null);}
+  }
+  refreshTwitch();setInterval(refreshTwitch,60000);
+}
