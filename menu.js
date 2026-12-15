@@ -1,0 +1,49 @@
+(() => {
+  const header = document.querySelector('header');
+  const brand = header?.querySelector('.brand');
+  if (!brand) return;
+  const standalone = document.body.dataset.page === 'series';
+  const base = standalone ? 'index.html' : '';
+  const group = document.createElement('div');
+  group.className = 'brand-group';
+  brand.before(group);
+  const toggle = document.createElement('button');
+  toggle.type = 'button'; toggle.className='menu-toggle';
+  toggle.setAttribute('aria-controls','site-drawer'); toggle.setAttribute('aria-expanded','false');
+  toggle.innerHTML='<span class="hamburger" aria-hidden="true"><i></i><i></i><i></i></span>';
+  group.append(toggle,brand);
+  const drawer = document.createElement('dialog');
+  drawer.id='site-drawer'; drawer.className='drawer'; drawer.setAttribute('aria-label','Menú');
+  const links=[
+    ['#inici','Inici','Inicio','M3 10 12 3l9 7v11h-6v-7H9v7H3z'],
+    ['series.html','Sèries','Series','M3 8h18v13H3z M3 8l2-5 16 3-2 2 M8 4l2 4 M15 5l2 3'],
+    ['#contingut','Contingut','Contenido','M4 5h16v14H4z M10 9l5 3-5 3z'],
+    ['#videos','Últims vídeos','Últimos vídeos','M4 5h16v14H4z M10 9l5 3-5 3z'],
+    ['#integrants','Integrants','Integrantes','M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M22 21v-2a4 4 0 0 0-3-4 M16 3a4 4 0 0 1 0 8'],
+    ['#esdeveniments','Pròxims esdeveniments','Próximos eventos','M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18'],
+    ['#awards','Rebentaos Awards','Rebentaos Awards','M7 3h10v7a5 5 0 0 1-10 0z M7 5H3v4a4 4 0 0 0 4 4 M17 5h4v4a4 4 0 0 1-4 4 M12 15v5 M7 21h10'],
+    ['#historia','Història','Historia','M3 12a9 9 0 1 0 3-7 M3 3v5h5 M12 7v5l3 2']
+  ];
+  drawer.innerHTML='<div class="drawer-head"><a class="brand" href="'+base+'#inici">REBENTAOS<span> EST. 2025</span></a><button type="button" class="drawer-close" aria-label="Tancar menú">✕</button></div><nav aria-label="Menú">'+links.map(([href,ca,es,path])=>'<a href="'+(href[0]==='#'?base+href:href)+'"'+(standalone&&href==='series.html'?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg><span data-ca="'+ca+'" data-es="'+es+'">'+ca+'</span><span class="drawer-arrow" aria-hidden="true">›</span></a>').join('')+'</nav>';
+  document.body.append(drawer);
+  const close=drawer.querySelector('.drawer-close');
+  const lang=document.querySelector('#lang');
+  function sync(){
+    const l=document.documentElement.lang==='es'?'es':'ca';
+    toggle.setAttribute('aria-label',l==='es'?'Abrir menú':'Obrir menú');
+    close.setAttribute('aria-label',l==='es'?'Cerrar menú':'Tancar menú');
+    if(standalone){document.querySelectorAll('[data-ca]').forEach(el=>el.textContent=el.dataset[l]);}
+    else{drawer.querySelectorAll('[data-ca]').forEach(el=>el.textContent=el.dataset[l]);}
+  }
+  if(standalone){
+    let saved='ca';try{saved=localStorage.getItem('rebentaos-lang')||'ca'}catch{}
+    document.documentElement.lang=saved==='es'?'es':'ca';lang.value=document.documentElement.lang;
+    lang.addEventListener('change',()=>{document.documentElement.lang=lang.value;try{localStorage.setItem('rebentaos-lang',lang.value)}catch{}sync();});
+  }else{lang?.addEventListener('change',sync);}
+  sync();
+  toggle.addEventListener('click',()=>{drawer.showModal();toggle.setAttribute('aria-expanded','true');close.focus();});
+  close.addEventListener('click',()=>drawer.close());
+  drawer.addEventListener('click',e=>{if(e.target===drawer){const r=drawer.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)drawer.close();}else if(e.target.closest('a'))drawer.close();});
+  drawer.addEventListener('close',()=>{toggle.setAttribute('aria-expanded','false');toggle.focus({preventScroll:true});});
+})();
+
