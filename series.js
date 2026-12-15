@@ -4,7 +4,26 @@
   const lang = document.querySelector('#lang');
   if (!root || !status) return;
   const seasonPattern = /\bREBENTAOS\s*[-–—:]?\s*(\d+)\b/i;
-  const knownLabels = { 6: ['Edició FM','Edición FM'], 5: ['Vinaròs','Vinaròs'] };
+  const firstSeasonPattern = /^AMETLLA\b.*#\s*\d+/iu;
+  const knownLabels = {
+    1: ['Ametlla de Mar','Ametlla de Mar'],
+    2: ['Madrid','Madrid'],
+    3: ['Estartit','Estartit'],
+    4: ['Ametlla de Mar (part 2)','Ametlla de Mar (parte 2)'],
+    5: ['Vinaròs','Vinaròs'],
+    6: ['Edició FM','Edición FM']
+  };
+  function seasonNumber(title) {
+    const match = title.match(seasonPattern);
+    return match ? Number(match[1]) : firstSeasonPattern.test(title) ? 1 : null;
+  }
+  function episodeOrder(a,b) {
+    const aTrailer = /tr[aàá]iler/i.test(a.title), bTrailer = /tr[aàá]iler/i.test(b.title);
+    if(aTrailer !== bTrailer) return aTrailer ? -1 : 1;
+    const aNum = a.title.match(/#\s*(\d+)/), bNum = b.title.match(/#\s*(\d+)/);
+    if(aNum && bNum) return Number(aNum[1]) - Number(bNum[1]);
+    return String(a.publishedAt||'').localeCompare(String(b.publishedAt||''));
+  }
   const make = (tag, cls, content) => {
     const node = document.createElement(tag);
     if (cls) node.className = cls;
@@ -63,9 +82,8 @@
       for(const v of data) {
         if(!v || !/^[\w-]{11}$/.test(v.id) || typeof v.title !== 'string' || seen.has(v.id)) continue;
         seen.add(v.id);
-        const match = v.title.match(seasonPattern);
-        if(match) {
-          const key = Number(match[1]);
+        const key = seasonNumber(v.title);
+        if(key !== null) {
           if(!groups.has(key)) groups.set(key,[]);
           groups.get(key).push(v);
         } else others.push(v);
@@ -73,7 +91,7 @@
       if(!groups.size && !others.length) throw new Error('Empty catalogue');
       const fragment = document.createDocumentFragment();
       for(const n of [...groups.keys()].sort((a,b)=>b-a)) {
-        const items = groups.get(n).sort((a,b)=>String(a.publishedAt||'').localeCompare(String(b.publishedAt||'')));
+        const items = groups.get(n).sort(episodeOrder);
         fragment.append(section(items,n));
       }
       if(others.length) fragment.append(section(others,null));
