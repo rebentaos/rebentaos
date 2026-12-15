@@ -11,39 +11,123 @@ permissions:
 jobs:
   actualizar:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
-      - name: Obtener videos
+      - name: Obtener videos de YouTube
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: |
           python3 <<'PY'
-          import urllib.request
-          import xml.etree.ElementTree as ET
+          import os
           import json
+          import re
+          import urllib.request
+          import urllib.parse
 
-          url = "https://www.youtube.com/feeds/videos.xml?channel_id=UCDS4FxMOqNVoZkriMrbiziA"
-          root = ET.fromstring(urllib.request.urlopen(url, timeout=30).read())
+          KEY = os.environ["YOUTUBE_API_KEY"]
+          CHANNEL = "UCDS4FxMOqNVoZkriMrbiziA"
 
-          ns = {
-              "atom": "http://www.w3.org/2005/Atom",
-              "yt": "http://www.youtube.com/xml/schemas/2015"
-          }
+          def api(endpoint, **params):
+              params["key"] = KEY
+              url = "https://www.googleapis.com/youtube/v3/" + endpoint
+              url += "?" + urllib.parse.urlencode(params)
+              with urllib.request.urlopen(url, timeout=30) as response:
+                  return json.load(response)
+
+          def seconds(duration):
+              match = re.fullmatch(
+                  r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?",
+                  duration
+              )
+              if not match:
+                  return 0
+              h, m, s = [int(x or 0) for x in match.groups()]
+              return h * 3600 + m * 60 + s
+
+          channel = api(
+              "channels",
+              part="contentDetails",
+              id=CHANNEL
+          )
+
+          playlist = channel["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
 
           videos = []
-          for entry in root.findall("atom:entry", ns)[:5]:
-              vid = entry.find("yt:videoId", ns).text
-              videos.append({
-                  "id": vid,
-                  "title": entry.find("atom:title", ns).text,
-                  "url": f"https://www.youtube.com/watch?v={vid}",
-                  "thumbnail": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"
-              })
+          token = None
 
-          if not videos:
-              raise RuntimeError("No se encontraron videos")
+          while len(videos) < 5:
+              params = {
+                  "part": "contentDetails",
+                  "playlistId": playlist,
+                  "maxResults": 50
+              }
+
+              if token:
+                  params["pageToken"] = token
+
+              uploads = api("playlistItems", **params)
+
+              ids = [
+                  item["contentDetails"]["videoId"]
+                  for item in uploads["items"]
+              ]
+
+              if not ids:
+                  break
+
+              details = api(
+                  "videos",
+                  part="snippet,contentDetails,status",
+                  id=",".join(ids)
+              )
+
+              by_id = {v["id"]: v for v in details["items"]}
+
+              for vid in ids:
+                  v = by_id.get(vid)
+
+                  if not v:
+                      continue
+
+                  title = v["snippet"]["title"]
+                  duration = seconds(v["contentDetails"]["duration"])
+
+                  if duration <= 180:
+                      continue
+
+                  if "VOTA REBENTAOS AWARDS" in title.upper():
+                      continue
+
+                  if v["status"]["privacyStatus"] != "public":
+                      continue
+
+                  if v["snippet"]["liveBroadcastContent"] != "none":
+                      continue
+
+                  videos.append({
+                      "id": vid,
+                      "title": title,
+                      "url": f"https://www.youtube.com/watch?v={vid}",
+                      "thumbnail": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"
+                  })
+
+                  if len(videos) == 5:
+                      break
+
+              token = uploads.get("nextPageToken")
+
+              if not token:
+                  break
+
+          if len(videos) < 5:
+              raise RuntimeError("No se encontraron cinco videos validos")
 
           with open("videos.json", "w", encoding="utf-8") as f:
               json.dump(videos, f, ensure_ascii=False, indent=2)
+
+          print("Cinco videos actualizados correctamente")
           PY
 
       - name: Guardar cambios
