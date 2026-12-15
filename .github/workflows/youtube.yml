@@ -21,6 +21,7 @@ jobs:
         run: |
           python3 <<'PY'
           import os
+          from datetime import datetime, timezone
           import json
           import re
           import urllib.request
@@ -48,7 +49,7 @@ jobs:
 
           channel = api(
               "channels",
-              part="contentDetails",
+              part="contentDetails,statistics",
               id=CHANNEL
           )
 
@@ -56,6 +57,7 @@ jobs:
 
           videos = []
           catalog = []
+          ranked = []
           seen = set()
           token = None
 
@@ -81,7 +83,7 @@ jobs:
 
               details = api(
                   "videos",
-                  part="snippet,contentDetails,status",
+                  part="snippet,contentDetails,status,statistics",
                   id=",".join(ids)
               )
 
@@ -126,6 +128,10 @@ jobs:
                   if season or first_season or duration > 180:
                       if "REBENTAOS AWARDS" not in title.upper():
                           catalog.append(item)
+                          if season or first_season:
+                              count = v.get("statistics", {}).get("viewCount")
+                              if count is not None:
+                                  ranked.append({**item, "views": int(count)})
 
               token = uploads.get("nextPageToken")
 
@@ -141,6 +147,22 @@ jobs:
           with open("series.json", "w", encoding="utf-8") as f:
               json.dump(catalog, f, ensure_ascii=False, indent=2)
 
+          channel_stats = channel["items"][0].get("statistics", {})
+          def stat(name):
+              value = channel_stats.get(name)
+              return int(value) if value is not None else None
+
+          ranked.sort(key=lambda item: (-item["views"], item["id"]))
+          stats = {
+              "updatedAt": datetime.now(timezone.utc).isoformat(),
+              "subscribers": None if channel_stats.get("hiddenSubscriberCount") else stat("subscriberCount"),
+              "views": stat("viewCount"),
+              "uploads": stat("videoCount"),
+              "topVideos": ranked[:3]
+          }
+          with open("youtube-stats.json", "w", encoding="utf-8") as f:
+              json.dump(stats, f, ensure_ascii=False, indent=2)
+
           print(f"Cinco videos actualizados y {len(catalog)} videos en el catálogo")
           PY
 
@@ -148,6 +170,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add videos.json series.json
+          git add videos.json series.json youtube-stats.json
           git diff --cached --quiet || git commit -m "Actualizar videos de YouTube"
+          git pull --rebase origin main
           git push
+

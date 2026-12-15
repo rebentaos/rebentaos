@@ -58,6 +58,7 @@ jobs:
               "live": bool(streams),
               "title": streams[0]["title"] if streams else "",
               "game": streams[0]["game_name"] if streams else "",
+              "viewers": streams[0].get("viewer_count") if streams else None,
               "url": "https://www.twitch.tv/rebentaos_gayming"
           }
 
@@ -77,3 +78,4 @@ jobs:
             git pull --rebase origin main
             git push
           fi
+
