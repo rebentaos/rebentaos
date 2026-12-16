@@ -61,3 +61,11 @@ html[data-theme="dark"] .quiz-banner{background:linear-gradient(120deg,#391322,#
 
 .quiz-main [data-focus],.quiz-feedback{scroll-margin-top:110px}
 @media(max-width:850px){.quiz-main [data-focus],.quiz-feedback{scroll-margin-top:15px}}
+
+
+/* Targeta personalitzada del resultat i alternativa de compartició manual. */
+.quiz-share-fallback{margin:18px auto 0;max-width:400px;padding:13px;border:1px solid var(--muted);border-radius:12px}
+.quiz-share-preview{display:block;width:100%;height:auto;border-radius:8px;aspect-ratio:1;object-fit:contain}
+.quiz-share-options{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
+.quiz-share-options .quiz-btn{font-size:13px;padding:9px 13px}
+html[data-theme="dark"] .quiz-share-fallback{border-color:var(--night-border)}

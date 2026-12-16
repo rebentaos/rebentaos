@@ -162,15 +162,96 @@
   function rank(){
     return score===10?t('REBENTAO DE L’ANY','REBENTAO DEL AÑO'):score>=8?t('Autèntic Rebentao','Auténtico Rebentao'):score>=5?t('Rebentao en pràctiques','Rebentao en prácticas'):t('Decepció de l’any','Decepción del año');
   }
-  async function share(){
-    const url='https://rebentaos.github.io/rebentaos/quiz.html';
-    const message=t('He aconseguit '+score+'/10 al Quiz Rebentaos! '+rank()+'. Em pots superar?','¡He conseguido '+score+'/10 en el Quiz Rebentaos! '+rank()+'. ¿Puedes superarme?');
-    const status=app.querySelector('.quiz-status');
+  function resultPhrase(){
+    if(score===10)return t('No sabem si felicitar-te o preocupar-nos.','No sabemos si felicitarte o preocuparnos.');
+    if(score>=8)return t('Ja pots demanar la nacionalitat rebentao.','Ya puedes pedir la nacionalidad rebentao.');
+    if(score>=5)return t('Aprovat pels pèls. No et flipis.','Aprobado por los pelos. No te flipes.');
+    return t('Quina decepció. Torna a mirar les sèries.','Qué decepción. Vuelve a ver las series.');
+  }
+  const quizUrl='https://rebentaos.github.io/rebentaos/quiz.html';
+  function shareMessage(){
+    return t('He aconseguit '+score+'/10 al Quiz Rebentaos! '+rank()+'. Em pots superar?','¡He conseguido '+score+'/10 en el Quiz Rebentaos! '+rank()+'. ¿Puedes superarme?')+'\n'+quizUrl;
+  }
+  let cachedShareCard=null;
+  function drawShareCard(){
+    const canvas=el('canvas');
+    canvas.width=1080;canvas.height=1080;
+    const ctx=canvas.getContext('2d');
+    if(!ctx)throw Error('Canvas unavailable');
+    const gradient=ctx.createLinearGradient(0,0,1080,1080);
+    gradient.addColorStop(0,'#350b17');gradient.addColorStop(.6,'#600d25');gradient.addColorStop(1,'#79263e');
+    ctx.fillStyle=gradient;ctx.fillRect(0,0,1080,1080);
+    ctx.strokeStyle='#c891a0';ctx.lineWidth=2;ctx.strokeRect(38,38,1004,1004);
+    ctx.fillStyle='#edb8c5';ctx.fillRect(38,38,110,5);ctx.fillRect(932,1037,110,5);
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    function line(text,y,size,color,weight=700,italic=false,max=880){
+      ctx.font=(italic?'italic ':'')+weight+' '+size+'px Arial, sans-serif';
+      while(ctx.measureText(text).width>max&&size>16){size--;ctx.font=(italic?'italic ':'')+weight+' '+size+'px Arial, sans-serif';}
+      ctx.fillStyle=color;ctx.fillText(text,540,y);
+    }
+    function paragraph(text,y,size,color,maxWidth=790){
+      ctx.font='600 '+size+'px Arial, sans-serif';
+      const lines=[];let current='';
+      for(const word of text.split(/\s+/)){const trial=current?current+' '+word:word;if(current&&ctx.measureText(trial).width>maxWidth){lines.push(current);current=word;}else current=trial;}
+      if(current)lines.push(current);
+      lines.forEach((v,i)=>line(v,y+(i-(lines.length-1)/2)*(size+14),size,color,600,false,maxWidth));
+    }
+    line('REBENTAOS.',114,63,'#f5f0e8',900,true);
+    line(t('RESULTAT DEL QUIZ','RESULTADO DEL QUIZ'),197,29,'#e5b7c5',700);
+    ctx.strokeStyle='#b7788a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(405,242);ctx.lineTo(675,242);ctx.stroke();
+    line(score+'/10',393,220,'#f5f0e8',900,true,890);
+    // Ten segments show exactly how many questions were answered correctly.
+    for(let i=0;i<10;i++){ctx.fillStyle=i<score?'#f5f0e8':'#9b5367';ctx.fillRect(180+i*73,532,63,12);}
+    line(rank(),642,63,'#f5f0e8',900,false,895);
+    paragraph(resultPhrase(),744,42,'#edc9d2');
+    ctx.strokeStyle='#b7788a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(120,855);ctx.lineTo(960,855);ctx.stroke();
+    line(t('Em pots superar?','¿Puedes superarme?'),911,42,'#f5f0e8',800);
+    line('rebentaos.github.io/rebentaos/quiz.html',971,30,'#edc9d2',600);
+    const dataUrl=canvas.toDataURL('image/png');
+    let file=null;
     try{
-      if(navigator.share){await navigator.share({title:'Quiz Rebentaos',text:message,url});return;}
-      if(navigator.clipboard){await navigator.clipboard.writeText(message+' '+url);status.textContent=t('Resultat copiat!','¡Resultado copiado!');return;}
+      const data=atob(dataUrl.split(',')[1]);
+      const bytes=Uint8Array.from(data,c=>c.charCodeAt(0));
+      file=new File([bytes],'rebentaos-quiz-'+score+'-de-10.png',{type:'image/png'});
+    }catch{}
+    return {dataUrl,file,filename:'rebentaos-quiz-'+score+'-de-10.png'};
+  }
+  function getShareCard(){
+    const key=score+'-'+(es()?'es':'ca');
+    if(cachedShareCard?.key===key)return cachedShareCard;
+    try{cachedShareCard={key,...drawShareCard()};return cachedShareCard;}
+    catch(error){console.warn('No s’ha pogut generar la imatge del quiz:',error);return null;}
+  }
+  function downloadImage(card){
+    if(!card)return;
+    const a=el('a');a.href=card.dataUrl;a.download=card.filename;
+    document.body.append(a);a.click();a.remove();
+  }
+  function showShareFallback(card){
+    app.querySelector('.quiz-share-fallback')?.remove();
+    const status=app.querySelector('.quiz-status');
+    if(!status)return;
+    status.textContent=card?t('El teu navegador no permet adjuntar imatges directament. Descarrega-la i adjunta-la a WhatsApp.','Tu navegador no permite adjuntar imágenes directamente. Descárgala y adjúntala a WhatsApp.'):t('No s’ha pogut crear la imatge. Pots compartir el resultat com a text.','No se ha podido crear la imagen. Puedes compartir el resultado como texto.');
+    const panel=el('div','quiz-share-fallback');
+    if(card){
+      const image=el('img','quiz-share-preview');image.src=card.dataUrl;image.alt=t('Resultat del quiz: ','Resultado del quiz: ')+score+'/10. '+rank()+'. '+resultPhrase();image.width=1080;image.height=1080;panel.append(image);
+    }
+    const actions=el('div','quiz-share-options');
+    if(card)actions.append(action(t('Descarrega la imatge','Descargar la imagen'),()=>downloadImage(card)));
+    const whatsapp=el('a','btn outline quiz-btn',t('Obre WhatsApp ↗','Abrir WhatsApp ↗'));whatsapp.href='https://wa.me/?text='+encodeURIComponent(shareMessage());whatsapp.target='_blank';whatsapp.rel='noopener noreferrer';actions.append(whatsapp);
+    panel.append(actions);status.after(panel);
+  }
+  async function share(){
+    // The PNG was prepared when the result appeared, so native sharing is invoked
+    // directly during the user's click (before any asynchronous work).
+    const card=getShareCard();
+    try{
+      if(card?.file&&navigator.share&&navigator.canShare?.({files:[card.file]})){
+        await navigator.share({files:[card.file],title:'Quiz Rebentaos',text:shareMessage()});
+        return;
+      }
     }catch(error){if(error.name==='AbortError')return;}
-    status.textContent=t('Copia aquest resultat:','Copia este resultado:');app.querySelector('.quiz-share-text')?.remove();const text=el('textarea','quiz-share-text');text.readOnly=true;text.value=message+' '+url;status.after(text);text.select();
+    showShareFallback(card);
   }
   function render(moveFocus=false){
     const wrapper=el('div');
@@ -205,9 +286,10 @@
       else{a.append(el('span',''));}
       const n=action(position===round.length-1?t('Veure resultat','Ver resultado'):t('Següent pregunta →','Siguiente pregunta →'),next);n.disabled=selected===null;a.append(n);c.append(a);wrapper.append(c);
     }else{
+      getShareCard();
       wrapper.append(banner(t('Resultat final','Resultado final')));
       const c=el('div','quiz-content quiz-result');
-      c.append(el('div','quiz-result-score',score+'/10'),el('h2','quiz-result-title',rank()),el('p','',score===10?t('No sabem si felicitar-te o preocupar-nos.','No sabemos si felicitarte o preocuparnos.'):t('Encara et queden uns quants vídeos per veure.','Todavía te quedan unos cuantos vídeos por ver.')));
+      c.append(el('div','quiz-result-score',score+'/10'),el('h2','quiz-result-title',rank()),el('p','',resultPhrase()));
       if(newRecord)c.append(el('p','',t('Nou rècord personal!','¡Nuevo récord personal!')));
       c.append(record());
       const a=el('div','quiz-actions');a.append(action(t('Torna a jugar','Volver a jugar'),start),action(t('Comparteix el resultat','Compartir resultado'),share,true));c.append(a);
@@ -218,4 +300,5 @@
   document.querySelector('#lang')?.addEventListener('change',()=>render());
   render();
 })();
+
 
