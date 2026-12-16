@@ -156,3 +156,24 @@ if (genisCard) {
 
 
 const genisStyle=document.createElement("style");genisStyle.textContent=".member-photo.genis-photo{transform:none;object-position:center}";document.head.append(genisStyle);
+
+
+const alfonsoCard = [...document.querySelectorAll('#members .member')].find(card => card.querySelector('b')?.textContent === 'Alfonso');
+if (alfonsoCard) {
+  const avatar = alfonsoCard.querySelector('.avatar');
+  const photo = document.createElement('img');
+  photo.src = 'assets/alfonso.webp'; photo.alt = 'Alfonso'; photo.className = 'member-photo alfonso-photo'; photo.loading = 'lazy';
+  avatar.replaceChildren(photo);
+  const details = document.createElement('div'); details.open = false; details.className = 'member-details';
+  const summary = document.createElement('button'); summary.type='button'; summary.setAttribute('aria-expanded','false');
+  const label = document.createElement('span');
+  const bio = document.createElement('p');
+  bio.dataset.ca = "Estudiant d’Administració i Finances, enemic número 1 de la comptabilitat. Rang de Campió al Rocket League (segons ell). Amb 1,80 m d’alçada, és un defensor oficial dels drets de les dones i de les compreses gratuïtes. Amant del català, tot i que el 95 % del seu vocabulari són insults. Persona extremadament amable amb tothom, fins i tot amb gent que no s’ho mereix. Un exemple a seguir per a la societat.";
+  bio.dataset.es = "Estudiante de Administración y Finanzas, enemigo número 1 de la contabilidad. Rango de Campeón en Rocket League (según él). Con 1,80 m de altura, es un defensor oficial de los derechos de las mujeres y de las compresas gratuitas. Amante del catalán, aunque el 95 % de su vocabulario son insultos. Persona extremadamente amable con todo el mundo, incluso con quienes no se lo merecen. Un ejemplo a seguir para la sociedad.";
+  function updateMemberLabel(){label.dataset.ca=details.open?'Menys informació':'Més informació';label.dataset.es=details.open?'Menos información':'Más información';label.textContent=label.dataset[document.documentElement.lang];}
+  const panel=document.createElement('div'); panel.className='member-panel'; const inner=document.createElement('div'); inner.className='member-panel-inner'; inner.append(bio); panel.append(inner); panel.id='alfonso-bio'; panel.inert=true; summary.setAttribute('aria-controls',panel.id); summary.append(label); details.append(summary,panel); alfonsoCard.append(details);
+  bio.textContent=bio.dataset[document.documentElement.lang]; updateMemberLabel(); summary.addEventListener('click',()=>{details.open=!details.open; details.classList.toggle('is-open',details.open); summary.setAttribute('aria-expanded',String(details.open)); panel.inert=!details.open; updateMemberLabel();});
+}
+
+
+const alfonsoStyle=document.createElement("style");alfonsoStyle.textContent=".member-photo.alfonso-photo{inset:auto;left:-51%;top:-26%;width:152%;height:152%;max-width:none;object-fit:cover;object-position:50% 34%;transform:none;border-radius:0}";document.head.append(alfonsoStyle);
