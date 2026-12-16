@@ -50,8 +50,6 @@
     $('tw-followers').textContent = n(tw?.followers);
     $('tw-subs').textContent = n(tw?.subscribers);
     $('tw-viewers').textContent = n(tw?.live === false ? 0 : tw?.viewers);
-    $('tw-vods').textContent = n(tw?.vods);
-    $('tw-views').textContent = n(tw?.vodViews);
     const notes = [];
     if (!Number.isFinite(tw?.followers) || !Number.isFinite(tw?.subscribers)) notes.push(t('Seguidors o subscripcions pendents d’autoritzar.','Seguidores o suscripciones pendientes de autorizar.'));
     if (tw?.followersSource === 'manual' || tw?.subscribersSource === 'manual') notes.push(t('Algunes xifres s’actualitzen manualment.','Algunas cifras se actualizan manualmente.'));
