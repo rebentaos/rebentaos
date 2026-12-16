@@ -177,3 +177,22 @@ if (alfonsoCard) {
 
 
 const alfonsoStyle=document.createElement("style");alfonsoStyle.textContent=".member-photo.alfonso-photo{inset:auto;left:-51%;top:-26%;width:152%;height:152%;max-width:none;object-fit:cover;object-position:50% 34%;transform:none;border-radius:0}";document.head.append(alfonsoStyle);
+
+
+const norbertCard = [...document.querySelectorAll('#members .member')].find(card => card.querySelector('b')?.textContent === 'Norbert');
+if (norbertCard) {
+  const avatar = norbertCard.querySelector('.avatar');
+  const photo = document.createElement('img');
+  photo.src = 'assets/norbert.webp'; photo.alt = 'Norbert'; photo.className = 'member-photo norbert-photo'; photo.loading = 'lazy';
+  avatar.replaceChildren(photo);
+  const details = document.createElement('div'); details.open = false; details.className = 'member-details';
+  const summary = document.createElement('button'); summary.type='button'; summary.setAttribute('aria-expanded','false');
+  const label = document.createElement('span');
+  const bio = document.createElement('p');
+  bio.dataset.ca = "Un dels fundadors dels Rebentaos. La seva primera intervenció va ser dient «cala flys». Avui dia se'l coneix com el creador dels balls de les raves il·legals. És un jugador que es veu poc, ja que es passa tot el dia al laboratori de química, però, quan surt, es converteix en el vertader «loco con la peca». El més català del grup i defensor de la terra.";
+  bio.dataset.es = "Uno de los fundadores de los Rebentaos. Su primera intervención fue diciendo «cala flys». Hoy en día se le conoce como el creador de los bailes de las raves ilegales. Es un jugador al que se ve poco, ya que se pasa todo el día en el laboratorio de química, pero, cuando sale, se convierte en el verdadero «loco con la peca». El más catalán del grupo y defensor de la tierra.";
+  function updateMemberLabel(){label.dataset.ca=details.open?'Menys informació':'Més informació';label.dataset.es=details.open?'Menos información':'Más información';label.textContent=label.dataset[document.documentElement.lang];}
+  const panel=document.createElement('div'); panel.className='member-panel'; const inner=document.createElement('div'); inner.className='member-panel-inner'; inner.append(bio); panel.append(inner); panel.id='norbert-bio'; panel.inert=true; summary.setAttribute('aria-controls',panel.id); summary.append(label); details.append(summary,panel); norbertCard.append(details);
+  bio.textContent=bio.dataset[document.documentElement.lang]; updateMemberLabel(); summary.addEventListener('click',()=>{details.open=!details.open; details.classList.toggle('is-open',details.open); summary.setAttribute('aria-expanded',String(details.open)); panel.inert=!details.open; updateMemberLabel();});
+}
+const norbertStyle=document.createElement('style');norbertStyle.textContent='.member-photo.norbert-photo{inset:auto;left:-73%;top:-68%;width:165%;height:auto;max-width:none;transform:none;border-radius:0}';document.head.append(norbertStyle);
