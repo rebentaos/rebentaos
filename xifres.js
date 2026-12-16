@@ -47,10 +47,22 @@
     const live=tw?.live===true;
     $('twitch-state').dataset.live=String(live);
     $('twitch-state').textContent= typeof tw?.live!=='boolean'?t('Estat no disponible','Estado no disponible'):live?t('En directe','En directo'):t('Fora de directe','Fuera de directo');
+    $('tw-followers').textContent = n(tw?.followers);
+    $('tw-subs').textContent = n(tw?.subscribers);
+    $('tw-viewers').textContent = n(tw?.live === false ? 0 : tw?.viewers);
+    $('tw-vods').textContent = n(tw?.vods);
+    $('tw-views').textContent = n(tw?.vodViews);
+    const notes = [];
+    if (!Number.isFinite(tw?.followers) || !Number.isFinite(tw?.subscribers)) notes.push(t('Seguidors o subscripcions pendents d’autoritzar.','Seguidores o suscripciones pendientes de autorizar.'));
+    if (tw?.followersSource === 'manual' || tw?.subscribersSource === 'manual') notes.push(t('Algunes xifres s’actualitzen manualment.','Algunas cifras se actualizan manualmente.'));
+    $('tw-stats-note').textContent = notes.join(' ');
     $('twitch-detail').textContent=live?[tw.title,typeof tw.viewers==='number'?n(tw.viewers)+' '+t('espectadors','espectadores'):''].filter(Boolean).join(' · '):'';
   }
   async function get(key,path) {
-    try {const response=await fetch(path,{cache:'no-store'});if(!response.ok)throw Error('not available');state[key]=await response.json();} catch {}
+    const urls = key === 'twitch' ? ['https://raw.githubusercontent.com/rebentaos/rebentaos/main/twitch.json',path] : [path];
+    for (const url of urls) {
+      try {const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw Error('not available');state[key]=await response.json();break;} catch {}
+    }
     render();
   }
   document.querySelector('#lang')?.addEventListener('change',render);
@@ -60,3 +72,4 @@
   get('twitch','twitch.json');
   setInterval(()=>get('twitch','twitch.json'),60000);
 })();
+
