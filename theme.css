@@ -1,0 +1,50 @@
+/* Shared theme switch: the original light theme remains unchanged. */
+.header-controls{display:flex;align-items:center;gap:10px;flex:none}
+.theme-toggle{display:grid;place-items:center;width:36px;height:36px;flex:none;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;color:inherit;cursor:pointer}
+.theme-toggle:hover{background:#ffffff16;border-color:#ffffff30}
+.theme-toggle:focus-visible{outline:2px solid #f5f0e8;outline-offset:3px}
+.theme-toggle svg{width:21px;height:21px;display:block}
+.theme-toggle .theme-sun{display:none}
+html[data-theme="dark"] .theme-toggle .theme-moon{display:none}
+html[data-theme="dark"] .theme-toggle .theme-sun{display:block}
+@media(max-width:700px){header .header-controls{grid-column:2;grid-row:1;gap:5px;justify-self:end}.theme-toggle{width:32px;height:32px}.theme-toggle svg{width:19px;height:19px}}
+
+/* Dark mode — burgundy and warm pearl accents. */
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --night-bg:#1a1015;
+  --night-section:#22121a;
+  --night-card:#2e1822;
+  --night-border:#573440;
+  --night-text:#f5eae7;
+  --night-muted:#cdb5be;
+  --night-accent:#edafc4;
+  --night-button:#8e2447;
+}
+html[data-theme="dark"] body{background:var(--night-bg);color:var(--night-text)}
+html[data-theme="dark"] header,html[data-theme="dark"] footer,html[data-theme="dark"] .drawer{background:#290e19;color:var(--night-text)}
+html[data-theme="dark"] header{box-shadow:0 1px 0 var(--night-border)}
+html[data-theme="dark"] header select{background:#432333;color:var(--night-text);border:1px solid var(--night-border)}
+html[data-theme="dark"] .hero{background:linear-gradient(125deg,#21111a 30%,#48192b)}
+html[data-theme="dark"] .hero img{box-shadow:12px 12px 0 #74253e}
+html[data-theme="dark"] #integrants{background:var(--night-section)}
+html[data-theme="dark"] #historia{background:var(--night-bg)}
+html[data-theme="dark"] :is(.cards a,.member,.panel,.social-card,.video-card,.history-event,.stat-card,.rank-card,.twitch-panel){background:var(--night-card);border-color:var(--night-border);box-shadow:0 6px 20px #0002;color:var(--night-text)}
+html[data-theme="dark"] :is(h1,h1 span,small,.year,.social-arrow,.social-card h3,.video-info h3,.video-info span,.season-head h2,#historia h2,.history-timeline-heading h3,.history-event h3,.history-today h3,.history-playlist-cta,.stats-heading h2,.stats-heading a,.stat-card dd,.rank-number,.rank-count){color:var(--night-accent)}
+html[data-theme="dark"] :is(.social-intro,.social-tag,.social-handle,.social-description,.series-intro,.season-head span,.catalog-status,.history-timeline-heading p,.history-date,.stats-summary,.stat-card dt,.stats-note,.rank-count span,.twitch-detail){color:var(--night-muted)}
+html[data-theme="dark"] :is(.season-head,.stats-heading,.history-today){border-color:var(--night-border)}
+html[data-theme="dark"] .history-event{border-top-color:#a34c6b}
+html[data-theme="dark"] :is(.social-card:hover,.rank-card:hover){border-color:#a34c6b}
+html[data-theme="dark"] :is(.btn,.social-cta,.member-details button){background:var(--night-button);border-color:var(--night-button);color:#fff4f4}
+html[data-theme="dark"] .btn.outline{background:transparent;color:var(--night-accent);border-color:#ba6382}
+html[data-theme="dark"] .social-icon{background:#f5f0e8;border-color:#d8c1ba}
+html[data-theme="dark"] .avatar{background:#76233e;color:#fff4f4}
+html[data-theme="dark"] .member .avatar:has(.member-photo){border-color:#a34c6b}
+html[data-theme="dark"] .awards-panel{background:linear-gradient(125deg,#3b1323,#6b1a36);color:var(--night-text);border:1px solid #86435b}
+html[data-theme="dark"] .awards-btn{background:#f5f0e8;color:#350b17;border-color:#f5f0e8}
+html[data-theme="dark"] .history-origin{background:linear-gradient(120deg,#391322,#531b31);border:1px solid #714156}
+html[data-theme="dark"] .stat-card.primary{background:#70213c;border-color:#a34c6b}
+html[data-theme="dark"] .stat-card.primary :is(dd,dt){color:#fff4f4}
+html[data-theme="dark"] :is(a,select,button):focus-visible{outline-color:var(--night-accent)}
+html[data-theme="dark"] .history-event:focus-within{outline-color:var(--night-accent)}
+@media(max-width:700px){html[data-theme="dark"] .hero img{box-shadow:5px 5px 0 #74253e}}
