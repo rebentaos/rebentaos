@@ -3,7 +3,7 @@
   const brand = header?.querySelector('.brand');
   if (!brand) return;
   const page = document.body.dataset.page;
-  const standalone = page === 'series' || page === 'stats' || page === 'contact' || page === 'map';
+  const standalone = page === 'series' || page === 'stats' || page === 'contact' || page === 'map' || page === 'quiz';
   const base = standalone ? 'index.html' : '';
   const group = document.createElement('div');
   group.className = 'brand-group';
@@ -20,6 +20,7 @@
     ['series.html','Sèries','Series','M3 8h18v13H3z M3 8l2-5 16 3-2 2 M8 4l2 4 M15 5l2 3'],
     ['xifres.html','Rebentaos en xifres','Rebentaos en cifras','M3 3v18h18 M7 17v-5 M12 17V7 M17 17V4'],
     ['mapa.html','Mapa d’aventures','Mapa de aventuras','M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15'],
+    ['quiz.html','Quiz Rebentaos','Quiz Rebentaos','M7 3h10v7a5 5 0 0 1-10 0z M7 5H3v4a4 4 0 0 0 4 4 M17 5h4v4a4 4 0 0 1-4 4 M12 15v5 M7 21h10'],
     ['#contingut','Contingut','Contenido','M4 5h16v14H4z M10 9l5 3-5 3z'],
     ['#videos','Últims vídeos','Últimos vídeos','M4 5h16v14H4z M10 9l5 3-5 3z'],
     ['#integrants','Integrants','Integrantes','M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M22 21v-2a4 4 0 0 0-3-4 M16 3a4 4 0 0 1 0 8'],
@@ -28,7 +29,7 @@
     ['#historia','Història','Historia','M3 12a9 9 0 1 0 3-7 M3 3v5h5 M12 7v5l3 2'],
     ['contacte.html','Contacte','Contacto','M3 5h18v14H3z M3 6l9 7 9-7']
   ];
-  drawer.innerHTML='<div class="drawer-head"><a class="brand" href="'+base+'#inici">REBENTAOS<span> EST. 2025</span></a><button type="button" class="drawer-close" aria-label="Tancar menú">✕</button></div><nav aria-label="Menú">'+links.map(([href,ca,es,path])=>'<a href="'+(href[0]==='#'?base+href:href)+'"'+((page==='series'&&href==='series.html'||page==='stats'&&href==='xifres.html'||page==='contact'&&href==='contacte.html'||page==='map'&&href==='mapa.html')?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg><span data-ca="'+ca+'" data-es="'+es+'">'+ca+'</span><span class="drawer-arrow" aria-hidden="true">›</span></a>').join('')+'</nav>';
+  drawer.innerHTML='<div class="drawer-head"><a class="brand" href="'+base+'#inici">REBENTAOS<span> EST. 2025</span></a><button type="button" class="drawer-close" aria-label="Tancar menú">✕</button></div><nav aria-label="Menú">'+links.map(([href,ca,es,path])=>'<a href="'+(href[0]==='#'?base+href:href)+'"'+((page==='series'&&href==='series.html'||page==='stats'&&href==='xifres.html'||page==='contact'&&href==='contacte.html'||page==='map'&&href==='mapa.html'||page==='quiz'&&href==='quiz.html')?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg><span data-ca="'+ca+'" data-es="'+es+'">'+ca+'</span><span class="drawer-arrow" aria-hidden="true">›</span></a>').join('')+'</nav>';
   document.body.append(drawer);
   const close=drawer.querySelector('.drawer-close');
   const lang=document.querySelector('#lang');
@@ -53,6 +54,7 @@
   drawer.addEventListener('click',e=>{if(e.target===drawer){const r=drawer.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)drawer.close();}else if(e.target.closest('a'))drawer.close();});
   drawer.addEventListener('close',()=>{toggle.setAttribute('aria-expanded','false');toggle.focus({preventScroll:true});});
 })();
+
 
 
 
