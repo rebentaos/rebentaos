@@ -6,6 +6,8 @@
   const t = (ca, castellano) => es() ? castellano : ca;
   const localized = value => Array.isArray(value) ? value[es()?1:0] : value;
   const Q = (category,ca,castellano,answers,extra={}) => ({category,text:[ca,castellano],answers, ...extra});
+  const seriesNames = ['Ametlla #1','Madrid Edition','Estartit','Ametlla #2','Vinaròs','Edició FM'];
+  const S = n => ['Rebentaos '+n+' — '+seriesNames[n-1], 'Rebentaos '+n+' — '+(n===6?'Edición FM':seriesNames[n-1])];
   // The first answer is correct in the source; question and answer order are shuffled each game.
   const bank = [
     Q('history','En quin any van néixer els Rebentaos?','¿En qué año nacieron los Rebentaos?',['2025','2024','2026','2023']),
@@ -47,20 +49,82 @@
     Q('visual','Quin Rebentao és aquest?','¿Qué Rebentao es este?',['Biel','Norbert','Gabriel','Genís'],{image:'assets/biel.webp',portrait:true}),
     Q('visual','Quin Rebentao és aquest?','¿Qué Rebentao es este?',['Pau','Víctor','Martí','Alfonso'],{image:'assets/pau.webp',portrait:true}),
     Q('visual','A quina sèrie pertany aquesta miniatura?','¿A qué serie pertenece esta miniatura?',['Rebentaos 6','Rebentaos 1','Rebentaos 3','Rebentaos 4'],{image:'https://i.ytimg.com/vi/OYAzS-uAuDQ/mqdefault.jpg',video:'OYAzS-uAuDQ'}),
-    Q('visual','A quina sèrie pertany aquesta miniatura?','¿A qué serie pertenece esta miniatura?',['Rebentaos 2','Rebentaos 4','Rebentaos 5','Rebentaos 6'],{image:'https://i.ytimg.com/vi/n4J7FZ0x81I/mqdefault.jpg',video:'n4J7FZ0x81I'})
+    Q('visual','A quina sèrie pertany aquesta miniatura?','¿A qué serie pertenece esta miniatura?',['Rebentaos 2','Rebentaos 4','Rebentaos 5','Rebentaos 6'],{image:'https://i.ytimg.com/vi/n4J7FZ0x81I/mqdefault.jpg',video:'n4J7FZ0x81I'}),
+    Q('lore','Quins Rebentaos es van depilar les aixelles a Vinaròs?','¿Qué Rebentaos se depilaron las axilas en Vinaròs?',[['Cap','Ninguno'],['Pau i Biel','Pau y Biel'],['Gabriel i Genís','Gabriel y Genís'],['Alfonso i Martí','Alfonso y Martí']],{video:'-VlWXVkIl3M'}),
+    Q('lore','A quin Rebentao li van preparar un aniversari sorpresa?','¿A qué Rebentao le prepararon un cumpleaños sorpresa?',['Martí','Biel','Norbert','Víctor'],{video:'q3OD64l7Mq0'}),
+    Q('lore','D’on ve l’expressió «Comunitat Nicho»?','¿De dónde viene la expresión «Comunitat Nicho»?',[['D’Internet','De Internet'],['D’un llibre de filosofia','De un libro de filosofía'],['De la guarderia','De la guardería'],['D’un programa de cuina','De un programa de cocina']],{video:'uPZ9Y7moFMo'}),
+    Q('lore','Quin nom li van posar al vaixell de l’Estartit?','¿Qué nombre le pusieron al barco de l’Estartit?',[['Cap','Ninguno'],'Titanic 2.0','El Rebentat','La Perla Granat'],{video:'gowckdJjypw'}),
+    Q('lore','Què significa «cala flys»?','¿Qué significa «cala flys»?',['Cala Mosques','Cala Pedrosa','Cala Pepo','Cala Forn']),
+    Q('lore','Qui va dir per primera vegada «loco con la peca»?','¿Quién dijo por primera vez «loco con la peca»?',['Norbert','Pau','Genís','Gabriel']),
+    Q('lore','Quins Rebentaos van anar a Madrid?','¿Qué Rebentaos fueron a Madrid?',[[ 'Norbert, Gabriel, Pau i Biel','Norbert, Gabriel, Pau y Biel'],['Norbert, Genís, Pau i Biel','Norbert, Genís, Pau y Biel'],['Gabriel, Víctor, Alfonso i Martí','Gabriel, Víctor, Alfonso y Martí'],['Gabriel, Pau, Martí i Genís','Gabriel, Pau, Martí y Genís']]),
+    Q('members','Qui és el Rebentao més jove?','¿Quién es el Rebentao más joven?',['Martí','Pau','Biel','Alfonso']),
+    Q('lore','Quins Rebentaos apareixen al primer vídeo?','¿Qué Rebentaos aparecen en el primer vídeo?',[['Norbert, Biel, Pau i Genís','Norbert, Biel, Pau y Genís'],['Norbert, Gabriel, Biel i Pau','Norbert, Gabriel, Biel y Pau'],['Alfonso, Martí, Víctor i Gabriel','Alfonso, Martí, Víctor y Gabriel'],['Pau, Martí, Biel i Genís','Pau, Martí, Biel y Genís']],{video:'UmKk0qnzS9I'}),
+    Q('members','Quins Rebentaos no editen vídeos?','¿Qué Rebentaos no editan vídeos?',[['Norbert, Martí i Alfonso','Norbert, Martí y Alfonso'],['Pau, Biel i Genís','Pau, Biel y Genís'],['Norbert, Gabriel i Víctor','Norbert, Gabriel y Víctor'],['Alfonso, Pau i Gabriel','Alfonso, Pau y Gabriel']]),
+    Q('lore','Quin va ser el primer videojoc que van jugar a Twitch?','¿Cuál fue el primer videojuego que jugaron en Twitch?',['Mineirinho Ultradventures','Minecraft','Rocket League','GTA V']),
+    Q('history','Qui va crear el canal de YouTube?','¿Quién creó el canal de YouTube?',['Biel','Genís','Pau','Norbert']),
+    Q('members','Quins Rebentaos han participat en totes les sèries?','¿Qué Rebentaos han participado en todas las series?',[['Pau i Biel','Pau y Biel'],['Norbert i Genís','Norbert y Genís'],['Gabriel i Pau','Gabriel y Pau'],['Alfonso i Víctor','Alfonso y Víctor']]),
+    Q('lore','En quina sèrie apareix per primera vegada Gabriel?','¿En qué serie aparece por primera vez Gabriel?',[S(2),S(1),S(3),S(5)]),
+    Q('lore','En quina sèrie apareix per primera vegada Víctor?','¿En qué serie aparece por primera vez Víctor?',[S(3),S(1),S(2),S(5)]),
+    Q('lore','En quina sèrie apareix per primera vegada Alfonso?','¿En qué serie aparece por primera vez Alfonso?',[S(3),S(2),S(4),S(5)]),
+    Q('lore','En quina sèrie apareix per primera vegada Martí?','¿En qué serie aparece por primera vez Martí?',[S(3),S(1),S(2),S(5)]),
+    Q('lore','Quin d’aquests esports han practicat en un vídeo?','¿Cuál de estos deportes han practicado en un vídeo?',[['Futbol','Fútbol'],'Curling',['Hoquei sobre gel','Hockey sobre hielo'],['Salt d’esquí','Salto de esquí']]),
+    Q('lore','Quina pel·lícula va inspirar el títol «ENDGAME»?','¿Qué película inspiró el título «ENDGAME»?',['Avengers: Endgame','Titanic','Avatar','Interstellar'],{video:'XYHbLVkGa_s'}),
+    Q('lore','Qui va participar en la vetllada de Vinaròs?','¿Quién participó en la velada de Vinaròs?',[['Gabriel i Odeifs','Gabriel y Odeifs'],['Pau i Biel','Pau y Biel'],['Norbert i Genís','Norbert y Genís'],['Martí i Víctor','Martí y Víctor']],{video:'LCmdaCDXpWc'}),
+    Q('lore','En quina sèrie van conèixer unes franceses?','¿En qué serie conocieron a unas francesas?',[S(3),S(5),S(2),S(4)],{video:'XYHbLVkGa_s'}),
+    Q('members','Qui és l’únic Rebentao que no beu alcohol?','¿Quién es el único Rebentao que no bebe alcohol?',['Víctor','Biel','Pau','Gabriel']),
+    Q('members','De quin equip de futbol és en Martí?','¿De qué equipo de fútbol es Martí?',['Sevilla FC','FC Barcelona','Real Madrid','Real Betis']),
+    Q('members','Quin Rebentao toca la guitarra?','¿Qué Rebentao toca la guitarra?',['Norbert','Pau','Biel','Alfonso']),
+    Q('members','Quins dos Rebentaos fan anys el 4 i el 5 de juliol?','¿Qué dos Rebentaos cumplen años el 4 y el 5 de julio?',[['Genís i Gabriel','Genís y Gabriel'],['Pau i Biel','Pau y Biel'],['Norbert i Martí','Norbert y Martí'],['Alfonso i Víctor','Alfonso y Víctor']]),
+    Q('lore','En quina sèrie es va dir per primera vegada «cala flys»?','¿En qué serie se dijo por primera vez «cala flys»?',[S(1),S(2),S(3),S(4)]),
+    Q('lore','Què és «la Penya»?','¿Qué es «la Penya»?',[['Un equip de futbol de Castellbisbal','Un equipo de fútbol de Castellbisbal'],['Una discoteca de Madrid','Una discoteca de Madrid'],['Una sèrie de Netflix','Una serie de Netflix'],['Un grup de música','Un grupo de música']]),
+    Q('lore','Quins Rebentaos van pujar al vaixell pirata?','¿Qué Rebentaos subieron al barco pirata?',[['Norbert i Genís','Norbert y Genís'],['Biel i Pau','Biel y Pau'],['Gabriel i Martí','Gabriel y Martí'],['Alfonso i Víctor','Alfonso y Víctor']],{video:'ywmIr-VFnPA'}),
+    Q('lore','Amb què van construir el vaixell de l’Estartit?','¿Con qué construyeron el barco de l’Estartit?',[['Troncs i molta fe','Troncos y mucha fe'],['Peces de LEGO','Piezas de LEGO'],['Cartró i supercola','Cartón y superpegamento'],['Un manual d’IKEA','Un manual de IKEA']],{video:'gowckdJjypw'}),
+    Q('lore','Quin equip de futbol van veure a Madrid per la televisió?','¿Qué equipo de fútbol vieron en Madrid por televisión?',['Atlético de Madrid','Real Madrid','Getafe','Rayo Vallecano']),
+    Q('lore','En quina sèrie apareix Odeifs per primera vegada?','¿En qué serie aparece Odeifs por primera vez?',[S(5),S(2),S(3),S(4)]),
+    Q('lore','Quins Rebentaos van anar a l’Estartit?','¿Qué Rebentaos fueron a l’Estartit?',[['Tots els vuit','Los ocho'],['Només els quatre fundadors','Solo los cuatro fundadores'],['Només Gabriel i Pau','Solo Gabriel y Pau'],['Tots menys Martí','Todos menos Martí']]),
+    Q('lore','Quins Rebentaos van anar al segon viatge a l’Ametlla?','¿Qué Rebentaos fueron al segundo viaje a l’Ametlla?',[['Norbert, Biel, Pau i Genís','Norbert, Biel, Pau y Genís'],['Norbert, Gabriel, Pau i Biel','Norbert, Gabriel, Pau y Biel'],['Gabriel, Martí, Víctor i Alfonso','Gabriel, Martí, Víctor y Alfonso'],['Pau, Biel, Genís i Martí','Pau, Biel, Genís y Martí']]),
+    Q('lore','En quina sèrie apareix per primera vegada la zazza?','¿En qué serie aparece por primera vez la zazza?',[S(4),S(2),S(3),S(5)]),
+    Q('lore','Què va passar a San Fermín de Vinaròs?','¿Qué pasó en San Fermín de Vinaròs?',[['Què NO va passar?','¿Qué NO pasó?'],['Es van passar el dia llegint','Se pasaron el día leyendo'],['Van fer un torneig d’escacs','Hicieron un torneo de ajedrez'],['Una reunió de la comunitat de veïns','Una reunión de la comunidad de vecinos']],{video:'pYmAs2WINxc'}),
+    Q('lore','Qui gravava habitualment durant la primera sèrie?','¿Quién grababa habitualmente durante la primera serie?',[['Tots','Todos'],'Norbert','Biel','Genís']),
+    Q('history','Com es deia originalment el canal de YouTube?','¿Cómo se llamaba originalmente el canal de YouTube?',['Beugat YT','Rebentaos TV','Penya Gaming','Cala Flys TV']),
+    Q('lore','D’on ve el nom «Rebentaos Gayming» de Twitch?','¿De dónde viene el nombre «Rebentaos Gayming» de Twitch?',[['Els Rebentaos són gamers','Los Rebentaos son gamers'],['Només jugaven a la Nintendo DS','Solo jugaban a la Nintendo DS'],['Era el nom d’una discoteca','Era el nombre de una discoteca'],['Twitch els va posar el nom','Twitch les puso el nombre']]),
+    Q('lore','Qui fa les miniatures dels vídeos de YouTube?','¿Quién hace las miniaturas de los vídeos de YouTube?',['ChatGPT','Biel','Norbert','Odeifs']),
+    Q('members','Quins tres Rebentaos apareixen en menys sèries?','¿Qué tres Rebentaos aparecen en menos series?',[['Alfonso, Víctor i Martí','Alfonso, Víctor y Martí'],['Norbert, Biel i Pau','Norbert, Biel y Pau'],['Genís, Gabriel i Biel','Genís, Gabriel y Biel'],['Pau, Martí i Norbert','Pau, Martí y Norbert']]),
+    Q('members','Qui és conegut pels seus balls a les raves?','¿Quién es conocido por sus bailes en las raves?',['Norbert','Víctor','Genís','Alfonso']),
+    Q('lore','On van celebrar l’aniversari sorpresa d’en Martí?','¿Dónde celebraron el cumpleaños sorpresa de Martí?',[['A casa seva i a LaLiada','En su casa y en LaLiada'],['A Madrid i a la bolera','En Madrid y en la bolera'],['A la platja de Vinaròs','En la playa de Vinaròs'],['Al port de l’Estartit','En el puerto de l’Estartit']],{video:'q3OD64l7Mq0'}),
+    Q('lore','Què li van regalar a en Martí pel seu aniversari?','¿Qué le regalaron a Martí por su cumpleaños?',[['Calçotets gitanos, una pancarta electoral de Pedro Sánchez i un cony de plàstic','Calzoncillos gitanos, una pancarta electoral de Pedro Sánchez y un coño de plástico'],['Una guitarra, uns mitjons i una pilota','Una guitarra, unos calcetines y un balón'],['Una PS5, una samarreta i uns auriculars','Una PS5, una camiseta y unos auriculares'],['Una torradora, una tassa i un llibre','Una tostadora, una taza y un libro']],{video:'q3OD64l7Mq0'}),
+    Q('history','Quina va ser la primera sèrie que va tenir tràiler?','¿Cuál fue la primera serie que tuvo tráiler?',[S(2),S(1),S(3),S(5)],{video:'T3Of2w7oa9M'}),
+    Q('lore','Quina famosa truita van preparar en un dels viatges?','¿Qué famosa tortilla prepararon en uno de los viajes?',['Tortilla Manel','Tortilla Biel','Tortilla Deluxe','Tortilla Cala Flys']),
+    Q('lore','Qui va preparar la Tortilla Manel?','¿Quién preparó la Tortilla Manel?',['Odeifs','Gabriel','Pau','Alfonso']),
+    Q('lore','Qui és en Manel?','¿Quién es Manel?',[['El pare d’en Gabriel','El padre de Gabriel'],['El pare d’en Norbert','El padre de Norbert'],['El germà d’en Pau','El hermano de Pau'],['El cosí d’en Biel','El primo de Biel']]),
+    Q('lore','En quina sèrie apareix per primera vegada «Comunitat Nicho»?','¿En qué serie aparece por primera vez «Comunitat Nicho»?',[S(4),S(1),S(3),S(5)],{video:'uPZ9Y7moFMo'}),
+    Q('lore','Qui va crear la web oficial dels Rebentaos?','¿Quién creó la web oficial de los Rebentaos?',['Genís, aqui present, hola (estic explotat ajuda)','Norbert, el químic','Biel, el pilot','Odeifs, la cabra']),
+    Q('history','En quin any van fer el primer directe de Twitch?','¿En qué año hicieron su primer directo de Twitch?',['2026','2025','2024','2023']),
+    Q('members','Quin és el malnom d’en Gabriel?','¿Cuál es el apodo de Gabriel?',['Lil Gabro','Lil Norbi','El Manel','Cala Flys']),
+    Q('lore','Qui és Odeifs?','¿Quién es Odeifs?',[['La cabra','La cabra'],['El CEO de Twitch','El CEO de Twitch'],['Un pilot de Fórmula 1','Un piloto de Fórmula 1'],['El ministre de Cultura','El ministro de Cultura']]),
+    Q('lore','En quina sèrie apareix per primera vegada la Tortilla Manel?','¿En qué serie aparece por primera vez la Tortilla Manel?',[S(5),S(1),S(2),S(3)]),
+    Q('lore','Quin ingredient portava la Tortilla Manel?','¿Qué ingrediente llevaba la Tortilla Manel?',[['Ous','Huevos'],['Xocolata','Chocolate'],['Gelat de vainilla','Helado de vainilla'],['Cereals amb llet','Cereales con leche']]),
+    Q('lore','Què significa «zazza» dins del lore dels Rebentaos?','¿Qué significa «zazza» dentro del lore de los Rebentaos?',[['Fum','Humo'],['Foc','Fuego'],['Aigua','Agua'],['Soroll','Ruido']]),
+    Q('lore','Qui va dissenyar la web dels Rebentaos Awards?','¿Quién diseñó la web de los Rebentaos Awards?',['Aqui el Genís, hola, estic explotat ajuda perfa.','Norbert, el científic','Pau, el protagonista','Gabriel, l’advocat']),
+    Q('members','Quins Rebentaos porten ulleres habitualment?','¿Qué Rebentaos llevan gafas habitualmente?',[['Víctor i Martí','Víctor y Martí'],['Pau i Biel','Pau y Biel'],['Norbert i Gabriel','Norbert y Gabriel'],['Alfonso i Genís','Alfonso y Genís']]),
+    Q('lore','Qui va dir per primera vegada «Tortilla Manel»?','¿Quién dijo por primera vez «Tortilla Manel»?',['Odeifs','Manel','Genís','Biel']),
+    Q('history','Amb què van gravar Rebentaos 1?','¿Con qué grabaron Rebentaos 1?',[['Amb el mòbil','Con el móvil'],['Amb una càmera de cinema','Con una cámara de cine'],['Amb una GoPro','Con una GoPro'],['Amb una càmera VHS','Con una cámara VHS']]),
+    Q('history','Amb quin dispositiu continuen gravant els vídeos actualment?','¿Con qué dispositivo siguen grabando los vídeos actualmente?',[['Amb el mòbil','Con el móvil'],['Amb una càmera professional de cinema','Con una cámara profesional de cine'],['Amb un dron','Con un dron'],['Amb una càmera VHS','Con una cámara VHS']])
   ];
+  // Use full series names in answer choices, except where the answer is the destination itself.
+  bank.forEach(q=>{q.answers=q.answers.map(a=>{const m=typeof a==='string'&&a.match(/^Rebentaos ([1-6])(?: [–—-] .*)?$/);return m?S(Number(m[1])):a;});});
   const shuffle = list => {
     const a = [...list];
     for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
     return a;
   };
-  const makeRound = () => shuffle([['history',3],['members',3],['videos',2],['visual',2]].flatMap(([category,count])=>shuffle(bank.filter(q=>q.category===category)).slice(0,count))).map(q=>({q,options:shuffle(q.answers.map((_,i)=>i))}));
+  const makeRound = () => shuffle(bank).slice(0,10).map(q=>({q,options:shuffle(q.answers.map((_,i)=>i))}));
   const key='rebentaos-quiz-best-v1';
   let best=0;
   try { best=Math.max(0,Math.min(10,Number(localStorage.getItem(key))||0)); } catch {}
   let round=[],position=0,score=0,selected=null,phase='start',newRecord=false;
   const used=new Set();
-  const labels={history:['Història','Historia'],members:['Integrants','Integrantes'],videos:['Vídeos i sèries','Vídeos y series'],visual:['Qui o què és?','¿Quién o qué es?']};
+  const labels={history:['Història','Historia'],members:['Integrants','Integrantes'],videos:['Vídeos i sèries','Vídeos y series'],visual:['Qui o què és?','¿Quién o qué es?'],lore:['Lore rebentao','Lore rebentao']};
   function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
   function action(text,fn,outline=false){const button=el('button','btn quiz-btn'+(outline?' outline':''),text);button.type='button';button.addEventListener('click',fn);return button;}
   function focus(node){node.tabIndex=-1;node.focus();}
@@ -154,3 +218,4 @@
   document.querySelector('#lang')?.addEventListener('change',()=>render());
   render();
 })();
+
