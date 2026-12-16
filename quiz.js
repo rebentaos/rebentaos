@@ -227,46 +227,41 @@
     const a=el('a');a.href=card.dataUrl;a.download=card.filename;
     document.body.append(a);a.click();a.remove();
   }
-  function showShareFallback(card,manual=false){
+  function setShareStatus(message){
+    const status=app.querySelector('.quiz-status');
+    if(status)status.textContent=message;
+  }
+  function downloadResult(){
+    const card=getShareCard();
+    if(!card){
+      setShareStatus(t('No s’ha pogut generar la imatge. Torna-ho a provar.','No se ha podido generar la imagen. Inténtalo de nuevo.'));
+      return;
+    }
+    downloadImage(card);
+  }
+  function showShareFallback(card){
     app.querySelector('.quiz-share-fallback')?.remove();
     const status=app.querySelector('.quiz-status');
     if(!status)return;
     status.textContent=card
-      ? t('Adjunta la imatge a WhatsApp i enganxa el text com a peu de foto.','Adjunta la imagen en WhatsApp y pega el texto como pie de foto.')
+      ? t('Aquest navegador no permet compartir imatges directament. Descarrega la imatge i adjunta-la a WhatsApp.','Este navegador no permite compartir imágenes directamente. Descarga la imagen y adjúntala a WhatsApp.')
       : t('No s’ha pogut crear la imatge. Pots compartir el resultat com a text.','No se ha podido crear la imagen. Puedes compartir el resultado como texto.');
     const panel=el('div','quiz-share-fallback');
-    if(card){
-      const image=el('img','quiz-share-preview');image.src=card.dataUrl;image.alt=t('Resultat del quiz: ','Resultado del quiz: ')+score+'/10. '+rank()+'. '+resultPhrase();image.width=1080;image.height=1080;panel.append(image);
-    }
-    const label=el('label','quiz-caption-label',t('Peu de foto per a WhatsApp','Pie de foto para WhatsApp'));
-    label.htmlFor='quiz-caption';
-    const caption=el('textarea','quiz-share-text');caption.id='quiz-caption';caption.readOnly=true;caption.value=shareMessage();caption.rows=4;
-    panel.append(label,caption);
-    const feedback=el('p','quiz-caption-feedback');feedback.setAttribute('role','status');
-    async function copyCaption(){
-      try{
-        if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');
-        await navigator.clipboard.writeText(caption.value);
-        feedback.textContent=t('Peu de foto copiat! Enganxa’l a la descripció de la imatge.','¡Pie de foto copiado! Pégalo en la descripción de la imagen.');
-      }catch{
-        caption.focus();caption.select();
-        feedback.textContent=t('Text seleccionat. Copia’l manualment.','Texto seleccionado. Cópialo manualmente.');
-      }
-    }
-    const actions=el('div','quiz-share-options');
-    if(card)actions.append(action(t('Descarrega la imatge','Descargar la imagen'),()=>downloadImage(card)));
-    actions.append(action(t('Copia el peu de foto','Copiar pie de foto'),copyCaption,true));
-    panel.append(actions,feedback);status.after(panel);
-    if(manual)panel.scrollIntoView?.({block:'nearest',behavior:'auto'});
+    const link=el('a','btn quiz-btn outline',t('Obre WhatsApp amb el text','Abrir WhatsApp con el texto'));
+    link.href='https://wa.me/?text='+encodeURIComponent(shareMessage());
+    link.target='_blank';link.rel='noopener noreferrer';
+    panel.append(link);status.after(panel);
   }
   async function share(){
-    // The PNG was prepared when the result appeared, so native sharing is invoked
-    // directly during the user's click (before any asynchronous work).
+    app.querySelector('.quiz-share-fallback')?.remove();
+    setShareStatus('');
+    // The image is prepared when the result appears. Share both fields in the
+    // same native share request during the click, not in two separate steps.
     const card=getShareCard();
+    const payload={files:card?.file?[card.file]:[],text:shareMessage()};
     try{
-      if(card?.file&&navigator.share&&navigator.canShare?.({files:[card.file]})){
-        // Pass only the image and a single caption string. The target decides its presentation.
-        await navigator.share({files:[card.file],text:shareMessage()});
+      if(card?.file&&navigator.share&&navigator.canShare?.(payload)){
+        await navigator.share(payload);
         return;
       }
     }catch(error){if(error.name==='AbortError')return;}
@@ -311,8 +306,7 @@
       c.append(el('div','quiz-result-score',score+'/10'),el('h2','quiz-result-title',rank()),el('p','',resultPhrase()));
       if(newRecord)c.append(el('p','',t('Nou rècord personal!','¡Nuevo récord personal!')));
       c.append(record());
-      const a=el('div','quiz-actions');a.append(action(t('Torna a jugar','Volver a jugar'),start),action(t('Comparteix el resultat','Compartir resultado'),share,true));c.append(a);
-      const captionButton=el('button','quiz-secondary quiz-caption-button',t('Preparar foto amb peu de foto','Preparar foto con pie de foto'));captionButton.type='button';captionButton.addEventListener('click',()=>showShareFallback(getShareCard(),true));c.append(captionButton);
+      const a=el('div','quiz-actions');a.append(action(t('Torna a jugar','Volver a jugar'),start),action(t('Comparteix el resultat','Compartir resultado'),share,true),action(t('Descarrega la imatge','Descargar la imagen'),downloadResult,true));c.append(a);
       const status=el('p','quiz-status');status.setAttribute('role','status');c.append(status);wrapper.append(c);
     }
     show(wrapper,moveFocus);
