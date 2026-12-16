@@ -3,7 +3,7 @@
   const brand = header?.querySelector('.brand');
   if (!brand) return;
   const page = document.body.dataset.page;
-  const standalone = page === 'series' || page === 'stats';
+  const standalone = page === 'series' || page === 'stats' || page === 'contact';
   const base = standalone ? 'index.html' : '';
   const group = document.createElement('div');
   group.className = 'brand-group';
@@ -24,9 +24,10 @@
     ['#integrants','Integrants','Integrantes','M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M22 21v-2a4 4 0 0 0-3-4 M16 3a4 4 0 0 1 0 8'],
     ['#esdeveniments','Pròxims esdeveniments','Próximos eventos','M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18'],
     ['#awards','Rebentaos Awards','Rebentaos Awards','M7 3h10v7a5 5 0 0 1-10 0z M7 5H3v4a4 4 0 0 0 4 4 M17 5h4v4a4 4 0 0 1-4 4 M12 15v5 M7 21h10'],
-    ['#historia','Història','Historia','M3 12a9 9 0 1 0 3-7 M3 3v5h5 M12 7v5l3 2']
+    ['#historia','Història','Historia','M3 12a9 9 0 1 0 3-7 M3 3v5h5 M12 7v5l3 2'],
+    ['contacte.html','Contacte','Contacto','M3 5h18v14H3z M3 6l9 7 9-7']
   ];
-  drawer.innerHTML='<div class="drawer-head"><a class="brand" href="'+base+'#inici">REBENTAOS<span> EST. 2025</span></a><button type="button" class="drawer-close" aria-label="Tancar menú">✕</button></div><nav aria-label="Menú">'+links.map(([href,ca,es,path])=>'<a href="'+(href[0]==='#'?base+href:href)+'"'+((page==='series'&&href==='series.html'||page==='stats'&&href==='xifres.html')?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg><span data-ca="'+ca+'" data-es="'+es+'">'+ca+'</span><span class="drawer-arrow" aria-hidden="true">›</span></a>').join('')+'</nav>';
+  drawer.innerHTML='<div class="drawer-head"><a class="brand" href="'+base+'#inici">REBENTAOS<span> EST. 2025</span></a><button type="button" class="drawer-close" aria-label="Tancar menú">✕</button></div><nav aria-label="Menú">'+links.map(([href,ca,es,path])=>'<a href="'+(href[0]==='#'?base+href:href)+'"'+((page==='series'&&href==='series.html'||page==='stats'&&href==='xifres.html'||page==='contact'&&href==='contacte.html')?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg><span data-ca="'+ca+'" data-es="'+es+'">'+ca+'</span><span class="drawer-arrow" aria-hidden="true">›</span></a>').join('')+'</nav>';
   document.body.append(drawer);
   const close=drawer.querySelector('.drawer-close');
   const lang=document.querySelector('#lang');
@@ -48,5 +49,6 @@
   drawer.addEventListener('click',e=>{if(e.target===drawer){const r=drawer.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)drawer.close();}else if(e.target.closest('a'))drawer.close();});
   drawer.addEventListener('close',()=>{toggle.setAttribute('aria-expanded','false');toggle.focus({preventScroll:true});});
 })();
+
 
 
