@@ -28,3 +28,12 @@
 .history-intro{font-size:15px;line-height:1.55;margin:0 0 18px;max-width:980px}
 .history-today h3{margin-top:13px}
 @media(max-width:700px){.history-intro{font-size:13px;margin-bottom:12px}.history-today h3{margin-top:10px}}
+
+
+/* Enllaços a les llistes de reproducció oficials */
+#historia .history-event{padding:0}
+.history-playlist{display:flex;flex-direction:column;height:100%;padding:17px 18px;border-radius:7px;min-width:0}
+.history-playlist-cta{font-size:12px;font-weight:800;color:var(--wine);padding-top:12px;margin-top:auto}
+.history-playlist:hover .history-playlist-cta{text-decoration:underline}
+.history-event:focus-within{outline:2px solid var(--wine);outline-offset:3px}
+@media(max-width:700px){.history-playlist{padding:10px 9px}.history-playlist-cta{font-size:10px;padding-top:9px}}
