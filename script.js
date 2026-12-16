@@ -197,3 +197,13 @@ if (norbertCard) {
 }
 const norbertStyle=document.createElement('style');norbertStyle.textContent='.member-photo.norbert-photo{inset:auto;left:-78%;top:-75%;width:180%;height:auto;max-width:none;transform:none;border-radius:0}';document.head.append(norbertStyle);
 
+
+
+const martiCard = [...document.querySelectorAll('#members .member')].find(card => card.querySelector('b')?.textContent === 'Martí');
+if (martiCard) {
+  const avatar = martiCard.querySelector('.avatar');
+  const photo = document.createElement('img');
+  photo.src = 'assets/marti.webp'; photo.alt = 'Martí'; photo.className = 'member-photo marti-photo'; photo.loading = 'lazy';
+  avatar.replaceChildren(photo);
+}
+const martiStyle=document.createElement('style');martiStyle.textContent='.member-photo.marti-photo{inset:auto;left:-80%;top:-113%;width:260%;height:auto;max-width:none;transform:none;border-radius:0}';document.head.append(martiStyle);
