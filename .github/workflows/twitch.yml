@@ -90,28 +90,53 @@ jobs:
               if repo != "rebentaos/rebentaos" or not os.getenv("GH_TOKEN"):
                   raise ValueError("Permiso de GitHub no configurado")
               # Check the credential before potentially rotating the refresh token.
-              github_command("api", "repos/" + repo + "/actions/secrets/public-key")
+              print("Diagnóstico: comprobando permiso de GitHub.")
+              try:
+                  github_command("api", "repos/" + repo + "/actions/secrets/public-key")
+              except (subprocess.SubprocessError, OSError):
+                  print("Diagnóstico: GitHub rechazó el acceso a la clave pública. Revisa GH_TWITCH_TOKEN, el repositorio y Secrets: Read and write.")
+                  raise
+              print("Diagnóstico: acceso a GitHub confirmado.")
               params.update(client_id=client_id, client_secret=secret)
               req = urllib.request.Request(
                   "https://id.twitch.tv/oauth2/token",
                   data=urllib.parse.urlencode(params).encode()
               )
-              with urllib.request.urlopen(req, timeout=30) as response:
-                  data = json.load(response)
+              print("Diagnóstico: solicitando autorización a Twitch (" + params["grant_type"] + ").")
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as response:
+                      data = json.load(response)
+              except urllib.error.HTTPError as error:
+                  print("Diagnóstico: intercambio de Twitch rechazado, HTTP " + str(error.code) + ".")
+                  if error.code == 400:
+                      print("Comprueba que el código es nuevo, que es de un solo uso y que redirect_uri coincide.")
+                  raise
+              print("Diagnóstico: Twitch entregó una sesión.")
               session = {
                   "access_token": data["access_token"],
                   "refresh_token": data["refresh_token"]
               }
-              if not validate_user_token(session["access_token"]):
-                  raise ValueError("No se pudo validar la autorización")
-              github_command("secret", "set", "TWITCH_OAUTH_SESSION",
-                             "--repo", repo, value=json.dumps(session))
+              try:
+                  if not validate_user_token(session["access_token"]):
+                      raise ValueError("No se pudo validar la autorización")
+              except ValueError:
+                  print("Diagnóstico: la sesión no pertenece al canal esperado o no tiene el permiso de suscripciones.")
+                  raise
+              try:
+                  github_command("secret", "set", "TWITCH_OAUTH_SESSION",
+                                 "--repo", repo, value=json.dumps(session))
+              except (subprocess.SubprocessError, OSError):
+                  print("Diagnóstico: GitHub no permitió guardar TWITCH_OAUTH_SESSION. Revisa Secrets: Read and write.")
+                  raise
               print("Autorización de Twitch guardada de forma segura.")
               return session["access_token"]
 
           def authorized_token():
               raw = os.getenv("TWITCH_OAUTH_SESSION", "").strip()
               code = os.getenv("TWITCH_OAUTH_CODE", "").strip()
+              print("Diagnóstico: sesión guardada " + ("sí" if raw else "no") + "; código de autorización " + ("sí" if code else "no") + "; permiso GitHub " + ("sí" if os.getenv("GH_TOKEN") else "no") + ".")
+              if code:
+                  code = urllib.parse.unquote(code)
               if raw:
                   session = json.loads(raw)
                   info = validate_user_token(session["access_token"])
@@ -146,8 +171,9 @@ jobs:
                       total = count(api(endpoint, params, access_token).get("total"))
                       if total is not None:
                           return total, "automatic"
-                  except (urllib.error.URLError, TimeoutError, ValueError):
-                      print(endpoint + ": dato no disponible con la autorización actual.")
+                  except (urllib.error.URLError, TimeoutError, ValueError) as error:
+                      status = " HTTP " + str(error.code) if isinstance(error, urllib.error.HTTPError) else ""
+                      print(endpoint + ": dato no disponible con la autorización actual." + status)
               value = manual_value(fallback_key)
               return value, "manual" if value is not None else None
 
@@ -174,8 +200,11 @@ jobs:
           if broadcaster_id:
               try:
                   user_token = authorized_token()
-              except (urllib.error.URLError, TimeoutError, ValueError, KeyError, subprocess.SubprocessError, OSError):
+              except (urllib.error.URLError, TimeoutError, ValueError, KeyError, subprocess.SubprocessError, OSError) as error:
                   user_token = ""
+                  print("Diagnóstico: tipo de error " + type(error).__name__ + ".")
+                  if isinstance(error, urllib.error.HTTPError):
+                      print("Diagnóstico: HTTP " + str(error.code) + ".")
                   print("No se pudo obtener o renovar la autorización de suscripciones. Revisa los secretos o vuelve a autorizar.")
               params = {"broadcaster_id": broadcaster_id, "first": 1}
               result["followers"], result["followersSource"] = optional_count(
