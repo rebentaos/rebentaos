@@ -206,4 +206,5 @@ if (martiCard) {
   photo.src = 'assets/marti.webp'; photo.alt = 'Martí'; photo.className = 'member-photo marti-photo'; photo.loading = 'lazy';
   avatar.replaceChildren(photo);
 }
-const martiStyle=document.createElement('style');martiStyle.textContent='.member-photo.marti-photo{inset:auto;left:-80%;top:-113%;width:260%;height:auto;max-width:none;transform:none;border-radius:0}';document.head.append(martiStyle);
+const martiStyle=document.createElement('style');martiStyle.textContent='.member-photo.marti-photo{inset:auto;left:-97.5%;top:-135%;width:295%;height:auto;max-width:none;transform:none;border-radius:0}';document.head.append(martiStyle);
+
