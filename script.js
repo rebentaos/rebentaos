@@ -195,4 +195,5 @@ if (norbertCard) {
   const panel=document.createElement('div'); panel.className='member-panel'; const inner=document.createElement('div'); inner.className='member-panel-inner'; inner.append(bio); panel.append(inner); panel.id='norbert-bio'; panel.inert=true; summary.setAttribute('aria-controls',panel.id); summary.append(label); details.append(summary,panel); norbertCard.append(details);
   bio.textContent=bio.dataset[document.documentElement.lang]; updateMemberLabel(); summary.addEventListener('click',()=>{details.open=!details.open; details.classList.toggle('is-open',details.open); summary.setAttribute('aria-expanded',String(details.open)); panel.inert=!details.open; updateMemberLabel();});
 }
-const norbertStyle=document.createElement('style');norbertStyle.textContent='.member-photo.norbert-photo{inset:auto;left:-73%;top:-68%;width:165%;height:auto;max-width:none;transform:none;border-radius:0}';document.head.append(norbertStyle);
+const norbertStyle=document.createElement('style');norbertStyle.textContent='.member-photo.norbert-photo{inset:auto;left:-78%;top:-75%;width:180%;height:auto;max-width:none;transform:none;border-radius:0}';document.head.append(norbertStyle);
+
