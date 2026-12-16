@@ -69,3 +69,11 @@ html[data-theme="dark"] .quiz-banner{background:linear-gradient(120deg,#391322,#
 .quiz-share-options{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
 .quiz-share-options .quiz-btn{font-size:13px;padding:9px 13px}
 html[data-theme="dark"] .quiz-share-fallback{border-color:var(--night-border)}
+
+
+.quiz-caption-button{display:block;margin:10px auto 0}
+.quiz-caption-label{display:block;margin:13px 0 5px;text-align:left;font-size:13px;font-weight:800}
+.quiz-share-fallback .quiz-share-text{resize:vertical;min-height:108px;padding:10px;font-size:13px;overflow-wrap:anywhere;background:#fffaf4;color:var(--dark)}
+.quiz-caption-feedback{font-size:12px;margin:9px 0 0}
+.quiz-caption-feedback:empty{display:none}
+html[data-theme="dark"] .quiz-share-fallback .quiz-share-text{background:var(--night-bg);color:var(--night-text);border-color:var(--night-border)}
