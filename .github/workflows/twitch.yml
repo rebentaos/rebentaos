@@ -24,6 +24,9 @@ jobs:
           TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}
           TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
           TWITCH_USER_ACCESS_TOKEN: ${{ secrets.TWITCH_USER_ACCESS_TOKEN }}
+          TWITCH_OAUTH_CODE: ${{ secrets.TWITCH_OAUTH_CODE }}
+          TWITCH_OAUTH_SESSION: ${{ secrets.TWITCH_OAUTH_SESSION }}
+          GH_TOKEN: ${{ secrets.GH_TWITCH_TOKEN }}
           TWITCH_FOLLOWERS: ${{ vars.TWITCH_FOLLOWERS }}
           TWITCH_SUBSCRIBERS: ${{ vars.TWITCH_SUBSCRIBERS }}
         run: |
@@ -33,6 +36,7 @@ jobs:
           import urllib.request
           import urllib.parse
           import urllib.error
+          import subprocess
 
           client_id = os.environ["TWITCH_CLIENT_ID"]
           secret = os.environ["TWITCH_CLIENT_SECRET"]
@@ -54,6 +58,80 @@ jobs:
               })
               with urllib.request.urlopen(req, timeout=30) as response:
                   return json.load(response)
+
+          def validate_user_token(access):
+              req = urllib.request.Request(
+                  "https://id.twitch.tv/oauth2/validate",
+                  headers={"Authorization": "OAuth " + access}
+              )
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as response:
+                      info = json.load(response)
+              except urllib.error.HTTPError as error:
+                  if error.code == 401:
+                      return None
+                  raise
+              if (info.get("login", "").lower() != login
+                  or info.get("client_id") != client_id
+                  or "channel:read:subscriptions" not in info.get("scopes", [])):
+                  raise ValueError("Cuenta o permisos de Twitch incorrectos")
+              return info
+
+          def github_command(*args, value=None):
+              # Never print credentials or GitHub CLI output.
+              return subprocess.run(
+                  ["gh", *args], input=value, text=True,
+                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                  check=True, timeout=40
+              )
+
+          def exchange_and_save(params):
+              repo = os.environ["GITHUB_REPOSITORY"]
+              if repo != "rebentaos/rebentaos" or not os.getenv("GH_TOKEN"):
+                  raise ValueError("Permiso de GitHub no configurado")
+              # Check the credential before potentially rotating the refresh token.
+              github_command("api", "repos/" + repo + "/actions/secrets/public-key")
+              params.update(client_id=client_id, client_secret=secret)
+              req = urllib.request.Request(
+                  "https://id.twitch.tv/oauth2/token",
+                  data=urllib.parse.urlencode(params).encode()
+              )
+              with urllib.request.urlopen(req, timeout=30) as response:
+                  data = json.load(response)
+              session = {
+                  "access_token": data["access_token"],
+                  "refresh_token": data["refresh_token"]
+              }
+              if not validate_user_token(session["access_token"]):
+                  raise ValueError("No se pudo validar la autorización")
+              github_command("secret", "set", "TWITCH_OAUTH_SESSION",
+                             "--repo", repo, value=json.dumps(session))
+              print("Autorización de Twitch guardada de forma segura.")
+              return session["access_token"]
+
+          def authorized_token():
+              raw = os.getenv("TWITCH_OAUTH_SESSION", "").strip()
+              code = os.getenv("TWITCH_OAUTH_CODE", "").strip()
+              if raw:
+                  session = json.loads(raw)
+                  info = validate_user_token(session["access_token"])
+                  if info and info.get("expires_in", 0) > 120:
+                      return session["access_token"]
+                  try:
+                      return exchange_and_save({
+                          "grant_type": "refresh_token",
+                          "refresh_token": session["refresh_token"]
+                      })
+                  except urllib.error.HTTPError as error:
+                      if error.code not in (400, 401) or not code:
+                          raise
+              if code:
+                  return exchange_and_save({
+                      "grant_type": "authorization_code",
+                      "code": code,
+                      "redirect_uri": "http://localhost:3000"
+                  })
+              return os.getenv("TWITCH_USER_ACCESS_TOKEN", "").strip()
 
           def count(value):
               return value if type(value) is int and value >= 0 else None
@@ -83,9 +161,7 @@ jobs:
               "followers": None,
               "followersSource": None,
               "subscribers": None,
-              "subscribersSource": None,
-              "vods": None,
-              "vodViews": None
+              "subscribersSource": None
           }
 
           try:
@@ -96,34 +172,16 @@ jobs:
               print("No se pudo consultar el identificador de Twitch.")
 
           if broadcaster_id:
-              user_token = os.getenv("TWITCH_USER_ACCESS_TOKEN", "").strip()
+              try:
+                  user_token = authorized_token()
+              except (urllib.error.URLError, TimeoutError, ValueError, KeyError, subprocess.SubprocessError, OSError):
+                  user_token = ""
+                  print("No se pudo obtener o renovar la autorización de suscripciones. Revisa los secretos o vuelve a autorizar.")
               params = {"broadcaster_id": broadcaster_id, "first": 1}
               result["followers"], result["followersSource"] = optional_count(
-                  "channels/followers", params, user_token or token, "TWITCH_FOLLOWERS")
+                  "channels/followers", params, token, "TWITCH_FOLLOWERS")
               result["subscribers"], result["subscribersSource"] = optional_count(
                   "subscriptions", params, user_token, "TWITCH_SUBSCRIBERS")
-
-              try:
-                  videos = {}
-                  seen_cursors = set()
-                  params = {"user_id": broadcaster_id, "type": "archive", "first": 100}
-                  while True:
-                      response = api("videos", params)
-                      for video in response["data"]:
-                          videos[video["id"]] = video["view_count"]
-                      cursor = response.get("pagination", {}).get("cursor")
-                      if not cursor:
-                          break
-                      if cursor in seen_cursors:
-                          raise ValueError("Cursor repetido")
-                      seen_cursors.add(cursor)
-                      params["after"] = cursor
-                  if not all(count(v) is not None for v in videos.values()):
-                      raise ValueError("Visualizaciones no disponibles")
-                  result["vods"] = len(videos)
-                  result["vodViews"] = sum(videos.values())
-              except (urllib.error.URLError, TimeoutError, ValueError, KeyError):
-                  print("No se pudieron consultar todos los directos guardados.")
 
           with open("twitch.json", "w", encoding="utf-8") as f:
               json.dump(result, f, ensure_ascii=False, indent=2)
