@@ -8,6 +8,10 @@
     ametlla:[40.885,0.804], madrid:[40.4168,-3.7038], estartit:[42.053,3.196],
     vinaros:[40.470,0.475], castellbisbal:[41.475,1.981]
   };
+  const covers = {
+    1:'UmKk0qnzS9I', 2:'n4J7FZ0x81I', 3:'1Qw-TVcbTY4',
+    4:'7FstWgZmGtE', 5:'5GgJpseTfcg', 6:'OYAzS-uAuDQ'
+  };
   const es = () => document.documentElement.lang === 'es';
   function message(ca, castellano) {
     status.dataset.ca=ca; status.dataset.es=castellano;
@@ -36,12 +40,32 @@
       const heading=document.createElement('h3');
       heading.textContent=card.querySelector('h3').textContent;
       node.append(heading);
-      card.querySelectorAll('.destination-link').forEach(link=>{
+      const grid=document.createElement('div');
+      grid.className='map-popup-series';
+      const links=card.querySelectorAll('.destination-link');
+      if(links.length>1)grid.classList.add('map-popup-series-double');
+      links.forEach(link=>{
+        const title=link.querySelector('b').textContent;
+        const id=covers[Number(title.match(/\d+$/)?.[0])];
+        const item=document.createElement('div');
+        item.className='map-popup-item';
+        if(id){
+          const image=document.createElement('img');
+          image.className='map-popup-cover';
+          image.src='https://i.ytimg.com/vi/'+id+'/mqdefault.jpg';
+          image.alt='';
+          image.width=320; image.height=180;
+          image.decoding='async';
+          image.addEventListener('error',()=>image.hidden=true);
+          item.append(image);
+        }
         const anchor=document.createElement('a');
         anchor.href=link.href; anchor.target='_blank';anchor.rel='noopener noreferrer';
-        anchor.textContent=link.querySelector('b').textContent+' ↗';
-        node.append(anchor);
+        anchor.textContent=title+' ↗';
+        item.append(anchor);
+        grid.append(item);
       });
+      node.append(grid);
       return node;
     }
     function select(card) {
@@ -57,7 +81,7 @@
       const marker=L.marker(position,{
         title,alt:title,keyboard:true,
         icon:L.divIcon({className:'adventure-marker',html:number,iconSize:[width,30],iconAnchor:[width/2,15],popupAnchor:[0,-15]})
-      }).addTo(map).bindPopup(popup(card),{maxWidth:210});
+      }).addTo(map).bindPopup(popup(card),{maxWidth:248,minWidth:190,autoPanPadding:[12,12]});
       marker.on('popupopen',()=>select(card));
       marker.on('popupclose',()=>card.classList.remove('is-selected'));
       markers.push(marker); bounds.extend(position);

@@ -45,3 +45,13 @@ html[data-theme="dark"] #adventure-map .leaflet-control-attribution{background:#
 html[data-theme="dark"] #adventure-map .leaflet-control-attribution a{color:#f3bfd0}
 @media(max-width:900px){.map-layout{grid-template-columns:1fr}.map-destinations{grid-template-columns:repeat(2,minmax(0,1fr))}.map-destinations h2{grid-column:1/-1}#adventure-map{height:480px}}
 @media(max-width:600px){.map-main{padding:28px 4% 45px}.map-main h1{font-size:35px}.map-intro{font-size:14px;margin-bottom:20px}.map-toolbar{padding:10px 12px}.map-toolbar strong{font-size:17px}.map-toolbar p{font-size:12px}.map-destinations{grid-template-columns:1fr}.map-destinations h2{font-size:20px}#adventure-map{height:360px}.map-layout{gap:17px}}
+
+/* Portades de les sèries als punts del mapa. */
+#adventure-map .map-popup-series{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;width:min(228px,60vw)}
+#adventure-map .map-popup-series-double{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#adventure-map .map-popup-item{min-width:0;overflow:hidden;border:1px solid var(--muted);border-radius:8px;background:#fffaf4}
+#adventure-map .map-popup-cover{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:#350b17}
+#adventure-map .map-popup-cover[hidden]{display:none}
+#adventure-map .map-popup-item a{display:block;margin:0;padding:7px 8px;font-size:12px;line-height:1.35;text-decoration:none}
+#adventure-map .map-popup-item a:hover{text-decoration:underline}
+html[data-theme="dark"] #adventure-map .map-popup-item{background:var(--night-bg);border-color:var(--night-border)}
