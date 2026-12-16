@@ -8,6 +8,10 @@ name: Actualizar estado de Twitch
 permissions:
   contents: write
 
+concurrency:
+  group: twitch-update
+  cancel-in-progress: false
+
 jobs:
   actualizar:
     runs-on: ubuntu-latest
@@ -19,51 +23,111 @@ jobs:
         env:
           TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}
           TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
+          TWITCH_USER_ACCESS_TOKEN: ${{ secrets.TWITCH_USER_ACCESS_TOKEN }}
+          TWITCH_FOLLOWERS: ${{ vars.TWITCH_FOLLOWERS }}
+          TWITCH_SUBSCRIBERS: ${{ vars.TWITCH_SUBSCRIBERS }}
         run: |
           python3 <<'PY'
           import os
           import json
           import urllib.request
           import urllib.parse
+          import urllib.error
 
           client_id = os.environ["TWITCH_CLIENT_ID"]
           secret = os.environ["TWITCH_CLIENT_SECRET"]
-
+          login = "rebentaos_gayming"
           data = urllib.parse.urlencode({
               "client_id": client_id,
               "client_secret": secret,
               "grant_type": "client_credentials"
           }).encode()
-
-          request = urllib.request.Request(
-              "https://id.twitch.tv/oauth2/token",
-              data=data
-          )
-
+          request = urllib.request.Request("https://id.twitch.tv/oauth2/token", data=data)
           with urllib.request.urlopen(request, timeout=30) as response:
               token = json.load(response)["access_token"]
 
-          request = urllib.request.Request(
-              "https://api.twitch.tv/helix/streams?user_login=rebentaos_gayming",
-              headers={
+          def api(endpoint, params, access_token=token):
+              url = "https://api.twitch.tv/helix/" + endpoint + "?" + urllib.parse.urlencode(params)
+              req = urllib.request.Request(url, headers={
                   "Client-ID": client_id,
-                  "Authorization": "Bearer " + token
-              }
-          )
+                  "Authorization": "Bearer " + access_token
+              })
+              with urllib.request.urlopen(req, timeout=30) as response:
+                  return json.load(response)
 
-          with urllib.request.urlopen(request, timeout=30) as response:
-              streams = json.load(response)["data"]
+          def count(value):
+              return value if type(value) is int and value >= 0 else None
 
+          def manual_value(key):
+              raw = os.getenv(key, "").strip()
+              return int(raw) if raw.isascii() and raw.isdecimal() else None
+
+          def optional_count(endpoint, params, access_token, fallback_key):
+              if access_token:
+                  try:
+                      total = count(api(endpoint, params, access_token).get("total"))
+                      if total is not None:
+                          return total, "automatic"
+                  except (urllib.error.URLError, TimeoutError, ValueError):
+                      print(endpoint + ": dato no disponible con la autorización actual.")
+              value = manual_value(fallback_key)
+              return value, "manual" if value is not None else None
+
+          streams = api("streams", {"user_login": login})["data"]
           result = {
               "live": bool(streams),
               "title": streams[0]["title"] if streams else "",
               "game": streams[0]["game_name"] if streams else "",
               "viewers": streams[0].get("viewer_count") if streams else None,
-              "url": "https://www.twitch.tv/rebentaos_gayming"
+              "url": "https://www.twitch.tv/" + login,
+              "followers": None,
+              "followersSource": None,
+              "subscribers": None,
+              "subscribersSource": None,
+              "vods": None,
+              "vodViews": None
           }
+
+          try:
+              users = api("users", {"login": login})["data"]
+              broadcaster_id = users[0]["id"]
+          except (urllib.error.URLError, TimeoutError, ValueError, IndexError, KeyError):
+              broadcaster_id = None
+              print("No se pudo consultar el identificador de Twitch.")
+
+          if broadcaster_id:
+              user_token = os.getenv("TWITCH_USER_ACCESS_TOKEN", "").strip()
+              params = {"broadcaster_id": broadcaster_id, "first": 1}
+              result["followers"], result["followersSource"] = optional_count(
+                  "channels/followers", params, user_token or token, "TWITCH_FOLLOWERS")
+              result["subscribers"], result["subscribersSource"] = optional_count(
+                  "subscriptions", params, user_token, "TWITCH_SUBSCRIBERS")
+
+              try:
+                  videos = {}
+                  seen_cursors = set()
+                  params = {"user_id": broadcaster_id, "type": "archive", "first": 100}
+                  while True:
+                      response = api("videos", params)
+                      for video in response["data"]:
+                          videos[video["id"]] = video["view_count"]
+                      cursor = response.get("pagination", {}).get("cursor")
+                      if not cursor:
+                          break
+                      if cursor in seen_cursors:
+                          raise ValueError("Cursor repetido")
+                      seen_cursors.add(cursor)
+                      params["after"] = cursor
+                  if not all(count(v) is not None for v in videos.values()):
+                      raise ValueError("Visualizaciones no disponibles")
+                  result["vods"] = len(videos)
+                  result["vodViews"] = sum(videos.values())
+              except (urllib.error.URLError, TimeoutError, ValueError, KeyError):
+                  print("No se pudieron consultar todos los directos guardados.")
 
           with open("twitch.json", "w", encoding="utf-8") as f:
               json.dump(result, f, ensure_ascii=False, indent=2)
+              f.write("\n")
 
           print("Estado actualizado:", result["live"])
           PY
@@ -74,8 +138,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add twitch.json
           if ! git diff --cached --quiet; then
-            git commit -m "Actualizar estado de Twitch"
+            git commit -m "Actualizar estado y estadísticas de Twitch"
             git pull --rebase origin main
             git push
           fi
-
