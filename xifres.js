@@ -36,7 +36,7 @@
       const li=make('li'), a=make('a','rank-card');
       a.href='https://www.youtube.com/watch?v='+v.id;
       a.target='_blank';a.rel='noopener noreferrer';
-      const img=make('img');img.src='https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg';img.alt='';img.loading='lazy';
+      const img=make('img');img.src='https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg';img.alt='';img.loading='lazy';img.decoding='async';img.width=320;img.height=180;
       const count=make('div','rank-count',n(v.views));
       count.append(make('span','',t('visualitzacions','visualizaciones')));
       a.append(make('span','rank-number',String(i+1)),img,make('span','rank-title',v.title),count);
@@ -59,7 +59,7 @@
   async function get(key,path) {
     const urls = key === 'twitch' ? ['https://raw.githubusercontent.com/rebentaos/rebentaos/main/twitch.json',path] : [path];
     for (const url of urls) {
-      try {const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw Error('not available');state[key]=await response.json();break;} catch {}
+      try {const response=await fetch(url,{cache:'no-cache'});if(!response.ok)throw Error('not available');state[key]=await response.json();break;} catch {}
     }
     render();
   }
@@ -68,6 +68,8 @@
   get('youtube','youtube-stats.json');
   get('catalog','series.json');
   get('twitch','twitch.json');
-  setInterval(()=>get('twitch','twitch.json'),60000);
+  setInterval(()=>{if(!document.hidden)get('twitch','twitch.json');},60000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)get('twitch','twitch.json');});
 })();
+
 

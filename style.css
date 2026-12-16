@@ -22,3 +22,6 @@ footer>div{display:flex;flex-wrap:wrap;gap:18px}
  .video-card{border-radius:10px} .video-info{padding:9px} .video-info h3{font-size:12px;line-height:1.35;margin:0 0 8px;overflow-wrap:anywhere} .video-info span{font-size:11px} .video-play{padding:5px 10px;border-radius:7px} .avatar{max-width:65px;font-size:26px;margin:0 auto 8px} .member h3,.member p{margin:5px 0}
  .awards-panel{padding:16px;gap:10px;border-radius:12px;flex-direction:column-reverse} .awards-trophy{width:48px} .awards-panel .awards-title{margin:9px 0;font-size:20px} .awards-status{font-size:11px;padding:4px 9px} .countdown{margin:14px 0 10px} .countdown h3{font-size:15px} .countdown p{font-size:12px;margin:5px 0 9px} .countdown-clock{gap:5px} .countdown-clock>div{padding:7px 2px} .countdown-clock strong{font-size:23px} .countdown-clock span{font-size:10px} .year{font-size:32px} footer>div{gap:12px;font-size:12px}
 }
+
+
+.hero img{height:auto;aspect-ratio:4/3}

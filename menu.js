@@ -10,7 +10,7 @@
   brand.before(group);
   const toggle = document.createElement('button');
   toggle.type = 'button'; toggle.className='menu-toggle';
-  toggle.setAttribute('aria-controls','site-drawer'); toggle.setAttribute('aria-expanded','false');
+  toggle.setAttribute('aria-haspopup','dialog'); toggle.setAttribute('aria-controls','site-drawer'); toggle.setAttribute('aria-expanded','false');
   toggle.innerHTML='<span class="hamburger" aria-hidden="true"><i></i><i></i><i></i></span>';
   group.append(toggle,brand);
   const drawer = document.createElement('dialog');
@@ -34,6 +34,8 @@
   const lang=document.querySelector('#lang');
   function sync(){
     const l=document.documentElement.lang==='es'?'es':'ca';
+    header.querySelector('nav')?.setAttribute('aria-label',l==='es'?'Navegación principal':'Navegació principal');
+    drawer.querySelector('nav')?.setAttribute('aria-label',l==='es'?'Menú lateral':'Menú lateral');
     toggle.setAttribute('aria-label',l==='es'?'Abrir menú':'Obrir menú');
     close.setAttribute('aria-label',l==='es'?'Cerrar menú':'Tancar menú');
     if(standalone){document.querySelectorAll('[data-ca]').forEach(el=>el.textContent=el.dataset[l]);}
@@ -45,11 +47,13 @@
     lang.addEventListener('change',()=>{document.documentElement.lang=lang.value;try{localStorage.setItem('rebentaos-lang',lang.value)}catch{}sync();});
   }else{lang?.addEventListener('change',sync);}
   sync();
+  document.querySelector('.skip-link')?.addEventListener('click',()=>document.getElementById('main-content')?.focus());
   toggle.addEventListener('click',()=>{drawer.showModal();toggle.setAttribute('aria-expanded','true');close.focus();});
   close.addEventListener('click',()=>drawer.close());
   drawer.addEventListener('click',e=>{if(e.target===drawer){const r=drawer.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)drawer.close();}else if(e.target.closest('a'))drawer.close();});
   drawer.addEventListener('close',()=>{toggle.setAttribute('aria-expanded','false');toggle.focus({preventScroll:true});});
 })();
+
 
 
 

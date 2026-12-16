@@ -13,11 +13,28 @@
   <link rel="icon" type="image/png" sizes="96x96" href="favicon.png">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="mapa.css">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rebentaos">
+<meta property="og:title" content="Mapa d’aventures | Rebentaos">
+<meta property="og:description" content="Descobreix els llocs que hem visitat amb els Rebentaos i reviu les nostres sèries.">
+<meta property="og:url" content="https://rebentaos.github.io/rebentaos/mapa.html">
+<meta property="og:locale" content="ca_ES">
+<meta property="og:image" content="https://rebentaos.github.io/rebentaos/assets/rebentaos-social.jpg">
+<meta property="og:image:secure_url" content="https://rebentaos.github.io/rebentaos/assets/rebentaos-social.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rebentaos — foto del grup i web oficial">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mapa d’aventures | Rebentaos">
+<meta name="twitter:description" content="Descobreix els llocs que hem visitat amb els Rebentaos i reviu les nostres sèries.">
+<meta name="twitter:image" content="https://rebentaos.github.io/rebentaos/assets/rebentaos-social.jpg">
+<meta name="twitter:image:alt" content="Rebentaos — foto del grup i web oficial">
 </head>
-<body data-page="map">
+<body data-page="map"><a class="skip-link" href="#main-content" data-ca="Salta al contingut" data-es="Saltar al contenido">Salta al contingut</a>
 <header>
   <a class="brand" href="index.html#inici">REBENTAOS<span> EST. 2025</span></a>
-  <nav>
+  <nav aria-label="Navegació principal">
     <a href="index.html#inici" data-ca="Inici" data-es="Inicio">Inici</a>
     <a href="index.html#contingut" data-ca="Contingut" data-es="Contenido">Contingut</a>
     <a href="index.html#videos" data-ca="Últims vídeos" data-es="Últimos vídeos">Últims vídeos</a>
@@ -27,7 +44,7 @@
   </nav>
   <select id="lang" aria-label="Idioma"><option value="ca">CAT</option><option value="es">ESP</option></select>
 </header>
-<main class="map-main">
+<main id="main-content" tabindex="-1" class="map-main">
   <h1 data-ca="Mapa d’aventures" data-es="Mapa de aventuras">Mapa d’aventures</h1>
   <p class="map-intro" data-ca="Els llocs on hem deixat una mica de caos. Explora el mapa i reviu cada sèrie." data-es="Los lugares donde hemos dejado un poco de caos. Explora el mapa y revive cada serie.">Els llocs on hem deixat una mica de caos. Explora el mapa i reviu cada sèrie.</p>
   <div class="map-layout">
@@ -82,3 +99,4 @@
 <script defer src="mapa.js"></script>
 </body>
 </html>
+

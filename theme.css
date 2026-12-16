@@ -48,3 +48,18 @@ html[data-theme="dark"] .stat-card.primary :is(dd,dt){color:#fff4f4}
 html[data-theme="dark"] :is(a,select,button):focus-visible{outline-color:var(--night-accent)}
 html[data-theme="dark"] .history-event:focus-within{outline-color:var(--night-accent)}
 @media(max-width:700px){html[data-theme="dark"] .hero img{box-shadow:5px 5px 0 #74253e}}
+
+
+/* Millores d'accessibilitat compartides. */
+.skip-link{position:fixed;left:12px;top:8px;z-index:10000;transform:translateY(-180%);padding:11px 16px;border:2px solid #f5f0e8;border-radius:8px;background:#350b17;color:#fff;font-weight:750}
+.skip-link:focus{transform:translateY(0);outline:3px solid #a44960;outline-offset:3px}
+:is(a,button,select,[tabindex]):focus-visible{outline:3px solid #600d25;outline-offset:3px}
+header :is(a,button,select):focus-visible,footer a:focus-visible,.drawer :is(a,button):focus-visible{outline:3px solid #f5f0e8;outline-offset:3px}
+html[data-theme="dark"] :is(a,button,select,[tabindex]):focus-visible{outline-color:#edafc4}
+#main-content:focus{outline:none}
+.social-tag{color:#754050}
+html[data-theme="dark"] .social-tag{color:var(--night-muted)}
+html[data-theme="dark"] .member-details button:focus-visible{outline:3px solid var(--night-accent)!important}
+@media(max-width:700px){.menu-toggle,.theme-toggle,header select{min-width:36px;min-height:36px}.member-details button{min-height:36px}.drawer-close{min-width:44px;min-height:44px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media(forced-colors:active){:is(a,button,select):focus-visible{outline:3px solid Highlight!important}.skip-link{forced-color-adjust:auto}.adventure-marker{border:2px solid ButtonText}}

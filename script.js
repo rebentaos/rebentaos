@@ -2,28 +2,36 @@ const names=['Norbert','Biel','Gabriel','Martí','Víctor','Alfonso','Pau','Gen�
 
 const awardsDate = Date.parse('2027-01-04T22:00:00+01:00');
 function updateCountdown(){
+ if(document.hidden)return;
  const remaining = Math.max(0, Math.ceil((awardsDate-Date.now())/1000));
  const values = {days:Math.floor(remaining/86400),hours:Math.floor(remaining/3600)%24,minutes:Math.floor(remaining/60)%60,seconds:remaining%60};
- for(const [key,value] of Object.entries(values)) document.getElementById('cd-'+key).textContent=String(value).padStart(2,'0');
+ for(const [key,value] of Object.entries(values)) {const element=document.getElementById('cd-'+key);const next=String(value).padStart(2,'0');if(element.textContent!==next)element.textContent=next;}
  document.getElementById('countdown-clock').hidden=remaining===0;
  document.getElementById('countdown-ended').hidden=remaining!==0;
 }
 updateCountdown();setInterval(updateCountdown,1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateCountdown();});
 
 // Actualització automàtica dels últims vídeos; conserva el contingut original si falla.
+let videosPending=false;
 async function refreshVideos() {
+  if(document.hidden||videosPending)return;
   const grid = document.querySelector('#videos .video-grid');
   const template = grid?.querySelector('.video-card');
   if (!template) return;
+  videosPending=true;
   try {
-    const response = await fetch('https://raw.githubusercontent.com/rebentaos/rebentaos/main/videos.json', {cache: 'no-store'});
+    const response = await fetch('https://raw.githubusercontent.com/rebentaos/rebentaos/main/videos.json', {cache: 'no-cache'});
     if (!response.ok) throw new Error('HTTP ' + response.status);
     const videos = await response.json();
     if (!Array.isArray(videos) || videos.length < 5 || !videos.slice(0,5).every(v => v && /^[A-Za-z0-9_-]{11}$/.test(v.id) && typeof v.title === 'string' && v.title.trim())) return;
+    const current=[...grid.querySelectorAll('.video-card')];
+    if(current.length===5&&videos.slice(0,5).every((v,i)=>current[i].href==='https://www.youtube.com/watch?v='+v.id&&current[i].querySelector('h3').textContent===v.title.trim()))return;
+    if(grid.contains(document.activeElement))return;
     const cards = videos.slice(0,5).map(v => {
       const card = template.cloneNode(true);
       card.href = 'https://www.youtube.com/watch?v=' + v.id;
-      card.querySelector('img').src = 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg';
+      card.querySelector('img').src = 'https://i.ytimg.com/vi/' + v.id + '/mqdefault.jpg';
       card.querySelector('h3').textContent = v.title.trim();
       const cta = card.querySelector('[data-ca]');
       cta.textContent = cta.dataset[document.documentElement.lang === 'es' ? 'es' : 'ca'];
@@ -32,10 +40,11 @@ async function refreshVideos() {
     grid.replaceChildren(...cards);
   } catch (error) {
     console.warn('No s’han pogut actualitzar els vídeos:', error);
-  }
+  } finally {videosPending=false;}
 }
 refreshVideos();
 setInterval(refreshVideos, 300000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshVideos();});
 
 // Estat de Twitch, sense exposar credencials.
 const twitchCard = document.querySelector('.social-card[href="https://www.twitch.tv/rebentaos_gayming"]');
@@ -49,7 +58,7 @@ if (twitchCard) {
   const title = document.createElement('div'); title.className='twitch-title'; title.hidden=true;
   const handle = twitchCard.querySelector('.social-handle'); handle.after(status,title);
   const cta = twitchCard.querySelector('.social-cta');
-  function translated(el,ca,es){el.dataset.ca=ca;el.dataset.es=es;el.textContent=el.dataset[document.documentElement.lang==='es'?'es':'ca'];}
+  function translated(el,ca,es){el.dataset.ca=ca;el.dataset.es=es;const next=el.dataset[document.documentElement.lang==='es'?'es':'ca'];if(el.textContent!==next)el.textContent=next;}
   function renderTwitch(data){
     const live=data?.live===true, offline=data?.live===false;
     status.classList.toggle('is-live',live);
@@ -58,10 +67,14 @@ if (twitchCard) {
     translated(cta,live?'Veure directe ↗':'Veure canal ↗',live?'Ver directo ↗':'Ver canal ↗');
   }
   renderTwitch(null);
+  let twitchPending=false;
   async function refreshTwitch(){
-    try{const response=await fetch('https://raw.githubusercontent.com/rebentaos/rebentaos/main/twitch.json',{cache:'no-store'});if(!response.ok)throw Error('HTTP '+response.status);const data=await response.json();if(typeof data.live!=='boolean')throw Error('Invalid status');renderTwitch(data);}catch{renderTwitch(null);}
+    if(document.hidden||twitchPending)return;
+    twitchPending=true;
+    try{const response=await fetch('https://raw.githubusercontent.com/rebentaos/rebentaos/main/twitch.json',{cache:'no-cache'});if(!response.ok)throw Error('HTTP '+response.status);const data=await response.json();if(typeof data.live!=='boolean')throw Error('Invalid status');renderTwitch(data);}catch{renderTwitch(null);}finally{twitchPending=false;}
   }
   refreshTwitch();setInterval(refreshTwitch,60000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshTwitch();});
 }
 
 // Fitxes dels integrants
@@ -69,7 +82,7 @@ const victorCard = [...document.querySelectorAll('#members .member')].find(card 
 if (victorCard) {
   const avatar = victorCard.querySelector('.avatar');
   const photo = document.createElement('img');
-  photo.src = 'assets/victor.webp'; photo.alt = 'Víctor'; photo.className = 'member-photo'; photo.loading = 'lazy';
+  photo.src = 'assets/victor.webp'; photo.alt = 'Víctor'; photo.className = 'member-photo'; photo.loading = 'lazy'; photo.decoding = 'async';
   avatar.replaceChildren(photo);
   const details = document.createElement('div'); details.open = false; details.className = 'member-details';
   const summary = document.createElement('button'); summary.type='button'; summary.setAttribute('aria-expanded','false');
@@ -87,7 +100,7 @@ const pauCard = [...document.querySelectorAll('#members .member')].find(card => 
 if (pauCard) {
   const avatar = pauCard.querySelector('.avatar');
   const photo = document.createElement('img');
-  photo.src = 'assets/pau.webp'; photo.alt = 'Pau'; photo.className = 'member-photo pau-photo'; photo.loading = 'lazy';
+  photo.src = 'assets/pau.webp'; photo.alt = 'Pau'; photo.className = 'member-photo pau-photo'; photo.loading = 'lazy'; photo.decoding = 'async';
   avatar.replaceChildren(photo);
   const details = document.createElement('div'); details.open = false; details.className = 'member-details';
   const summary = document.createElement('button'); summary.type='button'; summary.setAttribute('aria-expanded','false');
@@ -105,7 +118,7 @@ const bielCard = [...document.querySelectorAll('#members .member')].find(card =>
 if (bielCard) {
   const avatar = bielCard.querySelector('.avatar');
   const photo = document.createElement('img');
-  photo.src = 'assets/biel.webp'; photo.alt = 'Biel'; photo.className = 'member-photo biel-photo'; photo.loading = 'lazy';
+  photo.src = 'assets/biel.webp'; photo.alt = 'Biel'; photo.className = 'member-photo biel-photo'; photo.loading = 'lazy'; photo.decoding = 'async';
   avatar.replaceChildren(photo);
   const details = document.createElement('div'); details.open = false; details.className = 'member-details';
   const summary = document.createElement('button'); summary.type='button'; summary.setAttribute('aria-expanded','false');
@@ -122,7 +135,7 @@ const gabrielCard = [...document.querySelectorAll('#members .member')].find(card
 if (gabrielCard) {
   const avatar = gabrielCard.querySelector('.avatar');
   const photo = document.createElement('img');
-  photo.src = 'assets/gabriel.webp'; photo.alt = 'Gabriel'; photo.className = 'member-photo gabriel-photo'; photo.loading = 'lazy';
+  photo.src = 'assets/gabriel.webp'; photo.alt = 'Gabriel'; photo.className = 'member-photo gabriel-photo'; photo.loading = 'lazy'; photo.decoding = 'async';
   avatar.replaceChildren(photo);
   const details = document.createElement('div'); details.open = false; details.className = 'member-details';
   const summary = document.createElement('button'); summary.type='button'; summary.setAttribute('aria-expanded','false');
@@ -141,7 +154,7 @@ const genisCard = [...document.querySelectorAll('#members .member')].find(card =
 if (genisCard) {
   const avatar = genisCard.querySelector('.avatar');
   const photo = document.createElement('img');
-  photo.src = 'assets/genis.webp'; photo.alt = 'Genís'; photo.className = 'member-photo genis-photo'; photo.loading = 'lazy';
+  photo.src = 'assets/genis.webp'; photo.alt = 'Genís'; photo.className = 'member-photo genis-photo'; photo.loading = 'lazy'; photo.decoding = 'async';
   avatar.replaceChildren(photo);
   const details = document.createElement('div'); details.open = false; details.className = 'member-details';
   const summary = document.createElement('button'); summary.type='button'; summary.setAttribute('aria-expanded','false');
@@ -162,7 +175,7 @@ const alfonsoCard = [...document.querySelectorAll('#members .member')].find(card
 if (alfonsoCard) {
   const avatar = alfonsoCard.querySelector('.avatar');
   const photo = document.createElement('img');
-  photo.src = 'assets/alfonso.webp'; photo.alt = 'Alfonso'; photo.className = 'member-photo alfonso-photo'; photo.loading = 'lazy';
+  photo.src = 'assets/alfonso.webp'; photo.alt = 'Alfonso'; photo.className = 'member-photo alfonso-photo'; photo.loading = 'lazy'; photo.decoding = 'async';
   avatar.replaceChildren(photo);
   const details = document.createElement('div'); details.open = false; details.className = 'member-details';
   const summary = document.createElement('button'); summary.type='button'; summary.setAttribute('aria-expanded','false');
@@ -183,7 +196,7 @@ const norbertCard = [...document.querySelectorAll('#members .member')].find(card
 if (norbertCard) {
   const avatar = norbertCard.querySelector('.avatar');
   const photo = document.createElement('img');
-  photo.src = 'assets/norbert.webp'; photo.alt = 'Norbert'; photo.className = 'member-photo norbert-photo'; photo.loading = 'lazy';
+  photo.src = 'assets/norbert.webp'; photo.alt = 'Norbert'; photo.className = 'member-photo norbert-photo'; photo.loading = 'lazy'; photo.decoding = 'async';
   avatar.replaceChildren(photo);
   const details = document.createElement('div'); details.open = false; details.className = 'member-details';
   const summary = document.createElement('button'); summary.type='button'; summary.setAttribute('aria-expanded','false');
@@ -203,8 +216,9 @@ const martiCard = [...document.querySelectorAll('#members .member')].find(card =
 if (martiCard) {
   const avatar = martiCard.querySelector('.avatar');
   const photo = document.createElement('img');
-  photo.src = 'assets/marti.webp'; photo.alt = 'Martí'; photo.className = 'member-photo marti-photo'; photo.loading = 'lazy';
+  photo.src = 'assets/marti.webp'; photo.alt = 'Martí'; photo.className = 'member-photo marti-photo'; photo.loading = 'lazy'; photo.decoding = 'async';
   avatar.replaceChildren(photo);
 }
 const martiStyle=document.createElement('style');martiStyle.textContent='.member-photo.marti-photo{inset:auto;left:-97.5%;top:-135%;width:295%;height:auto;max-width:none;transform:none;border-radius:0}';document.head.append(martiStyle);
+
 

@@ -43,8 +43,8 @@
     link.rel = 'noopener noreferrer';
     const thumb = make('div','video-thumb');
     const img = make('img');
-    img.loading = 'lazy';
-    img.src = 'https://i.ytimg.com/vi/' + video.id + '/hqdefault.jpg';
+    img.loading = 'lazy'; img.decoding='async'; img.width=320;img.height=180;
+    img.src = 'https://i.ytimg.com/vi/' + video.id + '/mqdefault.jpg';
     img.alt = '';
     const play = make('span','video-play','▶');
     play.setAttribute('aria-hidden','true');
@@ -74,7 +74,7 @@
   }
   async function load() {
     try {
-      const response = await fetch('series.json', {cache:'no-store'});
+      const response = await fetch('series.json', {cache:'no-cache'});
       if (!response.ok) throw new Error('Pending catalogue');
       const data = await response.json();
       if(!Array.isArray(data)) throw new Error('Invalid catalogue');
@@ -104,3 +104,4 @@
   }
   load();
 })();
+
