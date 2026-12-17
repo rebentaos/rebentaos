@@ -218,7 +218,17 @@ if (martiCard) {
   const photo = document.createElement('img');
   photo.src = 'assets/marti.webp'; photo.alt = 'Martí'; photo.className = 'member-photo marti-photo'; photo.loading = 'lazy'; photo.decoding = 'async';
   avatar.replaceChildren(photo);
+  const details = document.createElement('div'); details.open = false; details.className = 'member-details';
+  const summary = document.createElement('button'); summary.type='button'; summary.setAttribute('aria-expanded','false');
+  const label = document.createElement('span');
+  const bio = document.createElement('p');
+  bio.dataset.ca = "Un rebentao que està sobreexplotat a la seva feina de cuiner, encara que no ho vulgui acceptar. Ara bé, quan pot sortir, ho dona tot i treu l'alcohòlic que porta dins. Intenta lligar, però siguem realistes: estant en aquest grup, és impossible. Li encanta parlar de política. No se sap si li agrada més beure o debatre amb en Norbert. I, encara que sembli el més gran, sempre serà el més petit, el nostre bebè.";
+  bio.dataset.es = "Un rebentao que está sobreexplotado en su trabajo de cocinero, aunque no quiera aceptarlo. Eso sí, cuando puede salir, lo da todo y saca al alcohólico que lleva dentro. Intenta ligar, pero seamos realistas: estando en este grupo, es imposible. Le encanta hablar de política. No se sabe si le gusta más beber o debatir con Norbert. Y, aunque parezca el mayor, siempre será el más pequeño, nuestro bebé.";
+  function updateMemberLabel(){label.dataset.ca=details.open?'Menys informació':'Més informació';label.dataset.es=details.open?'Menos información':'Más información';label.textContent=label.dataset[document.documentElement.lang];}
+  const panel=document.createElement('div'); panel.className='member-panel'; const inner=document.createElement('div'); inner.className='member-panel-inner'; inner.append(bio); panel.append(inner); panel.id='marti-bio'; panel.inert=true; summary.setAttribute('aria-controls',panel.id); summary.append(label); details.append(summary,panel); martiCard.append(details);
+  bio.textContent=bio.dataset[document.documentElement.lang]; updateMemberLabel(); summary.addEventListener('click',()=>{details.open=!details.open; details.classList.toggle('is-open',details.open); summary.setAttribute('aria-expanded',String(details.open)); panel.inert=!details.open; updateMemberLabel();});
 }
 const martiStyle=document.createElement('style');martiStyle.textContent='.member-photo.marti-photo{inset:auto;left:-97.5%;top:-135%;width:295%;height:auto;max-width:none;transform:none;border-radius:0}';document.head.append(martiStyle);
+
 
 
