@@ -53,8 +53,10 @@
 
 <main id="main-content" tabindex="-1" class="pet-main">
   <div class="pet-heading">
-    <div><h1 data-ca="El meu Rebentao." data-es="Mi Rebentao.">El meu Rebentao.</h1><p data-ca="Cuida’l. Juga. Que no acabi fet un rebentao de veritat." data-es="Cuídalo. Juega. Que no acabe hecho un rebentao de verdad.">Cuida’l. Juga. Que no acabi fet un rebentao de veritat.</p></div>
-    <div class="pet-money"><span aria-hidden="true">🪙</span><strong id="pet-coins">35</strong><small data-ca="Monedes" data-es="Monedas">Monedes</small></div>
+    <a class="pet-exit" href="index.html#inici" aria-label="Torna a Rebentaos / Volver a Rebentaos">‹ <span>R</span></a>
+    <h1 data-ca="El meu Rebentao" data-es="Mi Rebentao">El meu Rebentao</h1>
+    <button class="pet-language" id="pet-language" type="button" aria-label="Canvia l’idioma / Cambiar idioma">CAT</button>
+    <div class="pet-money"><span aria-hidden="true">🪙</span><strong id="pet-coins">35</strong></div>
   </div>
   <div class="pet-shell">
     <div class="pet-top">
@@ -62,7 +64,7 @@
       <button class="pet-name" id="pet-rename" type="button" aria-label="Canvia el nom / Cambia el nombre"><span id="pet-name">Rebentao</span> ✎</button>
     </div>
     <div class="pet-stats" aria-label="Estat de la mascota / Estado de la mascota">
-      <div class="pet-stat" style="--stat:#e3974e"><span>🍕</span><div><span data-ca="Gana" data-es="Hambre">Gana</span><progress id="stat-food" max="100" value="85"></progress></div><b id="value-food">85</b></div>
+      <div class="pet-stat" style="--stat:#e3974e"><span>🍕</span><div><span data-ca="Menjar" data-es="Comida">Menjar</span><progress id="stat-food" max="100" value="85"></progress></div><b id="value-food">85</b></div>
       <div class="pet-stat" style="--stat:#4fa8b0"><span>🫧</span><div><span data-ca="Higiene" data-es="Higiene">Higiene</span><progress id="stat-clean" max="100" value="85"></progress></div><b id="value-clean">85</b></div>
       <div class="pet-stat" style="--stat:#b18ade"><span>🌙</span><div><span data-ca="Energia" data-es="Energía">Energia</span><progress id="stat-energy" max="100" value="85"></progress></div><b id="value-energy">85</b></div>
       <div class="pet-stat" style="--stat:#d47194"><span>♥</span><div><span data-ca="Felicitat" data-es="Felicidad">Felicitat</span><progress id="stat-happy" max="100" value="85"></progress></div><b id="value-happy">85</b></div>
@@ -70,8 +72,23 @@
     <section class="pet-stage" id="pet-stage" data-room="living">
       <div class="pet-wall"><div class="pet-window"><i></i><i></i></div><div class="pet-room-sign" id="pet-room-sign">Sala</div></div>
       <div class="pet-floor"></div><div class="pet-rug"></div>
+      <div class="pet-room-art" aria-hidden="true">
+        <div class="pet-art living-art"><div class="pet-poster">R</div><div class="pet-sofa"><i></i><i></i></div><div class="pet-plant"><i></i><i></i><i></i><b></b></div></div>
+        <div class="pet-art kitchen-art"><div class="pet-fridge"><i></i><b></b><small>R</small></div><div class="pet-cabinets"><i></i><i></i><i></i></div><div class="pet-counter"></div></div>
+        <div class="pet-art bath-art"><div class="pet-mirror"></div><div class="pet-shower"><i></i><b></b></div><div class="pet-tub"><i></i></div></div>
+        <div class="pet-art bed-art"><div class="pet-stars">✦ · ✧ · ✦</div><div class="pet-bed"><i></i><b></b></div><div class="pet-nightstand"><i></i></div></div>
+        <div class="pet-art games-art"><div class="pet-arcade"><i>R</i><b>● ●</b><span></span></div><div class="pet-light-strip"></div><div class="pet-game-poster">★</div></div>
+        <div class="pet-art shop-art"><div class="pet-shelf"><i>👑</i><i>🕶️</i><i>🧣</i></div><div class="pet-shop-sign">R</div></div>
+      </div>
+      <div class="pet-hotspots" id="pet-hotspots">
+        <button class="pet-hotspot hotspot-fridge" type="button" data-scene-action="sandwich" aria-label="Agafa un entrepà per 5 monedes / Coge un bocadillo por 5 monedas"><span>🥪 5</span></button>
+        <button class="pet-hotspot hotspot-shower" type="button" data-scene-action="shower" aria-label="Dutxa per 3 monedes / Ducha por 3 monedas"><span>🚿 3</span></button>
+        <button class="pet-hotspot hotspot-lamp" type="button" data-scene-action="sleep" aria-label="Encén o apaga el llum / Enciende o apaga la luz"><span>💡</span></button>
+        <button class="pet-hotspot hotspot-arcade" type="button" data-scene-action="catch" aria-label="Juga a caça entrepans / Juega a caza bocadillos"><span>🎮</span></button>
+      </div>
       <div class="pet-speech" id="pet-speech" aria-live="polite">Ei, rebentao!</div>
       <button class="pet-character" id="pet-character" type="button" aria-label="Acaricia la mascota / Acaricia a la mascota"><img src="rebentao-mascota.webp" alt="Mascota Rebentaos" width="850" height="667" draggable="false"><span id="pet-accessory" aria-hidden="true"></span><span id="pet-effect" aria-hidden="true"></span></button>
+      <section class="pet-panel" id="pet-panel" aria-label="Accions / Acciones"></section>
     </section>
     <nav class="pet-rooms" id="pet-rooms" aria-label="Habitacions / Habitaciones">
       <button data-room="living" type="button" aria-pressed="true"><span>🏠</span><b data-ca="Sala" data-es="Sala">Sala</b></button>
@@ -81,7 +98,6 @@
       <button data-room="games" type="button" aria-pressed="false"><span>🎮</span><b data-ca="Jocs" data-es="Juegos">Jocs</b></button>
       <button data-room="shop" type="button" aria-pressed="false"><span>🛍️</span><b data-ca="Botiga" data-es="Tienda">Botiga</b></button>
     </nav>
-    <section class="pet-panel" id="pet-panel" aria-label="Accions / Acciones"></section>
     <p class="pet-save" id="pet-status" role="status" data-ca="La teva partida es desa en aquest dispositiu." data-es="Tu partida se guarda en este dispositivo.">La teva partida es desa en aquest dispositiu.</p>
   </div>
   <noscript><p>Activa JavaScript per jugar. / Activa JavaScript para jugar.</p></noscript>

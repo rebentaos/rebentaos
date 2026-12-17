@@ -74,6 +74,7 @@
   function renderPanel(){
     const panel=$('pet-panel');
     if(game)return;
+    $('pet-stage').dataset.game='false';
     if(room==='living'){
       panel.innerHTML='<h2>'+t('Què fem avui?','¿Qué hacemos hoy?')+'</h2><p>'+t('Toca el Rebentao per animar-lo o visita una habitació.','Toca al Rebentao para animarlo o visita una habitación.')+'</p><div class="pet-items">'+button('pet','♥',t('Acaricia’l','Acarícialo'),t('+4 felicitat','+4 felicidad'))+button('games','🎮',t('Juga','Juega'),t('Guanya monedes','Gana monedas'))+button('water','💧',t('Aigua','Agua'),t('+10 gana · Gratis','+10 hambre · Gratis'))+'</div>';
     }else if(room==='kitchen'){
@@ -81,7 +82,7 @@
     }else if(room==='bath'){
       panel.innerHTML='<h2>'+t('Que no faci pudor!','¡Que no huela mal!')+'</h2><p>'+t('Una dutxa li farà bé.','Una ducha le sentará bien.')+'</p><div class="pet-items">'+button('soap','🧼',t('Sabó','Jabón'),'+25 · '+t('Gratis','Gratis'))+button('shower','🚿',t('Dutxa','Ducha'),'+45 · 🪙 3',state.coins<3)+'</div>';
     }else if(room==='bed'){
-      panel.innerHTML='<h2>'+t('Descansa, rebentao.','Descansa, rebentao.')+'</h2><p>'+t('Dormir recupera energia amb el temps, fins i tot amb l’app tancada.','Dormir recupera energía con el tiempo, incluso con la app cerrada.')+'</p><button class="pet-action" type="button" data-action="sleep">'+(state.asleep?t('☀️ Desperta’l','☀️ Despiértalo'):t('🌙 Apaga el llum','🌙 Apaga la luz'))+'</button>';
+      panel.innerHTML='<h2>'+t('Descansa, rebentao.','Descansa, rebentao.')+'</h2><p>'+t('Dormir recupera energia amb el temps, fins i tot amb l’app tancada.','Dormir recupera energía con el tiempo, incluso con la app cerrada.')+'</p><div class="pet-items">'+button('sleep',state.asleep?'☀️':'💡',state.asleep?t('Desperta’l','Despiértalo'):t('Apaga el llum','Apaga la luz'),state.asleep?t('Llum encès','Encender luz'):t('A dormir','A dormir'))+'</div>';
     }else if(room==='games'){
       panel.innerHTML='<h2>'+t('Sala de jocs','Sala de juegos')+'</h2><p>'+t('Guanya monedes i experiència.','Gana monedas y experiencia.')+'</p><div class="pet-items">'+button('catch','🥪',t('Caça entrepans','Caza bocadillos'),t('20 segons','20 segundos'))+button('memory','🧩',t('Memòria','Memoria'),t('6 parelles','6 parejas'))+button('reflex','⚡',t('Reflexos','Reflejos'),t('5 rondes','5 rondas'))+'</div>';
     }else{
@@ -91,6 +92,7 @@
   function selectRoom(next){
     if(!Object.prototype.hasOwnProperty.call(rooms,next))return;
     if(game)clearGame();
+    $('pet-stage').dataset.game='false';
     tick();room=next;
     $('pet-stage').dataset.room=room;$('pet-room-sign').textContent=t(...rooms[room]);
     document.querySelectorAll('#pet-rooms [data-room]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.room===room)));
@@ -111,6 +113,7 @@
   }
   function gameHeader(title){return '<div class="pet-game-top"><h2>'+title+'</h2><button class="pet-game-back" type="button" data-action="games">'+t('Surt','Salir')+'</button></div>'}
   function startCatch(){
+    $('pet-stage').dataset.game='true';
     game={kind:'catch',points:0,target:Math.floor(Math.random()*9),end:Date.now()+20000};
     $('pet-panel').innerHTML=gameHeader(t('Caça entrepans','Caza bocadillos'))+'<p class="pet-score" id="game-score">20s · 0</p><div class="pet-grid" id="catch-grid">'+Array.from({length:9},(_,i)=>'<button type="button" class="pet-tap" data-action="catch-'+i+'" aria-label="Casella '+(i+1)+'"></button>').join('')+'</div>';
     function paint(){if(game?.kind!=='catch')return;const remaining=Math.max(0,Math.ceil((game.end-Date.now())/1000));if(!remaining){const n=game.points;finishGame(n*2,n*3,t('Entrepans: ','Bocadillos: ')+n);return}$('game-score').textContent=remaining+'s · '+game.points;document.querySelectorAll('#catch-grid button').forEach((b,i)=>{const active=i===game.target;b.textContent=active?'🥪':'·';b.classList.toggle('target',active);b.setAttribute('aria-label',active?t('Entrepà!','¡Bocadillo!'):t('Buit','Vacío'))})}
@@ -119,6 +122,7 @@
     every(paint,200);
   }
   function startMemory(){
+    $('pet-stage').dataset.game='true';
     const deck=['🍕','🎸','⚽','🎮','🧃','🎧'].flatMap(x=>[x,x]);
     for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
     game={kind:'memory',deck,matched:new Set(),opened:[],moves:0,lock:false};
@@ -126,6 +130,7 @@
     game.paint=()=>{if(game?.kind!=='memory')return;$('game-score').textContent=(game.matched.size/2)+' / 6 · '+game.moves+' '+t('intents','intentos');document.querySelectorAll('#memory-grid button').forEach((b,i)=>{let show=game.opened.includes(i)||game.matched.has(i);b.textContent=show?game.deck[i]:'?';b.classList.toggle('revealed',show);b.classList.toggle('matched',game.matched.has(i));b.disabled=game.matched.has(i);b.setAttribute('aria-label',show?game.deck[i]:t('Carta tapada','Carta oculta')+' '+(i+1))})};
   }
   function startReflex(){
+    $('pet-stage').dataset.game='true';
     game={kind:'reflex',round:0,results:[],phase:'idle',readyAt:0};
     $('pet-panel').innerHTML=gameHeader(t('Reflexos','Reflejos'))+'<p id="game-score" class="pet-score"></p><button class="pet-action pet-react" type="button" id="react-target" data-action="react"></button>';
     nextReflex();
@@ -159,12 +164,19 @@
     if(a==='catch'||a==='memory'||a==='reflex'){tick();if(state.asleep){say('Desperta’m abans!','¡Despiértame primero!','💤');persist();return}if(a==='catch')startCatch();if(a==='memory')startMemory();if(a==='reflex')startReflex()}
     if(a.startsWith('shop-')){const id=a.slice(5),item=accessories[id];if(!item)return;if(state.owned.includes(id)){state.equipped=state.equipped===id?'':id}else if(state.coins>=item.price){state.coins-=item.price;state.owned.push(id);state.equipped=id;state.xp+=8;say('Quin estil!','¡Qué estilo!','✨')}persist();renderPanel()}
   });
+  $('pet-hotspots')?.addEventListener('click',e=>{const b=e.target.closest('button[data-scene-action]');if(!b||game)return;const target=$('pet-panel').querySelector('[data-action="'+b.dataset.sceneAction+'"]');if(target&&!target.disabled)target.click();else say('No disponible ara.','No disponible ahora.')});
   $('pet-rooms').addEventListener('click',e=>{const b=e.target.closest('button[data-room]');if(b)selectRoom(b.dataset.room)});
   $('pet-character').addEventListener('click',pet);
   $('pet-rename').addEventListener('click',()=>{const name=prompt(t('Com es diu el teu Rebentao?','¿Cómo se llama tu Rebentao?'),state.name);if(name?.trim()){state.name=name.trim().slice(0,20);persist()}});
-  $('lang').addEventListener('change',()=>{clearGame();clearTimeout(messageTimer);messageTimer=0;selectRoom(room)});
+  const languageButton=$('pet-language');
+  function syncLanguageButton(){if(languageButton)languageButton.textContent=document.documentElement.lang==='es'?'ESP':'CAT'}
+  if(languageButton)languageButton.addEventListener('click',()=>{const select=$('lang');select.value=document.documentElement.lang==='es'?'ca':'es';select.dispatchEvent(new Event('change',{bubbles:true}))});
+  $('lang').addEventListener('change',()=>{syncLanguageButton();clearGame();clearTimeout(messageTimer);messageTimer=0;selectRoom(room)});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){tick();save();if(game){clearGame();renderPanel()}}else{tick();persist()}});
   window.addEventListener('pagehide',()=>{tick();save()});
   setInterval(()=>{const wasAsleep=state.asleep;tick();persist();if(wasAsleep!==state.asleep&&room==='bed')renderPanel()},15000);
-  tick();selectRoom('living');
+  let swipe=null;
+  $('pet-stage').addEventListener('touchstart',e=>{if(game||e.target.closest('button')){swipe=null;return}const p=e.changedTouches[0];swipe={x:p.clientX,y:p.clientY}},{passive:true});
+  $('pet-stage').addEventListener('touchend',e=>{if(!swipe||game)return;const p=e.changedTouches[0],dx=p.clientX-swipe.x,dy=p.clientY-swipe.y;swipe=null;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.3){const keys=Object.keys(rooms),i=keys.indexOf(room);selectRoom(keys[(i+(dx<0?1:keys.length-1))%keys.length])}},{passive:true});
+  syncLanguageButton();tick();selectRoom('living');
 })();
