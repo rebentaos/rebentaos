@@ -1,5 +1,5 @@
 /* REBENTAOS — only the static website is cached. Live data stays online. */
-const CACHE='rebentaos-app-v4';
+const CACHE='rebentaos-app-v5';
 const BASE=new URL(self.registration.scope);
 const url=path=>new URL(path,BASE).href;
 const CORE=[

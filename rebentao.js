@@ -4,7 +4,8 @@
   const t=(ca,es)=>document.documentElement.lang==='es'?es:ca;
   const KEY='rebentaos-pet-v1';
   const clamp=n=>Math.max(0,Math.min(100,n));
-  const initial=()=>({name:'Rebentao',coins:35,xp:0,food:85,clean:85,energy:85,happy:85,asleep:false,owned:[],equipped:'',last:Date.now()});
+  const nextAccident=()=>Date.now()+(6+Math.random()*6)*3600000;
+  const initial=()=>({name:'Rebentao',coins:35,xp:0,food:85,clean:85,energy:85,happy:85,asleep:false,owned:[],equipped:'',last:Date.now(),poop:false,lastToilet:0,wet:false,nextAccident:nextAccident()});
   const accessories={crown:{icon:'👑',ca:'Corona',es:'Corona',price:35},glasses:{icon:'🕶️',ca:'Ulleres',es:'Gafas',price:25},scarf:{icon:'🧣',ca:'Bufanda',es:'Bufanda',price:20}};
   function read(){
     const d=initial();
@@ -17,11 +18,14 @@
       d.asleep=data.asleep===true;
       d.owned=Array.isArray(data.owned)?[...new Set(data.owned.filter(k=>Object.prototype.hasOwnProperty.call(accessories,k)))]:[];
       d.equipped=d.owned.includes(data.equipped)?data.equipped:'';
+      d.poop=data.poop===true;d.wet=data.wet===true;
+      if(Number.isFinite(data.lastToilet))d.lastToilet=Math.max(0,Math.min(Date.now(),data.lastToilet));
+      if(Number.isFinite(data.nextAccident)&&data.nextAccident>0)d.nextAccident=data.nextAccident;
       if(Number.isFinite(data.last))d.last=Math.min(Date.now(),Math.max(0,data.last));
     }catch{}
     return d;
   }
-  let state=read(),room='living',game=null,timeoutIds=new Set(),intervalIds=new Set(),messageTimer=0,touchTime=0;
+  let state=read(),room='living',game=null,timeoutIds=new Set(),intervalIds=new Set(),messageTimer=0,touchTime=0,careTimer=0;
   let storageOK=true;
   const rooms={living:['Sala','Sala'],kitchen:['Cuina','Cocina'],bath:['Bany','Baño'],bed:['Habitació','Habitación'],games:['Sala de jocs','Sala de juegos'],shop:['Botiga','Tienda']};
   function save(){try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true}catch{storageOK=false}}
@@ -33,10 +37,13 @@
     state.happy=clamp(state.happy-mins*.10);
     state.energy=clamp(state.energy+mins*(state.asleep?2.3:-.15));
     if(state.asleep&&state.energy>=100)state.asleep=false;
+    // Accidents are infrequent, never stack, and persist until cleaned.
+    if(!state.wet&&now>=state.nextAccident){state.wet=true;state.clean=clamp(state.clean-18);state.nextAccident=nextAccident()}
   }
   function status(){if(!storageOK){$('pet-status').textContent=t('No es pot desar en aquest dispositiu.','No se puede guardar en este dispositivo.');return} $('pet-status').textContent=t('La teva partida es desa en aquest dispositiu.','Tu partida se guarda en este dispositivo.')}
   function mood(){
     if(state.asleep)return t('Zzz... fins demà.','Zzz... hasta mañana.');
+    if(state.wet)return t('Ai! M’he pixat... necessito una dutxa.','¡Uy! Me he meado... necesito una ducha.');
     if(state.food<25)return t('Tinc una gana de por!','¡Me muero de hambre!');
     if(state.clean<25)return t('Faig pudor de Rebentao.','Huelo a Rebentao.');
     if(state.energy<25)return t('Estic rebentat...','Estoy reventado...');
@@ -51,7 +58,10 @@
       $('stat-'+k).setAttribute('aria-label',n+'%');
     }
     $('pet-stage').dataset.sleeping=String(state.asleep);
-    $('pet-accessory').textContent=accessories[state.equipped]?.icon||'';
+    $('pet-accessory').dataset.kind=state.equipped||'';
+    $('pet-stage').dataset.wet=String(state.wet);
+    const poop=$('pet-poop');if(poop)poop.hidden=!state.poop||room!=='bath';
+    const puddle=$('pet-puddle');if(puddle)puddle.hidden=!state.wet;
     if(!messageTimer)$('pet-speech').textContent=mood();
     status();
   }
@@ -61,14 +71,39 @@
     messageTimer=setTimeout(()=>{messageTimer=0;$('pet-effect').textContent='';$('pet-speech').textContent=mood()},2700);
   }
   function persist(){save();renderStats()}
-  function action(stat,amount,cost,ca,es,effect){
+  function clearCare(){
+    clearTimeout(careTimer);careTimer=0;
+    const fx=$('pet-care-fx');if(fx)fx.dataset.care='';
+    const food=$('pet-food-fx');if(food)food.textContent='';
+  }
+  function animateCare(kind,icon=''){
+    if(!kind)return;clearCare();
+    const fx=$('pet-care-fx');if(!fx)return;
+    const food=$('pet-food-fx');if(food)food.textContent=icon;
+    // Force animation restart even when the same object is tapped twice.
+    void fx.offsetWidth;fx.dataset.care=kind;
+    careTimer=setTimeout(clearCare,kind==='shower'?4300:kind==='soap'?3800:1300);
+  }
+  function action(stat,amount,cost,ca,es,effect,visual=''){
     tick();
     if(state.asleep){say('Estic dormint!','¡Estoy durmiendo!','💤');persist();return}
-    if(state[stat]>=99.5){say('Ja en tinc prou!','¡Ya tengo suficiente!');persist();return}
+    if(state[stat]>=99.5&&!(stat==='clean'&&state.wet)){if(visual==='soap'||visual==='shower')animateCare(visual);say('Ja en tinc prou!','¡Ya tengo suficiente!');persist();return}
     if(state.coins<cost){say('No tens prou monedes. Juga una partida!','No tienes monedas suficientes. ¡Juega una partida!');persist();return}
     state.coins-=cost;state[stat]=clamp(state[stat]+amount);state.xp+=4;
     if(stat==='food')state.happy=clamp(state.happy+2);
-    say(ca,es,effect);persist();renderPanel();
+    if(stat==='clean'&&state.wet){state.wet=false;state.nextAccident=nextAccident()}
+    animateCare(visual,effect);say(ca,es,visual?'':effect);persist();renderPanel();
+  }
+  function toilet(){
+    tick();
+    if(room!=='bath'||state.asleep){say('Ara no!','¡Ahora no!');persist();return}
+    if(state.poop){say('Recull primer la caca!','¡Recoge primero la caca!');persist();return}
+    if(state.lastToilet&&Date.now()-state.lastToilet<180000){say('Encara no tinc ganes.','Todavía no tengo ganas.');persist();return}
+    state.poop=true;state.lastToilet=Date.now();say('Ja està! Quina pau.','¡Ya está! Qué paz.','💩');persist();renderPanel();
+  }
+  function collectPoop(){
+    if(room!=='bath'||!state.poop)return;
+    state.poop=false;state.coins+=1;say('+1 moneda!','¡+1 moneda!','🪙');persist();renderPanel();
   }
   const button=(id,icon,label,desc,disabled=false)=>'<button type="button" class="pet-item" data-action="'+id+'"'+(disabled?' disabled':'')+'><span aria-hidden="true">'+icon+'</span><b>'+label+'</b><small>'+desc+'</small></button>';
   function renderPanel(){
@@ -80,7 +115,7 @@
     }else if(room==='kitchen'){
       panel.innerHTML='<h2>'+t('Hora de menjar','Hora de comer')+'</h2><div class="pet-items">'+button('water','💧',t('Aigua','Agua'),t('+10 gana · Gratis','+10 hambre · Gratis'))+button('pizza','🍕',t('Pizza','Pizza'),'+30 · 🪙 8',state.coins<8)+button('sandwich','🥪',t('Entrepà','Bocadillo'),'+20 · 🪙 5',state.coins<5)+'</div>';
     }else if(room==='bath'){
-      panel.innerHTML='<h2>'+t('Que no faci pudor!','¡Que no huela mal!')+'</h2><p>'+t('Una dutxa li farà bé.','Una ducha le sentará bien.')+'</p><div class="pet-items">'+button('soap','🧼',t('Sabó','Jabón'),'+25 · '+t('Gratis','Gratis'))+button('shower','🚿',t('Dutxa','Ducha'),'+45 · 🪙 3',state.coins<3)+'</div>';
+      panel.innerHTML='<h2>'+t('Que no faci pudor!','¡Que no huela mal!')+'</h2><p>'+t('Una dutxa li farà bé.','Una ducha le sentará bien.')+'</p><div class="pet-items">'+button('soap','🧼',t('Sabó','Jabón'),'+25 · '+t('Gratis','Gratis'))+button('shower','🚿',t('Dutxa','Ducha'),'+45 · 🪙 3',state.coins<3)+button('toilet','🚽',t('Vàter','Retrete'),state.poop?t('Recull la caca','Recoge la caca'):t('Gratis','Gratis'))+'</div>';
     }else if(room==='bed'){
       panel.innerHTML='<h2>'+t('Descansa, rebentao.','Descansa, rebentao.')+'</h2><p>'+t('Dormir recupera energia amb el temps, fins i tot amb l’app tancada.','Dormir recupera energía con el tiempo, incluso con la app cerrada.')+'</p><div class="pet-items">'+button('sleep',state.asleep?'☀️':'💡',state.asleep?t('Desperta’l','Despiértalo'):t('Apaga el llum','Apaga la luz'),state.asleep?t('Llum encès','Encender luz'):t('A dormir','A dormir'))+'</div>';
     }else if(room==='games'){
@@ -92,6 +127,7 @@
   function selectRoom(next){
     if(!Object.prototype.hasOwnProperty.call(rooms,next))return;
     if(game)clearGame();
+    clearCare();
     $('pet-stage').dataset.game='false';
     tick();room=next;
     $('pet-stage').dataset.room=room;$('pet-room-sign').textContent=t(...rooms[room]);
@@ -155,24 +191,26 @@
       if(a==='react')react();return;
     }
     if(a==='pet'){pet();return}
-    if(a==='water')action('food',10,0,'Glup!','¡Glup!','💧');
-    if(a==='pizza')action('food',30,8,'Visca la pizza!','¡Viva la pizza!','🍕');
-    if(a==='sandwich')action('food',20,5,'Boníssim!','¡Buenísimo!','🥪');
-    if(a==='soap')action('clean',25,0,'Com nou!','¡Como nuevo!','🫧');
-    if(a==='shower')action('clean',45,3,'Ni una mica de pudor.','Ni un poco de olor.','🫧');
+    if(a==='water')action('food',10,0,'Glup!','¡Glup!','💧','food');
+    if(a==='pizza')action('food',30,8,'Visca la pizza!','¡Viva la pizza!','🍕','food');
+    if(a==='sandwich')action('food',20,5,'Boníssim!','¡Buenísimo!','🥪','food');
+    if(a==='toilet'){toilet();return}
+    if(a==='soap')action('clean',25,0,'Com nou!','¡Como nuevo!','🫧','soap');
+    if(a==='shower')action('clean',45,3,'Ni una mica de pudor.','Ni un poco de olor.','🫧','shower');
     if(a==='sleep'){tick();state.asleep=!state.asleep;state.last=Date.now();say(state.asleep?'Bona nit!':'Bon dia!',state.asleep?'¡Buenas noches!':'¡Buenos días!',state.asleep?'💤':'☀️');persist();renderPanel()}
     if(a==='catch'||a==='memory'||a==='reflex'){tick();if(state.asleep){say('Desperta’m abans!','¡Despiértame primero!','💤');persist();return}if(a==='catch')startCatch();if(a==='memory')startMemory();if(a==='reflex')startReflex()}
     if(a.startsWith('shop-')){const id=a.slice(5),item=accessories[id];if(!item)return;if(state.owned.includes(id)){state.equipped=state.equipped===id?'':id}else if(state.coins>=item.price){state.coins-=item.price;state.owned.push(id);state.equipped=id;state.xp+=8;say('Quin estil!','¡Qué estilo!','✨')}persist();renderPanel()}
   });
   $('pet-hotspots')?.addEventListener('click',e=>{const b=e.target.closest('button[data-scene-action]');if(!b||game)return;const target=$('pet-panel').querySelector('[data-action="'+b.dataset.sceneAction+'"]');if(target&&!target.disabled)target.click();else say('No disponible ara.','No disponible ahora.')});
   $('pet-rooms').addEventListener('click',e=>{const b=e.target.closest('button[data-room]');if(b)selectRoom(b.dataset.room)});
+  $('pet-poop')?.addEventListener('click',collectPoop);
   $('pet-character').addEventListener('click',pet);
   $('pet-rename').addEventListener('click',()=>{const name=prompt(t('Com es diu el teu Rebentao?','¿Cómo se llama tu Rebentao?'),state.name);if(name?.trim()){state.name=name.trim().slice(0,20);persist()}});
   const languageButton=$('pet-language');
   function syncLanguageButton(){if(languageButton)languageButton.textContent=document.documentElement.lang==='es'?'ESP':'CAT'}
   if(languageButton)languageButton.addEventListener('click',()=>{const select=$('lang');select.value=document.documentElement.lang==='es'?'ca':'es';select.dispatchEvent(new Event('change',{bubbles:true}))});
   $('lang').addEventListener('change',()=>{syncLanguageButton();clearGame();clearTimeout(messageTimer);messageTimer=0;selectRoom(room)});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){tick();save();if(game){clearGame();renderPanel()}}else{tick();persist()}});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){clearCare();tick();save();if(game){clearGame();renderPanel()}}else{tick();persist()}});
   window.addEventListener('pagehide',()=>{tick();save()});
   setInterval(()=>{const wasAsleep=state.asleep;tick();persist();if(wasAsleep!==state.asleep&&room==='bed')renderPanel()},15000);
   let swipe=null;

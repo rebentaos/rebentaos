@@ -75,19 +75,35 @@
       <div class="pet-room-art" aria-hidden="true">
         <div class="pet-art living-art"><div class="pet-poster">R</div><div class="pet-sofa"><i></i><i></i></div><div class="pet-plant"><i></i><i></i><i></i><b></b></div></div>
         <div class="pet-art kitchen-art"><div class="pet-fridge"><i></i><b></b><small>R</small></div><div class="pet-cabinets"><i></i><i></i><i></i></div><div class="pet-counter"></div></div>
-        <div class="pet-art bath-art"><div class="pet-mirror"></div><div class="pet-shower"><i></i><b></b></div><div class="pet-tub"><i></i></div></div>
+        <div class="pet-art bath-art"><div class="pet-mirror"></div><div class="pet-shower"><i></i><b></b></div><div class="pet-tub"><i></i></div><div class="pet-toilet"><i></i><b></b><small></small></div></div>
         <div class="pet-art bed-art"><div class="pet-stars">✦ · ✧ · ✦</div><div class="pet-bed"><i></i><b></b></div><div class="pet-nightstand"><i></i></div></div>
         <div class="pet-art games-art"><div class="pet-arcade"><i>R</i><b>● ●</b><span></span></div><div class="pet-light-strip"></div><div class="pet-game-poster">★</div></div>
         <div class="pet-art shop-art"><div class="pet-shelf"><i>👑</i><i>🕶️</i><i>🧣</i></div><div class="pet-shop-sign">R</div></div>
       </div>
       <div class="pet-hotspots" id="pet-hotspots">
         <button class="pet-hotspot hotspot-fridge" type="button" data-scene-action="sandwich" aria-label="Agafa un entrepà per 5 monedes / Coge un bocadillo por 5 monedas"><span>🥪 5</span></button>
+        <button class="pet-hotspot hotspot-toilet" type="button" data-scene-action="toilet" aria-label="Anar al vàter / Ir al retrete"><span>🚽</span></button>
         <button class="pet-hotspot hotspot-shower" type="button" data-scene-action="shower" aria-label="Dutxa per 3 monedes / Ducha por 3 monedas"><span>🚿 3</span></button>
         <button class="pet-hotspot hotspot-lamp" type="button" data-scene-action="sleep" aria-label="Encén o apaga el llum / Enciende o apaga la luz"><span>💡</span></button>
         <button class="pet-hotspot hotspot-arcade" type="button" data-scene-action="catch" aria-label="Juga a caça entrepans / Juega a caza bocadillos"><span>🎮</span></button>
       </div>
       <div class="pet-speech" id="pet-speech" aria-live="polite">Ei, rebentao!</div>
-      <button class="pet-character" id="pet-character" type="button" aria-label="Acaricia la mascota / Acaricia a la mascota"><img src="rebentao-mascota.webp" alt="Mascota Rebentaos" width="850" height="667" draggable="false"><span id="pet-accessory" aria-hidden="true"></span><span id="pet-effect" aria-hidden="true"></span></button>
+      <div id="pet-puddle" class="pet-puddle" hidden aria-hidden="true"></div>
+      <button type="button" class="pet-poop" id="pet-poop" hidden aria-label="Recull la caca, guanya una moneda / Recoge la caca, gana una moneda"><span aria-hidden="true">💩</span><small>+1 🪙</small></button>
+      <button class="pet-character" id="pet-character" type="button" aria-label="Acaricia la mascota / Acaricia a la mascota"><span class="pet-avatar">
+        <img src="rebentao-mascota.webp" alt="Mascota Rebentaos" width="850" height="667" draggable="false">
+        <span id="pet-accessory" aria-hidden="true" data-kind="">
+          <span class="pet-wear pet-glasses"><i></i><i></i><b></b></span>
+          <span class="pet-wear pet-crown"><i></i><b></b></span>
+          <span class="pet-wear pet-scarf"><i></i><b></b></span>
+        </span>
+        <span id="pet-care-fx" class="pet-care-fx" aria-hidden="true" data-care="">
+          <span class="pet-shower-stream"><i style="--x:7%;--d:0ms;--speed:520ms"></i><i style="--x:14%;--d:-127ms;--speed:640ms"></i><i style="--x:21%;--d:-254ms;--speed:760ms"></i><i style="--x:28%;--d:-381ms;--speed:880ms"></i><i style="--x:35%;--d:-508ms;--speed:520ms"></i><i style="--x:42%;--d:-635ms;--speed:640ms"></i><i style="--x:49%;--d:-762ms;--speed:760ms"></i><i style="--x:56%;--d:-889ms;--speed:880ms"></i><i style="--x:63%;--d:-16ms;--speed:520ms"></i><i style="--x:70%;--d:-143ms;--speed:640ms"></i><i style="--x:77%;--d:-270ms;--speed:760ms"></i><i style="--x:84%;--d:-397ms;--speed:880ms"></i><i style="--x:91%;--d:-524ms;--speed:520ms"></i></span>
+          <span class="pet-lather"><i style="--x:17%;--y:20%;--size:17%;--d:0ms"></i><i style="--x:29%;--y:13%;--size:16%;--d:-137ms"></i><i style="--x:41%;--y:10%;--size:19%;--d:-274ms"></i><i style="--x:58%;--y:15%;--size:16%;--d:-411ms"></i><i style="--x:73%;--y:24%;--size:16%;--d:-548ms"></i><i style="--x:13%;--y:42%;--size:15%;--d:-685ms"></i><i style="--x:24%;--y:49%;--size:11%;--d:-822ms"></i><i style="--x:67%;--y:49%;--size:12%;--d:-959ms"></i><i style="--x:78%;--y:45%;--size:13%;--d:-1096ms"></i><i style="--x:24%;--y:65%;--size:17%;--d:-1233ms"></i><i style="--x:41%;--y:73%;--size:14%;--d:-1370ms"></i><i style="--x:58%;--y:73%;--size:17%;--d:-1507ms"></i><i style="--x:73%;--y:67%;--size:13%;--d:-1644ms"></i><i style="--x:10%;--y:60%;--size:10%;--d:-1781ms"></i><i style="--x:84%;--y:60%;--size:10%;--d:-1918ms"></i><i style="--x:33%;--y:29%;--size:9%;--d:-2055ms"></i><i style="--x:64%;--y:32%;--size:8%;--d:-2192ms"></i></span>
+          <span class="pet-food-fx" id="pet-food-fx"></span>
+        </span>
+        <span id="pet-effect" aria-hidden="true"></span>
+      </span></button>
       <section class="pet-panel" id="pet-panel" aria-label="Accions / Acciones"></section>
     </section>
     <nav class="pet-rooms" id="pet-rooms" aria-label="Habitacions / Habitaciones">
