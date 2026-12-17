@@ -32,7 +32,7 @@
     Q('members','Qui diu que serà pilot?','¿Quién dice que será piloto?',['Biel','Gabriel','Víctor','Norbert']),
     Q('members','Qui va dir «cala flys» en la seva primera intervenció?','¿Quién dijo «cala flys» en su primera intervención?',['Norbert','Pau','Genís','Gabriel']),
     Q('members','Qui es passa el dia al laboratori de química, segons la bio?','¿Quién se pasa el día en el laboratorio de química, según su bio?',['Norbert','Gabriel','Alfonso','Martí']),
-    Q('members','Qui es pensa que és el protagonista de la pel·lícula, segons la bio?','¿Quién se cree el protagonista de la película, según su bio?',['Pau','Víctor','Alfonso','Martí']),
+    Q("members","Quin Rebentao es fa sempre el guapo?","¿Qué Rebentao se hace siempre el guapo?",["Biel","Pau","Gabriel","Genís"]),
     Q('members','Qui llegeix llibres de literatura feminista segons la seva bio?','¿Quién lee libros de literatura feminista según su bio?',['Víctor','Martí','Biel','Pau']),
     Q("videos","En quina sèrie van fer un vaixell a mà des de zero?","¿En qué serie hicieron un barco a mano desde cero?",["Rebentaos 3 – Estartit",["Rebentaos 1 — Ametlla #1","Rebentaos 1 — Ametlla #1"],["Rebentaos 4 — Ametlla #2","Rebentaos 4 — Ametlla #2"],["Rebentaos 5 — Vinaròs","Rebentaos 5 — Vinaròs"]],{"video":"gowckdJjypw"}),
     Q("videos","A quina cala es van trobar una cova a Rebentaos 3?","¿En qué cala encontraron una cueva en Rebentaos 3?",["Cala Pedrosa","Cala Mosques","Cala Ferriol","Cala Montgó"],{"video":"OeanVN8H9So"}),
@@ -86,7 +86,8 @@
     Q('lore','En quina sèrie apareix per primera vegada la zazza?','¿En qué serie aparece por primera vez la zazza?',[S(4),S(2),S(3),S(5)]),
     Q("lore","Què va passar a San Fermín de Vinaròs?","¿Qué pasó en San Fermín de Vinaròs?",[["Què NO va passar?","¿Qué NO pasó?"],["En Norbert va improvisar un ball per lligar","Norbert improvisó un baile para ligar"],["En Pau va improvisar un brindis amb desconeguts","Pau improvisó un brindis con desconocidos"],["En Gabriel va fer d’assessor sentimental al mig de la festa","Gabriel hizo de asesor sentimental en mitad de la fiesta"]],{"video":"pYmAs2WINxc"}),
     Q("lore","Qui gravava habitualment durant la primera sèrie?","¿Quién grababa habitualmente durante la primera serie?",[["Tots","Todos"],["Biel i Pau es repartien el mòbil","Biel y Pau se repartían el móvil"],["Norbert i Genís gravaven gairebé tot","Norbert y Genís grababan casi todo"],["Pau i Genís s’encarregaven de gravar","Pau y Genís se encargaban de grabar"]]),
-    Q("history","Com es deia originalment el canal de YouTube?","¿Cómo se llamaba originalmente el canal de YouTube?",["Beugat YT","Beugat Gaming","Beugat TV","BeuGat Vlogs"]),
+    Q("lore","Per què es va cancel·lar l’últim capítol de Rebentaos 2 — Madrid Edition?","¿Por qué se canceló el último capítulo de Rebentaos 2 — Madrid Edition?",[["Per culpa de les dones","Por culpa de las mujeres"],["Perquè es van perdre les gravacions","Porque se perdieron las grabaciones"],["Perquè no es posaven d’acord amb l’edició","Porque no se ponían de acuerdo con la edición"],["Perquè no havien gravat prou contingut","Porque no habían grabado suficiente contenido"]]),
+    Q("lore","Per què en Biel va ser la decepció de l’Estartit (Rebentaos 3)?","¿Por qué Biel fue la decepción de l’Estartit (Rebentaos 3)?",[["Perquè feia scroll fins i tot a la dutxa","Porque hacía scroll hasta en la ducha"],["Perquè es passava tot el dia dormint","Porque se pasaba todo el día durmiendo"],["Perquè només pensava a lligar","Porque solo pensaba en ligar"],["Perquè no ajudava a fer res","Porque no ayudaba a hacer nada"]]),
     Q("lore","D’on ve el nom «Rebentaos Gayming» de Twitch?","¿De dónde viene el nombre «Rebentaos Gayming» de Twitch?",[["Els Rebentaos són gamers","Los Rebentaos son gamers"],["Era el nom del grup de Discord per jugar i lligar","Era el nombre del grupo de Discord para jugar y ligar"],["Va sortir d’una broma sobre Tinder mentre jugaven","Salió de una broma sobre Tinder mientras jugaban"],["Volien fer directes de videojocs i consultori amorós","Querían hacer directos de videojuegos y consultorio amoroso"]]),
     Q('lore','Qui fa les miniatures dels vídeos de YouTube?','¿Quién hace las miniaturas de los vídeos de YouTube?',['ChatGPT','Biel','Norbert','Odeifs']),
     Q("members","Quins tres Rebentaos apareixen en menys sèries?","¿Qué tres Rebentaos aparecen en menos series?",[["Alfonso, Víctor i Martí","Alfonso, Víctor y Martí"],["Alfonso, Martí i Gabriel","Alfonso, Martí y Gabriel"],["Víctor, Martí i Genís","Víctor, Martí y Genís"],["Alfonso, Víctor i Norbert","Alfonso, Víctor y Norbert"]]),
@@ -314,6 +315,7 @@
   document.querySelector('#lang')?.addEventListener('change',()=>render());
   render();
 })();
+
 
 
 
