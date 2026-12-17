@@ -5,7 +5,7 @@
   const KEY='rebentaos-pet-v1';
   const clamp=n=>Math.max(0,Math.min(100,n));
   const nextAccident=()=>Date.now()+(6+Math.random()*6)*3600000;
-  const initial=()=>({name:'Rebentao',coins:35,xp:0,food:85,clean:85,energy:85,happy:85,asleep:false,owned:[],equipped:'',outfit:{},hairBestMs:0,scrollBest:0,last:Date.now(),poop:false,lastToilet:0,wet:false,nextAccident:nextAccident()});
+  const initial=()=>({name:'Rebentao',coins:35,xp:0,food:85,clean:85,energy:85,happy:85,asleep:false,owned:[],equipped:'',outfit:{},hairBestMs:0,scrollBest:0,flightBest:0,last:Date.now(),poop:false,lastToilet:0,wet:false,nextAccident:nextAccident()});
   const accessories={
     crown:{icon:'👑',ca:'Corona',es:'Corona',price:35,slot:'head'},
     cap:{icon:'🧢',ca:'Gorra R',es:'Gorra R',price:25,slot:'head'},
@@ -42,6 +42,7 @@
       }else if(d.equipped)d.outfit[accessories[d.equipped].slot]=d.equipped;
       if(Number.isFinite(data.hairBestMs))d.hairBestMs=Math.max(0,data.hairBestMs);
       if(Number.isFinite(data.scrollBest))d.scrollBest=Math.max(0,data.scrollBest);
+      if(Number.isFinite(data.flightBest))d.flightBest=Math.max(0,Math.floor(data.flightBest));
       d.poop=data.poop===true;d.wet=data.wet===true;
       if(Number.isFinite(data.lastToilet))d.lastToilet=Math.max(0,Math.min(Date.now(),data.lastToilet));
       if(Number.isFinite(data.nextAccident)&&data.nextAccident>0)d.nextAccident=data.nextAccident;
@@ -147,7 +148,7 @@
     }else if(room==='bed'){
       panel.innerHTML='<h2>'+t('Descansa, rebentao.','Descansa, rebentao.')+'</h2><p>'+t('Dormir recupera energia amb el temps, fins i tot amb l’app tancada.','Dormir recupera energía con el tiempo, incluso con la app cerrada.')+'</p><div class="pet-items">'+button('sleep',state.asleep?'☀️':'💡',state.asleep?t('Desperta’l','Despiértalo'):t('Apaga el llum','Apaga la luz'),state.asleep?t('Llum encès','Encender luz'):t('A dormir','A dormir'))+'</div>';
     }else if(room==='games'){
-      panel.innerHTML='<h2>'+t('Sala de jocs','Sala de juegos')+'</h2><p>'+t('Guanya monedes i experiència.','Gana monedas y experiencia.')+'</p><div class="pet-items">'+button('catch','🥪',t('Caça entrepans','Caza bocadillos'),t('20 segons','20 segundos'))+button('memory','🧩',t('Memòria','Memoria'),t('6 parelles','6 parejas'))+button('reflex','⚡',t('Reflexos','Reflejos'),t('5 rondes','5 rondas'))+button('hair','💇',t('Operació cabells','Operación pelo'),t('36 flocs','36 mechones'))+button('scroll','📱',t('Scroll infinit','Scroll infinito'),t('15 segons','15 segundos'))+'</div>';
+      panel.innerHTML='<h2>'+t('Sala de jocs','Sala de juegos')+'</h2><p>'+t('Guanya monedes i experiència.','Gana monedas y experiencia.')+'</p><div class="pet-items">'+button('catch','🥪',t('Caça entrepans','Caza bocadillos'),t('20 segons','20 segundos'))+button('memory','🧩',t('Memòria','Memoria'),t('6 parelles','6 parejas'))+button('reflex','⚡',t('Reflexos','Reflejos'),t('5 rondes','5 rondas'))+button('hair','💇',t('Operació cabells','Operación pelo'),t('36 flocs','36 mechones'))+button('scroll','📱',t('Scroll infinit','Scroll infinito'),t('15 segons','15 segundos'))+button('flight','✈️',t('Vol Rebentao','Vuelo Rebentao'),t('Esquiva les torres','Esquiva las torres'))+'</div>';
     }else{
       panel.innerHTML='<h2 class="pet-shop-title">'+t('Botiga de Rebentaos','Tienda de Rebentaos')+'</h2>'+Object.entries(shopGroups).map(([slot,labels])=>'<h3 class="pet-shop-category">'+t(...labels)+'</h3><div class="pet-items">'+Object.entries(accessories).filter(([,a])=>a.slot===slot).map(([id,a])=>button('shop-'+id,a.icon,t(a.ca,a.es),state.outfit[slot]===id?t('Equipat · Treu-lo','Equipado · Quitar'):state.owned.includes(id)?t('Posa-te’l','Equipar'):'🪙 '+a.price,!state.owned.includes(id)&&state.coins<a.price)).join('')+'</div>').join('');
       panel.scrollTop=previousScroll||0;
@@ -293,6 +294,101 @@
     finishGame(coins,Math.min(65,coins*2),t('Distància: ','Distancia: ')+(d/100).toFixed(1)+' m'+(record?t(' · Nou rècord!',' · ¡Nuevo récord!'):''));
   }
 
+  // Original one-touch endless aerial obstacle course.
+  const FLIGHT_W=360,FLIGHT_H=480,FLIGHT_X=91;
+  function startFlight(){
+    $('pet-stage').dataset.game='true';$('pet-stage').dataset.gameKind='flight';
+    $('pet-panel').innerHTML=gameHeader(t('Vol Rebentao','Vuelo Rebentao'))+
+      '<p class="pet-score" id="game-score">0 · '+t('Rècord: ','Récord: ')+state.flightBest+'</p>'+
+      '<div class="flight-board"><canvas id="flight-canvas" width="360" height="480" tabindex="0" aria-label="'+t('Toca per volar entre les torres','Toca para volar entre las torres')+'"></canvas></div>'+
+      '<button class="pet-action flight-flap" data-action="flight-flap" type="button" id="flight-flap">'+t('✈️ Toca per volar','✈️ Toca para volar')+'</button>';
+    const canvas=$('flight-canvas'),ctx=canvas.getContext('2d');
+    if(!ctx){$('game-score').textContent=t('El joc no és compatible amb aquest dispositiu.','El juego no es compatible con este dispositivo.');return}
+    const sprite=new Image();sprite.src='rebentao-mascota.webp';
+    game={kind:'flight',ctx,sprite,y:FLIGHT_H*.49,vy:0,obstacles:[],score:0,running:false,last:0,time:0,first:true,prevGap:240};
+    addFlightGate(game,FLIGHT_W+55);
+    canvas.addEventListener('pointerdown',e=>{if(e.button!==undefined&&e.button!==0)return;e.preventDefault();flightFlap()});
+    canvas.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();if(!e.repeat)flightFlap()}});
+    sprite.onload=()=>{if(game?.kind==='flight'&&game.sprite===sprite)drawFlight(game)};
+    drawFlight(game);
+  }
+  function addFlightGate(g,x){
+    const gap=Math.max(132,170-Math.min(g.score,25)*1.5);
+    const center=Math.max(105,Math.min(FLIGHT_H-105,g.prevGap+(Math.random()-.5)*140));
+    g.prevGap=center;
+    g.obstacles.push({x,w:62,top:center-gap/2,bottom:center+gap/2,passed:false,shade:g.obstacles.length%2});
+  }
+  function flightFlap(){
+    if(game?.kind!=='flight')return;
+    if(!game.running){game.running=true;game.last=performance.now();$('flight-flap').textContent=t('▲ Puja','▲ Sube');every(stepFlight,16)}
+    game.vy=-250;
+  }
+  function stepFlight(){
+    const g=game;if(g?.kind!=='flight'||!g.running)return;
+    const now=performance.now(),dt=Math.max(0,Math.min(.045,(now-g.last)/1000));g.last=now;g.time+=dt;
+    g.vy+=675*dt;g.y+=g.vy*dt;
+    const speed=Math.min(210,133+g.score*2.7);
+    for(const o of g.obstacles)o.x-=speed*dt;
+    const last=g.obstacles[g.obstacles.length-1];
+    if(last&&last.x<FLIGHT_W-190)addFlightGate(g,last.x+235);
+    if(g.y-23<0||g.y+13>FLIGHT_H){endFlight();return}
+    for(const o of g.obstacles){
+      const inX=FLIGHT_X+24>o.x&&FLIGHT_X-23<o.x+o.w;
+      if(inX&&(g.y-22<o.top||g.y+13>o.bottom)){endFlight();return}
+      if(!o.passed&&o.x+o.w<FLIGHT_X-23){o.passed=true;g.score++;$('game-score').textContent=g.score+' · '+t('Rècord: ','Récord: ')+Math.max(g.score,state.flightBest)}
+    }
+    g.obstacles=g.obstacles.filter(o=>o.x+o.w>=-15);
+    drawFlight(g);
+  }
+  function endFlight(){
+    if(game?.kind!=='flight')return;
+    const n=game.score,record=n>state.flightBest;
+    if(record){state.flightBest=n;save()}
+    finishGame(Math.min(100,n*3),Math.min(100,n*4),t('Torres superades: ','Torres superadas: ')+n+(record?t(' · Nou rècord!',' · ¡Nuevo récord!'):''));
+    $('pet-panel').insertAdjacentHTML('beforeend','<button class="pet-action flight-replay" data-action="flight" type="button">'+t('Torna a volar','Volver a volar')+'</button>');
+  }
+  function fEllipse(c,x,y,rx,ry,color){c.fillStyle=color;c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fill()}
+  function fPolygon(c,points,color){c.fillStyle=color;c.beginPath();c.moveTo(...points[0]);points.slice(1).forEach(p=>c.lineTo(...p));c.closePath();c.fill()}
+  function drawFlight(g){
+    const c=g.ctx,W=FLIGHT_W,H=FLIGHT_H;
+    const sky=c.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#42629d');sky.addColorStop(.58,'#b4a2d4');sky.addColorStop(1,'#ffccaf');c.fillStyle=sky;c.fillRect(0,0,W,H);
+    fEllipse(c,278,108,38,38,'#ffe7ae');
+    // Far, softly colored fictional skyline and clouds; no recognizable real-world buildings.
+    const cloudShift=(g.time*13)%480;
+    for(let i=0;i<5;i++){const x=((i*106+80-cloudShift+960)%480)-45,y=65+(i%3)*78;fEllipse(c,x,y,27,9,'#ffe4e851');fEllipse(c,x+17,y-5,14,12,'#ffe4e851')}
+    for(let i=0;i<9;i++){let x=i*48-8,h=25+(i*19)%53;c.fillStyle=i%2?'#635d9360':'#766b986a';c.fillRect(x,H-h,33,h);c.fillRect(x+4,H-h-6,21,6)}
+    c.fillStyle='#ffecd980';c.fillRect(0,H-3,W,3);
+    for(const o of g.obstacles){
+      drawFlightTower(c,o.x,0,o.w,o.top,true,o.shade);
+      drawFlightTower(c,o.x,o.bottom,o.w,H-o.bottom,false,o.shade);
+      // Air-course edge markers are visible only at the two ends of the gap.
+      c.fillStyle='#ffe0a6';c.fillRect(o.x,o.top-4,o.w,4);c.fillRect(o.x,o.bottom,o.w,4);
+    }
+    c.save();c.translate(FLIGHT_X,g.y);c.rotate(Math.max(-.24,Math.min(.25,g.vy*.0008)));
+    // Two wings, tail and burgundy fuselage, drawn as original vector-like canvas shapes.
+    fPolygon(c,[[-25,3],[-37,-9],[-30,-12],[-15,0]],'#f6c6d3');
+    fPolygon(c,[[-19,7],[5,-1],[28,10],[4,16]],'#f0a3b9');
+    fPolygon(c,[[-12,9],[-7,26],[4,26],[15,9]],'#ad3155');
+    fEllipse(c,0,7,32,8,'#8e2348');fEllipse(c,-1,4,27,5,'#c65777');
+    c.fillStyle='#f9e3ce';c.fillRect(-21,6,40,2);
+    fEllipse(c,19,4,7,7,'#253446');
+    if(g.sprite.complete&&g.sprite.naturalWidth){c.drawImage(g.sprite,-19,-31,38,30)}else{fEllipse(c,0,-12,16,15,'#edc3a6');fEllipse(c,-6,-13,1.8,1.8,'#47333b');fEllipse(c,6,-13,1.8,1.8,'#47333b')}
+    fEllipse(c,31,6,2.1,13*Math.max(.2,Math.abs(Math.sin(g.time*35))),'#ffe7edbb');
+    c.restore();
+    if(!g.running){c.fillStyle='#251b3bce';c.fillRect(34,181,W-68,100);c.fillStyle='#fff3e5';c.textAlign='center';c.font='bold 23px system-ui';c.fillText(t('A volar!','¡A volar!'),W/2,216);c.font='13px system-ui';c.fillText(t('Toca per pujar i esquiva les torres','Toca para subir y esquiva las torres'),W/2,242);c.textAlign='start'}
+  }
+  function drawFlightTower(c,x,y,w,h,top,shade){
+    if(h<=0)return;
+    c.fillStyle=shade?'#65415c':'#71334f';c.fillRect(x,y,w,h);
+    c.fillStyle=shade?'#442d46':'#4c203c';c.fillRect(x+w-9,y,9,h);
+    c.fillStyle='#cb74946b';c.fillRect(x+3,y,4,h);
+    for(let wy=y+10;wy<y+h-7;wy+=15){
+      for(let wx=x+10;wx<x+w-12;wx+=13){c.fillStyle=((Math.floor(wy/15)+Math.floor(wx/13))%4===0)?'#ffd9a0':'#9a82ad';c.fillRect(wx,wy,7,9)}
+    }
+    // Flat roofs, no antennae.
+    c.fillStyle='#ead0cf';c.fillRect(x,top?y+h-5:y,w,5);
+  }
+
   $('pet-panel').addEventListener('click',e=>{
     const b=e.target.closest('button[data-action]');if(!b)return;const a=b.dataset.action;
     if(a==='games'){selectRoom('games');return}
@@ -303,6 +399,7 @@
       if(game?.kind==='hair'&&a.startsWith('tuft-'))pickHair(Number(a.slice(5)));
       if(game?.kind==='hair'&&a==='place-hair')placeHair();
       if(game?.kind==='scroll'&&a==='scroll-start')beginScroll();
+      if(game?.kind==='flight'&&a==='flight-flap')flightFlap();
       return;
     }
     if(a==='pet'){pet();return}
@@ -313,7 +410,7 @@
     if(a==='soap')action('clean',25,0,'Com nou!','¡Como nuevo!','🫧','soap');
     if(a==='shower')action('clean',45,3,'Ni una mica de pudor.','Ni un poco de olor.','🫧','shower');
     if(a==='sleep'){tick();state.asleep=!state.asleep;state.last=Date.now();say(state.asleep?'Bona nit!':'Bon dia!',state.asleep?'¡Buenas noches!':'¡Buenos días!',state.asleep?'💤':'☀️');persist();renderPanel()}
-    if(['catch','memory','reflex','hair','scroll'].includes(a)){tick();if(state.asleep){say('Desperta’m abans!','¡Despiértame primero!','💤');persist();return}if(a==='catch')startCatch();if(a==='memory')startMemory();if(a==='reflex')startReflex();if(a==='hair')startHair();if(a==='scroll')startScroll()}
+    if(['catch','memory','reflex','hair','scroll','flight'].includes(a)){tick();if(state.asleep){say('Desperta’m abans!','¡Despiértame primero!','💤');persist();return}if(a==='catch')startCatch();if(a==='memory')startMemory();if(a==='reflex')startReflex();if(a==='hair')startHair();if(a==='scroll')startScroll();if(a==='flight')startFlight()}
     if(a.startsWith('shop-')){
       const id=a.slice(5),item=accessories[id];if(!item)return;
       if(!state.owned.includes(id)){if(state.coins<item.price)return;state.coins-=item.price;state.owned.push(id);state.xp+=8;say('Quin estil!','¡Qué estilo!','✨')}

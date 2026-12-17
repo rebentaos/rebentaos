@@ -310,3 +310,11 @@ body[data-page="pet"] .pet-stage[data-decor=neon] .pet-wall{box-shadow:inset 0 0
 @media(prefers-reduced-motion:reduce){.hair-scalp .hair-lock.planted{animation:none}}
 body[data-page="pet"] .pet-stage[data-game-kind=hair] .pet-panel{justify-content:flex-start;padding:12px 12px;overflow-y:auto}
 body[data-page="pet"] .pet-stage[data-game-kind=scroll] .pet-panel{justify-content:flex-start;overflow:hidden;padding:13px 14px;min-height:0}
+
+/* Original portrait flying game, only inside the pet game room. */
+body[data-page="pet"] .pet-stage[data-game-kind=flight] .pet-panel{justify-content:flex-start;overflow:hidden;padding:9px 12px;gap:6px;min-height:0}
+body[data-page="pet"] .pet-stage[data-game-kind=flight] .pet-panel .pet-game-top,body[data-page="pet"] .pet-stage[data-game-kind=flight] .pet-panel .pet-score{margin:0}
+.flight-board{display:flex;align-items:center;justify-content:center;flex:1 1 0%!important;width:100%;min-height:105px;overflow:hidden;margin:0 auto}
+.flight-board canvas{display:block;width:auto;max-width:100%;height:100%;max-height:100%;aspect-ratio:3/4;object-fit:contain;touch-action:none;cursor:pointer;background:#42629d;border:2px solid #6b405d;border-radius:14px;box-shadow:0 5px 12px #35213735}
+body[data-page="pet"] .pet-stage[data-game-kind=flight] .flight-flap{min-height:40px;padding:8px 14px;touch-action:manipulation;align-self:stretch}
+.flight-replay{margin-top:7px;background:#a42e56}
