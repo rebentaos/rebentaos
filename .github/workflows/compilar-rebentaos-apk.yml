@@ -1,0 +1,446 @@
+name: Compilar Rebentaos APK
+
+"on":
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/compilar-rebentaos-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Compilar y firmar APK de prueba
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [[ ! -f "$SDK/platforms/android-35/android.jar" || ! -x "$SDK/build-tools/35.0.0/aapt2" ]]; then
+            sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          fi
+          BT="$SDK/build-tools/35.0.0"
+          ANDROID_JAR="$SDK/platforms/android-35/android.jar"
+          mkdir -p src/res/drawable-nodpi src/res/values src/java/cat/rebentaos/app classes dex output
+          cat > src/java/cat/rebentaos/app/MainActivity.java <<'REBENTAOS_EOF'
+          package cat.rebentaos.app;
+
+          import android.app.Activity;
+          import android.content.ActivityNotFoundException;
+          import android.content.Intent;
+          import android.graphics.Color;
+          import android.net.Uri;
+          import android.os.Bundle;
+          import android.util.Base64;
+          import android.view.Gravity;
+          import android.view.View;
+          import android.view.ViewGroup;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebResourceError;
+          import android.webkit.WebResourceRequest;
+          import android.webkit.WebResourceResponse;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import android.widget.Button;
+          import android.widget.FrameLayout;
+          import android.widget.LinearLayout;
+          import android.widget.ProgressBar;
+          import android.widget.TextView;
+          import android.widget.Toast;
+          import java.io.OutputStream;
+
+          public class MainActivity extends Activity {
+              private static final String HOME = "https://rebentaos.github.io/rebentaos/";
+              private static final int WINE = Color.rgb(53, 11, 23);
+              private static final int SAVE_IMAGE = 101;
+              private WebView web;
+              private ProgressBar progress;
+              private LinearLayout offline;
+              private byte[] pendingImage;
+              private boolean failed;
+
+              @Override public void onCreate(Bundle state) {
+                  super.onCreate(state);
+                  getWindow().setStatusBarColor(WINE);
+                  getWindow().setNavigationBarColor(WINE);
+                  getWindow().getDecorView().setSystemUiVisibility(0);
+                  FrameLayout root = new FrameLayout(this);
+                  root.setBackgroundColor(WINE);
+                  setContentView(root);
+
+                  web = new WebView(this);
+                  web.setBackgroundColor(WINE);
+                  root.addView(web, new FrameLayout.LayoutParams(-1, -1));
+                  progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+                  progress.setMax(100);
+                  progress.setProgressTintList(android.content.res.ColorStateList.valueOf(0xffe6a3b8));
+                  root.addView(progress, new FrameLayout.LayoutParams(-1, dp(3), Gravity.TOP));
+
+                  offline = new LinearLayout(this);
+                  offline.setOrientation(LinearLayout.VERTICAL);
+                  offline.setGravity(Gravity.CENTER);
+                  offline.setPadding(dp(24), dp(24), dp(24), dp(24));
+                  offline.setBackgroundColor(WINE);
+                  TextView title = new TextView(this);
+                  title.setText("REBENTAOS.");
+                  title.setTextColor(Color.WHITE);
+                  title.setTextSize(34);
+                  title.setGravity(Gravity.CENTER);
+                  title.setTypeface(null, android.graphics.Typeface.BOLD);
+                  offline.addView(title);
+                  TextView description = new TextView(this);
+                  description.setText("No s’ha pogut carregar la web.\nComprova la connexió i torna-ho a provar.");
+                  description.setTextColor(0xfff5f0e8);
+                  description.setTextSize(16);
+                  description.setGravity(Gravity.CENTER);
+                  description.setPadding(0, dp(12), 0, dp(18));
+                  offline.addView(description);
+                  Button retry = new Button(this);
+                  retry.setText("Torna-ho a provar");
+                  retry.setOnClickListener(v -> { failed = false; offline.setVisibility(View.GONE); progress.setVisibility(View.VISIBLE); web.loadUrl(HOME); });
+                  offline.addView(retry);
+                  root.addView(offline, new FrameLayout.LayoutParams(-1, -1));
+                  offline.setVisibility(View.GONE);
+
+                  WebSettings settings = web.getSettings();
+                  settings.setJavaScriptEnabled(true);
+                  settings.setDomStorageEnabled(true);
+                  settings.setAllowFileAccess(false);
+                  settings.setAllowContentAccess(false);
+                  settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+                  settings.setSupportMultipleWindows(false);
+                  settings.setJavaScriptCanOpenWindowsAutomatically(false);
+                  settings.setMediaPlaybackRequiresUserGesture(true);
+                  settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+                  if (android.os.Build.VERSION.SDK_INT >= 26) settings.setSafeBrowsingEnabled(true);
+
+                  web.setWebChromeClient(new WebChromeClient() {
+                      @Override public void onProgressChanged(WebView view, int value) {
+                          progress.setProgress(value);
+                          progress.setVisibility(value >= 100 || failed ? View.GONE : View.VISIBLE);
+                      }
+                  });
+                  web.setWebViewClient(new WebViewClient() {
+                      @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                          if (!request.isForMainFrame()) return false;
+                          return handleNavigation(request.getUrl().toString());
+                      }
+                      @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                          return handleNavigation(url);
+                      }
+                      @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap icon) {
+                          failed = false;
+                          offline.setVisibility(View.GONE);
+                          progress.setVisibility(View.VISIBLE);
+                      }
+                      @Override public void onPageFinished(WebView view, String url) {
+                          if (trusted(url)) {
+                              // This is already an app. Remove the PWA installation prompts only in this WebView.
+                              view.evaluateJavascript("(function(){if(document.getElementById('native-app-style'))return;var s=document.createElement('style');s.id='native-app-style';s.textContent='.pwa-install-btn{display:none!important}';document.head.appendChild(s);})();", null);
+                          }
+                      }
+                      @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                          if (request.isForMainFrame()) showOffline();
+                      }
+                      @Override public void onReceivedHttpError(WebView view, WebResourceRequest request, WebResourceResponse error) {
+                          if (request.isForMainFrame() && error.getStatusCode() >= 400) showOffline();
+                      }
+                  });
+                  web.setDownloadListener((url, agent, disposition, mime, length) -> {
+                      if (url != null && url.startsWith("data:image/png;base64,") && trusted(web.getUrl())) {
+                          savePng(url);
+                      } else if (url != null && (url.startsWith("https://") || url.startsWith("http://"))) {
+                          external(url);
+                      } else {
+                          Toast.makeText(this, "Obre el resultat al navegador per descarregar-lo.", Toast.LENGTH_LONG).show();
+                      }
+                  });
+                  if (state == null || web.restoreState(state) == null) web.loadUrl(HOME);
+              }
+
+              private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
+
+              private boolean trusted(String url) {
+                  if (url == null) return false;
+                  Uri uri = Uri.parse(url);
+                  String path = uri.getPath();
+                  return "https".equalsIgnoreCase(uri.getScheme()) &&
+                      "rebentaos.github.io".equalsIgnoreCase(uri.getHost()) &&
+                      (uri.getPort() == -1 || uri.getPort() == 443) &&
+                      path != null && (path.equals("/") || path.equals("/rebentaos") || path.startsWith("/rebentaos/"));
+              }
+
+              private boolean handleNavigation(String url) {
+                  if (trusted(url)) return false;
+                  if (url.startsWith("data:image/png;base64,") && trusted(web.getUrl())) { savePng(url); return true; }
+                  external(url);
+                  return true;
+              }
+
+              private void external(String url) {
+                  Uri uri = Uri.parse(url);
+                  String scheme = uri.getScheme();
+                  if (!"https".equalsIgnoreCase(scheme) && !"http".equalsIgnoreCase(scheme) && !"mailto".equalsIgnoreCase(scheme) && !"whatsapp".equalsIgnoreCase(scheme)) return;
+                  try {
+                      Intent intent = new Intent("mailto".equalsIgnoreCase(scheme) ? Intent.ACTION_SENDTO : Intent.ACTION_VIEW, uri);
+                      intent.addCategory(Intent.CATEGORY_BROWSABLE);
+                      startActivity(intent);
+                  } catch (ActivityNotFoundException exception) {
+                      Toast.makeText(this, "No hi ha cap aplicació per obrir l’enllaç.", Toast.LENGTH_SHORT).show();
+                  }
+              }
+
+              private void savePng(String url) {
+                  if (url.length() > 14000000) return;
+                  try {
+                      byte[] data = Base64.decode(url.substring(url.indexOf(',') + 1), Base64.DEFAULT);
+                      if (data.length < 8 || data[0] != (byte)0x89 || data[1] != 80 || data[2] != 78 || data[3] != 71) return;
+                      pendingImage = data;
+                      Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                      intent.addCategory(Intent.CATEGORY_OPENABLE);
+                      intent.setType("image/png");
+                      intent.putExtra(Intent.EXTRA_TITLE, "rebentaos-resultat.png");
+                      startActivityForResult(intent, SAVE_IMAGE);
+                  } catch (RuntimeException error) { pendingImage = null; }
+              }
+
+              @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+                  super.onActivityResult(requestCode, resultCode, data);
+                  if (requestCode != SAVE_IMAGE) return;
+                  if (resultCode == RESULT_OK && data != null && data.getData() != null && pendingImage != null) {
+                      try (OutputStream out = getContentResolver().openOutputStream(data.getData())) {
+                          if (out != null) { out.write(pendingImage); Toast.makeText(this, "Imatge desada!", Toast.LENGTH_SHORT).show(); }
+                      } catch (Exception exception) { Toast.makeText(this, "No s’ha pogut desar la imatge.", Toast.LENGTH_LONG).show(); }
+                  }
+                  pendingImage = null;
+              }
+
+              private void showOffline() {
+                  failed = true;
+                  progress.setVisibility(View.GONE);
+                  offline.setVisibility(View.VISIBLE);
+              }
+
+              @Override public void onBackPressed() {
+                  if (web.canGoBack()) { offline.setVisibility(View.GONE); web.goBack(); }
+                  else super.onBackPressed();
+              }
+
+              @Override protected void onSaveInstanceState(Bundle state) {
+                  web.saveState(state);
+                  super.onSaveInstanceState(state);
+              }
+
+              @Override protected void onDestroy() {
+                  ViewGroup parent=(ViewGroup)web.getParent();
+                  if(parent != null) parent.removeView(web);
+                  web.destroy();
+                  super.onDestroy();
+              }
+          }
+          REBENTAOS_EOF
+          cat > src/AndroidManifest.xml <<'REBENTAOS_EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="cat.rebentaos.app"
+              android:versionCode="1" android:versionName="1.0.0">
+              <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="35"/>
+              <uses-permission android:name="android.permission.INTERNET"/>
+              <application android:label="Rebentaos" android:icon="@drawable/rebentaos_icon"
+                  android:theme="@style/AppTheme" android:allowBackup="false" android:usesCleartextTraffic="false"
+                  android:enableOnBackInvokedCallback="false">
+                  <activity android:name=".MainActivity" android:exported="true"
+                      android:configChanges="orientation|screenSize|keyboardHidden|uiMode">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.LAUNCHER"/>
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          REBENTAOS_EOF
+          cat > src/res/values/styles.xml <<'REBENTAOS_EOF'
+          <resources>
+              <style name="AppTheme" parent="android:style/Theme.Material.NoActionBar">
+                  <item name="android:fontFamily">sans</item>
+                  <item name="android:windowBackground">#350B17</item>
+                  <item name="android:colorAccent">#E6A3B8</item>
+                  <item name="android:statusBarColor">#350B17</item>
+                  <item name="android:navigationBarColor">#350B17</item>
+                  <item name="android:windowLightStatusBar">false</item>
+                  <item name="android:windowLightNavigationBar">false</item>
+                  <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
+              </style>
+          </resources>
+          REBENTAOS_EOF
+          base64 -d > src/res/drawable-nodpi/rebentaos_icon.png <<'REBENTAOS_ICON'
+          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
+          AABJRU5ErkJggg==
+          REBENTAOS_ICON
+          "$BT/aapt2" compile --dir src/res -o resources.zip
+          "$BT/aapt2" link -I "$ANDROID_JAR" --manifest src/AndroidManifest.xml -o unsigned.apk resources.zip
+          javac --release 8 -classpath "$ANDROID_JAR" -d classes src/java/cat/rebentaos/app/MainActivity.java
+          mapfile -t FILES < <(find classes -type f -name '*.class')
+          "$BT/d8" --lib "$ANDROID_JAR" --min-api 23 --output dex "${FILES[@]}"
+          zip -q -j unsigned.apk dex/classes.dex
+          "$BT/zipalign" -f -p 4 unsigned.apk aligned.apk
+          # Temporary test signing key, never for a production store release.
+          keytool -genkeypair -keystore "$RUNNER_TEMP/rebentaos-test.jks" -storepass android -keypass android -alias rebentaos -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=Rebentaos Test" -noprompt
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/rebentaos-test.jks" --ks-pass pass:android --key-pass pass:android --ks-key-alias rebentaos --out output/Rebentaos.apk aligned.apk
+          "$BT/apksigner" verify --verbose --print-certs output/Rebentaos.apk
+          "$BT/aapt" dump badging output/Rebentaos.apk
+          unzip -t output/Rebentaos.apk
+          sha256sum output/Rebentaos.apk > output/Rebentaos.sha256
+      - name: Descargar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Rebentaos-Android
+          path: output/Rebentaos.apk
+          if-no-files-found: error
+          retention-days: 30
