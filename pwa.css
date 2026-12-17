@@ -1,0 +1,18 @@
+/* Installation controls: intentionally hidden inside the installed app. */
+.pwa-install-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:750;cursor:pointer;text-decoration:none}
+.pwa-install-btn svg{width:20px;height:20px;flex:none}
+.hero .pwa-install-btn{border:1px solid var(--wine);color:var(--wine);background:transparent;padding:10px 15px;border-radius:8px}
+.hero .pwa-install-btn:hover{background:#650e2812}
+.drawer .pwa-install-btn{border:1px solid #f5f0e855;background:#ffffff0d;color:inherit;padding:12px 10px;border-radius:8px;justify-content:flex-start;width:100%;margin-top:8px}
+.pwa-install-btn[hidden]{display:none!important}
+.pwa-dialog{color:var(--dark);background:#fffaf4;border:1px solid var(--muted);max-width:440px;width:calc(100% - 32px);border-radius:18px;padding:24px;box-shadow:0 12px 50px #260b1840}
+.pwa-dialog::backdrop{background:#230914ac;backdrop-filter:blur(4px)}
+.pwa-dialog-head{display:flex;gap:13px;align-items:center;margin-bottom:12px}
+.pwa-dialog-head img{width:52px;height:52px;border-radius:12px}
+.pwa-dialog h2{margin:0;font-size:23px}
+.pwa-dialog p{line-height:1.55;margin:10px 0 18px}
+.pwa-dialog button{width:100%;font:inherit;font-weight:700;color:white;background:var(--wine);border:0;border-radius:9px;padding:12px;cursor:pointer;min-height:44px}
+html[data-theme="dark"] .hero .pwa-install-btn{color:var(--night-accent);border-color:var(--night-accent)}
+html[data-theme="dark"] .pwa-dialog{background:var(--night-card);color:var(--night-text);border-color:var(--night-border)}
+html[data-theme="dark"] .pwa-dialog button{background:var(--night-button)}
+@media(display-mode:standalone){.pwa-install-btn{display:none!important}}

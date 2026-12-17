@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "Rebentaos",
+  "short_name": "Rebentaos",
+  "description": "La web oficial dels Rebentaos: vídeos, directes, històries i jocs.",
+  "lang": "ca",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#350b17",
+  "theme_color": "#350b17",
+  "icons": [
+    {"src":"app-icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"app-icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"app-icon-maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ],
+  "shortcuts": [
+    {"name":"Quiz Rebentaos","url":"quiz.html","icons":[{"src":"app-icon-192.png","sizes":"192x192"}]},
+    {"name":"Snake Rebentaos","url":"snake.html","icons":[{"src":"app-icon-192.png","sizes":"192x192"}]}
+  ]
+}
