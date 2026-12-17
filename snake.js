@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const N=22, CELL=24, key='rebentaos-snake-best';
+  const N=16, CELL=33, key='rebentaos-snake-best';
   const $=id=>document.getElementById(id);
   const canvas=$('snake-canvas'),ctx=canvas.getContext('2d');
   if(!ctx)return;
@@ -75,7 +75,7 @@
     pause.textContent=state==='paused'?t('Continua','Continuar'):t('Pausa','Pausa');delete pause.dataset.ca;delete pause.dataset.es;
   }
   function reset(){
-    clearTimeout(timer);timer=null;snake=[{x:10,y:11},{x:9,y:11},{x:8,y:11}];direction=dirs.right;queue=[];score=0;food=spawn();state='ready';updateScore();draw();
+    clearTimeout(timer);timer=null;snake=[{x:8,y:8},{x:7,y:8},{x:6,y:8}];direction=dirs.right;queue=[];score=0;food=spawn();state='ready';updateScore();draw();
   }
   function schedule(){clearTimeout(timer);if(state==='playing')timer=setTimeout(tick,delay())}
   function start(){if(state==='playing')return;if(state!=='paused')reset();state='playing';showState();schedule()}
@@ -123,4 +123,5 @@
   new MutationObserver(()=>showState(false)).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   reset();showState(false);
 })();
+
 
