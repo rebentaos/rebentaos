@@ -5,8 +5,27 @@
   const KEY='rebentaos-pet-v1';
   const clamp=n=>Math.max(0,Math.min(100,n));
   const nextAccident=()=>Date.now()+(6+Math.random()*6)*3600000;
-  const initial=()=>({name:'Rebentao',coins:35,xp:0,food:85,clean:85,energy:85,happy:85,asleep:false,owned:[],equipped:'',last:Date.now(),poop:false,lastToilet:0,wet:false,nextAccident:nextAccident()});
-  const accessories={crown:{icon:'👑',ca:'Corona',es:'Corona',price:35},glasses:{icon:'🕶️',ca:'Ulleres',es:'Gafas',price:25},scarf:{icon:'🧣',ca:'Bufanda',es:'Bufanda',price:20}};
+  const initial=()=>({name:'Rebentao',coins:35,xp:0,food:85,clean:85,energy:85,happy:85,asleep:false,owned:[],equipped:'',outfit:{},hairBestMs:0,scrollBest:0,last:Date.now(),poop:false,lastToilet:0,wet:false,nextAccident:nextAccident()});
+  const accessories={
+    crown:{icon:'👑',ca:'Corona',es:'Corona',price:35,slot:'head'},
+    cap:{icon:'🧢',ca:'Gorra R',es:'Gorra R',price:25,slot:'head'},
+    beanie:{icon:'🎩',ca:'Gorro de llana',es:'Gorro de lana',price:30,slot:'head'},
+    headphones:{icon:'🎧',ca:'Auriculars',es:'Auriculares',price:45,slot:'head'},
+    glasses:{icon:'🕶️',ca:'Ulleres',es:'Gafas',price:25,slot:'face'},
+    heart:{icon:'💗',ca:'Ulleres de cor',es:'Gafas de corazón',price:35,slot:'face'},
+    monocle:{icon:'🧐',ca:'Monocle',es:'Monóculo',price:40,slot:'face'},
+    scarf:{icon:'🧣',ca:'Bufanda',es:'Bufanda',price:20,slot:'neck'},
+    tie:{icon:'👔',ca:'Corbata',es:'Corbata',price:25,slot:'neck'},
+    bow:{icon:'🎀',ca:'Corbatí',es:'Pajarita',price:30,slot:'neck'},
+    chain:{icon:'🏅',ca:'Medalla R',es:'Medalla R',price:55,slot:'neck'},
+    blue:{icon:'👟',ca:'Bambes blaves',es:'Zapatillas azules',price:45,slot:'feet'},
+    gold:{icon:'✨',ca:'Bambes daurades',es:'Zapatillas doradas',price:60,slot:'feet'},
+    green:{icon:'🟢',ca:'Catifa verda',es:'Alfombra verde',price:30,slot:'decor'},
+    purple:{icon:'🟣',ca:'Catifa lila',es:'Alfombra lila',price:30,slot:'decor'},
+    neon:{icon:'💡',ca:'Llum de neó',es:'Luz de neón',price:50,slot:'decor'}
+  };
+  const shopGroups={head:['Cap','Cabeza'],face:['Cara','Cara'],neck:['Coll','Cuello'],feet:['Calçat','Calzado'],decor:['Decoració','Decoración']};
+
   function read(){
     const d=initial();
     try{
@@ -18,6 +37,11 @@
       d.asleep=data.asleep===true;
       d.owned=Array.isArray(data.owned)?[...new Set(data.owned.filter(k=>Object.prototype.hasOwnProperty.call(accessories,k)))]:[];
       d.equipped=d.owned.includes(data.equipped)?data.equipped:'';
+      if(data.outfit&&typeof data.outfit==='object'){
+        for(const [slot,id] of Object.entries(data.outfit))if(d.owned.includes(id)&&accessories[id]?.slot===slot)d.outfit[slot]=id;
+      }else if(d.equipped)d.outfit[accessories[d.equipped].slot]=d.equipped;
+      if(Number.isFinite(data.hairBestMs))d.hairBestMs=Math.max(0,data.hairBestMs);
+      if(Number.isFinite(data.scrollBest))d.scrollBest=Math.max(0,data.scrollBest);
       d.poop=data.poop===true;d.wet=data.wet===true;
       if(Number.isFinite(data.lastToilet))d.lastToilet=Math.max(0,Math.min(Date.now(),data.lastToilet));
       if(Number.isFinite(data.nextAccident)&&data.nextAccident>0)d.nextAccident=data.nextAccident;
@@ -58,7 +82,10 @@
       $('stat-'+k).setAttribute('aria-label',n+'%');
     }
     $('pet-stage').dataset.sleeping=String(state.asleep);
-    $('pet-accessory').dataset.kind=state.equipped||'';
+    const wear=$('pet-accessory');
+    wear.dataset.kind=state.equipped||'';
+    for(const slot of ['head','face','neck','feet'])wear.dataset[slot]=state.outfit[slot]||'';
+    $('pet-stage').dataset.decor=state.outfit.decor||'';
     $('pet-stage').dataset.wet=String(state.wet);
     const poop=$('pet-poop');if(poop)poop.hidden=!state.poop||room!=='bath';
     const puddle=$('pet-puddle');if(puddle)puddle.hidden=!state.wet;
@@ -109,7 +136,8 @@
   function renderPanel(){
     const panel=$('pet-panel');
     if(game)return;
-    $('pet-stage').dataset.game='false';
+    const previousScroll=room==='shop'?panel.scrollTop:0;
+    $('pet-stage').dataset.game='false';$('pet-stage').dataset.gameKind='';
     if(room==='living'){
       panel.innerHTML='<h2>'+t('Què fem avui?','¿Qué hacemos hoy?')+'</h2><p>'+t('Toca el Rebentao per animar-lo o visita una habitació.','Toca al Rebentao para animarlo o visita una habitación.')+'</p><div class="pet-items">'+button('pet','♥',t('Acaricia’l','Acarícialo'),t('+4 felicitat','+4 felicidad'))+button('games','🎮',t('Juga','Juega'),t('Guanya monedes','Gana monedas'))+button('water','💧',t('Aigua','Agua'),t('+10 gana · Gratis','+10 hambre · Gratis'))+'</div>';
     }else if(room==='kitchen'){
@@ -119,16 +147,17 @@
     }else if(room==='bed'){
       panel.innerHTML='<h2>'+t('Descansa, rebentao.','Descansa, rebentao.')+'</h2><p>'+t('Dormir recupera energia amb el temps, fins i tot amb l’app tancada.','Dormir recupera energía con el tiempo, incluso con la app cerrada.')+'</p><div class="pet-items">'+button('sleep',state.asleep?'☀️':'💡',state.asleep?t('Desperta’l','Despiértalo'):t('Apaga el llum','Apaga la luz'),state.asleep?t('Llum encès','Encender luz'):t('A dormir','A dormir'))+'</div>';
     }else if(room==='games'){
-      panel.innerHTML='<h2>'+t('Sala de jocs','Sala de juegos')+'</h2><p>'+t('Guanya monedes i experiència.','Gana monedas y experiencia.')+'</p><div class="pet-items">'+button('catch','🥪',t('Caça entrepans','Caza bocadillos'),t('20 segons','20 segundos'))+button('memory','🧩',t('Memòria','Memoria'),t('6 parelles','6 parejas'))+button('reflex','⚡',t('Reflexos','Reflejos'),t('5 rondes','5 rondas'))+'</div>';
+      panel.innerHTML='<h2>'+t('Sala de jocs','Sala de juegos')+'</h2><p>'+t('Guanya monedes i experiència.','Gana monedas y experiencia.')+'</p><div class="pet-items">'+button('catch','🥪',t('Caça entrepans','Caza bocadillos'),t('20 segons','20 segundos'))+button('memory','🧩',t('Memòria','Memoria'),t('6 parelles','6 parejas'))+button('reflex','⚡',t('Reflexos','Reflejos'),t('5 rondes','5 rondas'))+button('hair','💇',t('Operació cabells','Operación pelo'),t('36 flocs','36 mechones'))+button('scroll','📱',t('Scroll infinit','Scroll infinito'),t('15 segons','15 segundos'))+'</div>';
     }else{
-      panel.innerHTML='<h2>'+t('Botiga de Rebentaos','Tienda de Rebentaos')+'</h2><p>'+t('Dona-li personalitat al teu Rebentao.','Dale personalidad a tu Rebentao.')+'</p><div class="pet-items">'+Object.entries(accessories).map(([id,a])=>button('shop-'+id,a.icon,t(a.ca,a.es),state.equipped===id?t('Equipat · Treu-lo','Equipado · Quitar'):state.owned.includes(id)?t('Posa-te’l','Equipar'):'🪙 '+a.price,!state.owned.includes(id)&&state.coins<a.price)).join('')+'</div>';
+      panel.innerHTML='<h2 class="pet-shop-title">'+t('Botiga de Rebentaos','Tienda de Rebentaos')+'</h2>'+Object.entries(shopGroups).map(([slot,labels])=>'<h3 class="pet-shop-category">'+t(...labels)+'</h3><div class="pet-items">'+Object.entries(accessories).filter(([,a])=>a.slot===slot).map(([id,a])=>button('shop-'+id,a.icon,t(a.ca,a.es),state.outfit[slot]===id?t('Equipat · Treu-lo','Equipado · Quitar'):state.owned.includes(id)?t('Posa-te’l','Equipar'):'🪙 '+a.price,!state.owned.includes(id)&&state.coins<a.price)).join('')+'</div>').join('');
+      panel.scrollTop=previousScroll||0;
     }
   }
   function selectRoom(next){
     if(!Object.prototype.hasOwnProperty.call(rooms,next))return;
     if(game)clearGame();
     clearCare();
-    $('pet-stage').dataset.game='false';
+    $('pet-stage').dataset.game='false';$('pet-stage').dataset.gameKind='';
     tick();room=next;
     $('pet-stage').dataset.room=room;$('pet-room-sign').textContent=t(...rooms[room]);
     document.querySelectorAll('#pet-rooms [data-room]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.room===room)));
@@ -182,13 +211,99 @@
     const valid=game.phase==='ready',ms=valid?Math.max(1,Math.round(performance.now()-game.readyAt)):null;game.results.push(ms);game.phase='result';$('react-target').classList.remove('ready');$('react-target').textContent=valid?ms+' ms':t('Massa aviat!','¡Demasiado pronto!');
     later(nextReflex,900);
   }
+  // 36 individual tufts fill the scalp row by row. Pick one and tap the head, or drag it.
+  const HAIR_TOTAL=36;
+  const hairRows=[[4,33,67,0],[6,22,78,7],[8,14,86,14],[9,9,91,21],[9,7,93,29]];
+  const hairPositions=hairRows.flatMap(([n,left,right,y])=>Array.from({length:n},(_,i)=>({x:left+(right-left)*i/Math.max(1,n-1),y,r:(i%3-1)*13})));
+  function startHair(){
+    $('pet-stage').dataset.game='true';$('pet-stage').dataset.gameKind='hair';
+    game={kind:'hair',picked:null,used:new Set(),count:0,start:Date.now(),done:false};
+    const panel=$('pet-panel');
+    panel.innerHTML=gameHeader(t('Operació cabells','Operación pelo'))+
+      '<p class="pet-score" id="game-score">0 / '+HAIR_TOTAL+'</p>'+
+      '<div class="pet-hair-work"><button type="button" class="pet-hair-head" id="hair-head" data-action="place-hair" aria-label="'+t('Posa el floc al cap','Coloca el mechón en la cabeza')+'"><img src="rebentao-mascota.webp" alt="" draggable="false"><span class="hair-scalp" aria-hidden="true">'+hairPositions.map((p,i)=>'<i class="hair-lock" data-hair-pos="'+i+'" style="--x:'+p.x+'%;--y:'+p.y+'%;--r:'+p.r+'deg"></i>').join('')+'</span></button><div class="hair-pick-status" id="hair-instruction">'+t('Tria un floc i toca el cap. També pots arrossegar-lo.','Elige un mechón y toca la cabeza. También puedes arrastrarlo.')+'</div></div>'+
+      '<div class="hair-basket" id="hair-basket" aria-label="'+t('Flocs de cabell','Mechones de pelo')+'">'+Array.from({length:HAIR_TOTAL},(_,i)=>'<button type="button" class="hair-pick" data-action="tuft-'+i+'" aria-label="'+t('Floc ','Mechón ')+(i+1)+'"><i class="hair-lock" style="--r:'+((i%5-2)*12)+'deg" aria-hidden="true"></i></button>').join('')+'</div>';
+    const basket=$('hair-basket');let drag=null;
+    basket.addEventListener('pointerdown',e=>{const b=e.target.closest('.hair-pick');if(!b||b.disabled||game?.kind!=='hair')return;drag={id:Number(b.dataset.action.slice(5)),x:e.clientX,y:e.clientY,pointer:e.pointerId};try{b.setPointerCapture(e.pointerId)}catch{}});
+    basket.addEventListener('pointerup',e=>{if(!drag||drag.pointer!==e.pointerId)return;const d=drag;drag=null;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>15&&document.elementFromPoint(e.clientX,e.clientY)?.closest('#hair-head')){pickHair(d.id);placeHair()}});
+    basket.addEventListener('pointercancel',()=>{drag=null});
+    paintHair();
+  }
+  function paintHair(){
+    if(game?.kind!=='hair')return;
+    $('game-score').textContent=game.count+' / '+HAIR_TOTAL+' · '+Math.floor(game.count/HAIR_TOTAL*100)+'%';
+    $('hair-instruction').textContent=game.done?t('Cabellera completada!','¡Melena completada!'):game.picked===null?t('Tria un floc i toca el cap.','Elige un mechón y toca la cabeza.'):t('Ara posa’l al cap!','¡Ahora ponlo en la cabeza!');
+    $('hair-head').classList.toggle('has-hair',game.picked!==null);
+    document.querySelectorAll('#hair-basket button').forEach((b,i)=>{b.disabled=game.used.has(i)||game.done;b.classList.toggle('used',game.used.has(i));b.classList.toggle('selected',game.picked===i);b.setAttribute('aria-pressed',String(game.picked===i))});
+    document.querySelectorAll('[data-hair-pos]').forEach((b,i)=>b.classList.toggle('planted',i<game.count));
+  }
+  function pickHair(i){
+    if(game?.kind!=='hair'||game.done||!Number.isInteger(i)||i<0||i>=HAIR_TOTAL||game.used.has(i))return;
+    game.picked=i;paintHair();
+  }
+  function placeHair(){
+    if(game?.kind!=='hair'||game.done||game.picked===null)return;
+    game.used.add(game.picked);game.picked=null;game.count++;
+    if(game.count===HAIR_TOTAL){
+      game.done=true;const ms=Math.max(1,Date.now()-game.start),record=!state.hairBestMs||ms<state.hairBestMs;
+      if(record){state.hairBestMs=ms;save()}
+      paintHair();
+      later(()=>{if(game?.kind==='hair')finishGame(45,60,t('36 flocs! Temps: ','¡36 mechones! Tiempo: ')+(ms/1000).toFixed(1)+' s'+(record?t(' · Nou rècord!',' · ¡Nuevo récord!'):''))},1100);
+    }else paintHair();
+  }
+
+  // Real vertical scrolling: only the furthest position counts, never moving up and down.
+  const scrollPosts=[['🎸','Un altre hit de Rebentaos','Otro temazo de Rebentaos'],['⚽','Un partit més','Un partido más'],['🥪','Entrepà de campions','Bocadillo de campeones'],['🗺️','La pròxima aventura','La próxima aventura'],['🎮','La partida que no s’acaba','La partida que no termina'],['💬','El grup no calla','El grupo no se calla'],['🚌','Un viatge més','Un viaje más'],['🎬','Gravant un altre vídeo','Grabando otro vídeo']];
+  function appendScrollFeed(){
+    if(game?.kind!=='scroll')return;
+    const track=$('scroll-track');
+    const start=game.rows;game.rows+=90;
+    track.insertAdjacentHTML('beforeend',Array.from({length:90},(_,i)=>{const n=start+i+1,p=scrollPosts[(n-1)%scrollPosts.length];return '<div class="scroll-post"><span aria-hidden="true">'+p[0]+'</span><div><b>'+t(p[1],p[2])+'</b><small>@rebentaos · #'+n+'</small></div><i>♥</i></div>'}).join(''));
+  }
+  function startScroll(){
+    $('pet-stage').dataset.game='true';$('pet-stage').dataset.gameKind='scroll';
+    game={kind:'scroll',running:false,end:0,distance:0,rows:0};
+    $('pet-panel').innerHTML=gameHeader(t('Scroll infinit','Scroll infinito'))+'<p class="pet-score" id="game-score">15s · 0 m</p><p class="scroll-help" id="scroll-help">'+t('Desplaça el feed cap avall tan ràpid com puguis.','Desplaza el feed hacia abajo tan rápido como puedas.')+'</p><button class="pet-action" id="scroll-start" type="button" data-action="scroll-start">'+t('Comença!','¡Empieza!')+'</button><div class="scroll-track" id="scroll-track" data-running="false" tabindex="0" role="region" aria-label="'+t('Feed per desplaçar','Feed para desplazar')+'"></div>';
+    appendScrollFeed();
+    $('scroll-track').addEventListener('scroll',()=>{
+      if(game?.kind!=='scroll'||!game.running)return;
+      if(Date.now()>=game.end){finishScroll();return}
+      const track=$('scroll-track');game.distance=Math.max(game.distance,Math.max(0,track.scrollTop));
+      if(track.scrollHeight-track.clientHeight-track.scrollTop<2000&&game.rows<4500)appendScrollFeed();
+      paintScroll();
+    },{passive:true});
+  }
+  function paintScroll(){
+    if(game?.kind!=='scroll'||!game.running)return;
+    const remaining=Math.max(0,Math.ceil((game.end-Date.now())/1000));
+    $('game-score').textContent=remaining+'s · '+(game.distance/100).toFixed(1)+' m';
+    if(!remaining)finishScroll();
+  }
+  function beginScroll(){
+    if(game?.kind!=='scroll'||game.running)return;
+    game.running=true;game.end=Date.now()+15000;const track=$('scroll-track');track.scrollTop=0;track.dataset.running='true';
+    $('scroll-start').hidden=true;$('scroll-help').hidden=true;
+    track.focus?.({preventScroll:true});paintScroll();every(paintScroll,100);
+  }
+  function finishScroll(){
+    if(game?.kind!=='scroll'||!game.running)return;
+    const d=Math.floor(game.distance),record=d>state.scrollBest;
+    if(record){state.scrollBest=d;save()}
+    const coins=d>0?Math.min(60,Math.max(1,Math.floor(d/350))):0;
+    finishGame(coins,Math.min(65,coins*2),t('Distància: ','Distancia: ')+(d/100).toFixed(1)+' m'+(record?t(' · Nou rècord!',' · ¡Nuevo récord!'):''));
+  }
+
   $('pet-panel').addEventListener('click',e=>{
     const b=e.target.closest('button[data-action]');if(!b)return;const a=b.dataset.action;
     if(a==='games'){selectRoom('games');return}
     if(game){
       if(a.startsWith('catch-')&&game.kind==='catch'&&Date.now()<game.end&&+a.slice(6)===game.target){game.points++;game.target=(game.target+1+Math.floor(Math.random()*8))%9;game.paint()}
       if(a.startsWith('memory-')&&game.kind==='memory'&&!game.lock){const i=+a.slice(7);if(game.matched.has(i)||game.opened.includes(i))return;game.opened.push(i);game.paint();if(game.opened.length===2){game.moves++;game.lock=true;const [x,y]=game.opened;if(game.deck[x]===game.deck[y]){game.matched.add(x);game.matched.add(y);game.opened=[];game.lock=false;game.paint();if(game.matched.size===12){const n=game.moves;finishGame(Math.max(8,40-n),45,t('Parelles trobades en ','Parejas encontradas en ')+n+' '+t('intents.','intentos.'))}}else{later(()=>{if(game?.kind==='memory'){game.opened=[];game.lock=false;game.paint()}},700)}}}
-      if(a==='react')react();return;
+      if(a==='react')react();
+      if(game?.kind==='hair'&&a.startsWith('tuft-'))pickHair(Number(a.slice(5)));
+      if(game?.kind==='hair'&&a==='place-hair')placeHair();
+      if(game?.kind==='scroll'&&a==='scroll-start')beginScroll();
+      return;
     }
     if(a==='pet'){pet();return}
     if(a==='water')action('food',10,0,'Glup!','¡Glup!','💧','food');
@@ -198,8 +313,13 @@
     if(a==='soap')action('clean',25,0,'Com nou!','¡Como nuevo!','🫧','soap');
     if(a==='shower')action('clean',45,3,'Ni una mica de pudor.','Ni un poco de olor.','🫧','shower');
     if(a==='sleep'){tick();state.asleep=!state.asleep;state.last=Date.now();say(state.asleep?'Bona nit!':'Bon dia!',state.asleep?'¡Buenas noches!':'¡Buenos días!',state.asleep?'💤':'☀️');persist();renderPanel()}
-    if(a==='catch'||a==='memory'||a==='reflex'){tick();if(state.asleep){say('Desperta’m abans!','¡Despiértame primero!','💤');persist();return}if(a==='catch')startCatch();if(a==='memory')startMemory();if(a==='reflex')startReflex()}
-    if(a.startsWith('shop-')){const id=a.slice(5),item=accessories[id];if(!item)return;if(state.owned.includes(id)){state.equipped=state.equipped===id?'':id}else if(state.coins>=item.price){state.coins-=item.price;state.owned.push(id);state.equipped=id;state.xp+=8;say('Quin estil!','¡Qué estilo!','✨')}persist();renderPanel()}
+    if(['catch','memory','reflex','hair','scroll'].includes(a)){tick();if(state.asleep){say('Desperta’m abans!','¡Despiértame primero!','💤');persist();return}if(a==='catch')startCatch();if(a==='memory')startMemory();if(a==='reflex')startReflex();if(a==='hair')startHair();if(a==='scroll')startScroll()}
+    if(a.startsWith('shop-')){
+      const id=a.slice(5),item=accessories[id];if(!item)return;
+      if(!state.owned.includes(id)){if(state.coins<item.price)return;state.coins-=item.price;state.owned.push(id);state.xp+=8;say('Quin estil!','¡Qué estilo!','✨')}
+      if(state.outfit[item.slot]===id){delete state.outfit[item.slot];state.equipped=''}else{state.outfit[item.slot]=id;state.equipped=id}
+      persist();renderPanel()
+    }
   });
   $('pet-hotspots')?.addEventListener('click',e=>{const b=e.target.closest('button[data-scene-action]');if(!b||game)return;const target=$('pet-panel').querySelector('[data-action="'+b.dataset.sceneAction+'"]');if(target&&!target.disabled)target.click();else say('No disponible ara.','No disponible ahora.')});
   $('pet-rooms').addEventListener('click',e=>{const b=e.target.closest('button[data-room]');if(b)selectRoom(b.dataset.room)});

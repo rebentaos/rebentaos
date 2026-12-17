@@ -221,3 +221,92 @@ body[data-page="pet"] .pet-character #pet-effect{z-index:6}
 .pet-puddle:after{content:"";position:absolute;top:14%;left:18%;width:30%;height:15%;border-radius:50%;background:#fff8b490}
 .pet-stage[data-wet=true] .pet-avatar:after{content:"";position:absolute;z-index:2;inset:68% 24% 6%;background:radial-gradient(ellipse at 60% 95%,#d4b64346,transparent 70%);pointer-events:none}
 @media(prefers-reduced-motion:reduce){body[data-page="pet"] .pet-avatar{animation:none}.pet-shower-stream i{animation:none;opacity:.7;transform:translateY(180%)}.pet-lather i,.pet-care-fx[data-care=shower] .pet-lather i{animation:none}.pet-care-fx[data-care=food] .pet-food-fx{animation:none;left:48%;top:68%}.pet-poop span{animation:none}}
+
+/* Five game entrances stay in the virtual pet's own game room. */
+body[data-page="pet"] .pet-stage[data-room=games]:not([data-game=true]) .pet-panel .pet-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-width:400px;justify-items:center}
+body[data-page="pet"] .pet-stage[data-room=games]:not([data-game=true]) .pet-item{width:100%;max-width:120px;padding:0 2px 2px}
+body[data-page="pet"] .pet-stage[data-room=games]:not([data-game=true]) .pet-item>span{width:48px;height:48px;font-size:30px}
+body[data-page="pet"] .pet-stage[data-room=games]:not([data-game=true]) .pet-character{height:44%;bottom:37%;width:72%}
+@media(max-height:620px){body[data-page="pet"] .pet-stage[data-room=games]:not([data-game=true]) .pet-item>span{width:34px;height:34px;font-size:22px}body[data-page="pet"] .pet-stage[data-room=games]:not([data-game=true]) .pet-item small{display:none}body[data-page="pet"] .pet-stage[data-room=games]:not([data-game=true]) .pet-character{height:40%;bottom:39%}}
+/* Hair collecting game: every placed tuft remains visible on the scalp. */
+.pet-hair-work{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;margin:0 auto 9px;width:100%;max-width:430px}
+.pet-hair-head{position:relative;display:block;width:clamp(120px,37vw,190px);aspect-ratio:850/667;border:0;border-radius:20px;padding:0;background:#f0d7b6;cursor:pointer;isolation:isolate;touch-action:manipulation}
+.pet-hair-head img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.pet-hair-head.has-hair{box-shadow:0 0 0 3px #a42e56,0 0 0 7px #a42e562e}
+.hair-pick-status{font-size:clamp(12px,3.8vw,15px);line-height:1.35;font-weight:750;color:inherit}
+.hair-scalp{position:absolute;inset:0;pointer-events:none}
+.hair-lock{display:block;width:27px;height:25px;border-radius:54% 46% 48% 52%;background:repeating-linear-gradient(105deg,#33221d 0 4px,#775342 5px 7px,#4c3227 8px 11px);background-color:#51362b;box-shadow:inset 1px 2px #b08459a6,1px 2px 2px #2b1d1b55;transform:rotate(var(--r,0deg));clip-path:polygon(5% 42%,13% 13%,31% 21%,43% 0,58% 17%,72% 5%,82% 28%,95% 27%,100% 65%,74% 94%,48% 82%,17% 100%,0 72%)}
+.hair-scalp .hair-lock{position:absolute;left:var(--x);top:var(--y);width:18%;height:22%;transform:translate(-50%,-20%) rotate(var(--r));visibility:hidden}
+.hair-scalp .hair-lock.planted{visibility:visible;animation:hair-plant .18s ease-out}
+@keyframes hair-plant{from{opacity:0;transform:translate(-50%,-55%) rotate(var(--r)) scale(.65)}to{opacity:1;transform:translate(-50%,-20%) rotate(var(--r)) scale(1)}}
+.hair-basket{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;width:100%;max-width:460px;margin:0 auto;padding:7px;background:#a86a47;border:3px solid #88543d;border-radius:15px;box-shadow:inset 0 2px 7px #55311d55}
+.hair-pick{background:#ffead0;display:grid;place-items:center;min-width:0;min-height:32px;aspect-ratio:1;border:1px solid #c99c76;border-radius:7px;padding:1px;cursor:grab;touch-action:none}
+body[data-page="pet"] .hair-pick{touch-action:none}
+.hair-pick .hair-lock{width:76%;height:76%;max-width:29px;max-height:29px}
+.hair-pick.selected{background:#f7b9d1;border:2px solid #9a2852;box-shadow:0 0 0 1px #fff4f1}
+.hair-pick.used{opacity:.25;cursor:default;background:#be8b6a}
+.hair-pick.used .hair-lock{visibility:hidden}
+@media(max-width:360px){.hair-basket{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-height:590px){.pet-hair-head{width:105px}.hair-pick{min-height:26px;aspect-ratio:1.25}.hair-basket{gap:3px;padding:4px}.pet-hair-work{margin-bottom:6px}}
+/* A genuine native scroll area with an endlessly extended original feed. */
+body[data-page="pet"] .pet-stage[data-game=true] .pet-panel:has(.scroll-track){justify-content:flex-start;overflow:hidden;padding:13px 14px;min-height:0}
+.scroll-help{font-size:13px}
+.scroll-track{width:100%;flex:1 1 0%!important;min-height:72px;max-width:470px;margin:10px auto 0;border:1px solid #cdb2b2;border-radius:17px;background:#f4dfd9;overflow:hidden;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.scroll-track[data-running=true]{overflow-y:auto}
+.scroll-track::-webkit-scrollbar{display:none}
+.scroll-post{display:flex;align-items:center;gap:10px;min-height:89px;padding:13px;margin:7px;background:#fff9f1;border-radius:13px;color:#431d32;border:1px solid #e8cdbf;user-select:none;pointer-events:none}
+.scroll-post>span{display:grid;place-items:center;width:47px;height:47px;flex:none;border-radius:11px;background:#e8c1ce;font-size:26px}
+.scroll-post>div{flex:1;min-width:0}.scroll-post b{display:block;font-size:13px}.scroll-post small{font-size:10px;color:#916279}.scroll-post>i{font-style:normal;color:#a42e56}
+#scroll-start[hidden],#scroll-help[hidden]{display:none!important}
+html[data-theme=dark] .scroll-track{background:#493040;border-color:#94687c}
+html[data-theme=dark] .scroll-post{background:#432637;border-color:#855d70;color:#f9e3eb}
+html[data-theme=dark] .scroll-post small{color:#d7acbf}
+/* Wardrobe: independently equipped head, face, neck, shoes, room decoration. */
+body[data-page="pet"] .pet-stage[data-room=shop] .pet-character{bottom:56%;height:36%;width:61%;z-index:3}
+body[data-page="pet"] .pet-stage[data-room=shop] .pet-panel{height:54%;overflow-y:auto;pointer-events:auto;background:#fff5eeed;border-radius:20px 20px 0 0;padding:9px 13px 14px;box-shadow:0 -4px 16px #54203325;overscroll-behavior:contain}
+body[data-page="pet"] .pet-stage[data-room=shop]:not([data-game=true]) .pet-panel h2{display:block;font-size:17px;color:#642b43;margin:0 0 4px;text-align:left}
+body[data-page="pet"] .pet-stage[data-room=shop] .pet-shop-category{font-size:12px;line-height:1.1;margin:13px 0 6px;padding:0;color:#6b3249}
+body[data-page="pet"] .pet-stage[data-room=shop] .pet-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;justify-content:start;max-width:none;align-items:stretch}
+body[data-page="pet"] .pet-stage[data-room=shop] .pet-item{display:flex;flex-direction:column;align-items:center;gap:2px;max-width:none;background:#fffaf6;border:1px solid #dec4c4;padding:5px;border-radius:10px;filter:none}
+body[data-page="pet"] .pet-stage[data-room=shop] .pet-item>span{background:#f4e3e3;border:0;box-shadow:none;width:39px;height:39px;font-size:25px;border-radius:11px}
+body[data-page="pet"] .pet-stage[data-room=shop] .pet-item b,body[data-page="pet"] .pet-stage[data-room=shop] .pet-item small{background:transparent;font-size:10px}
+html[data-theme=dark] body[data-page="pet"] .pet-stage[data-room=shop] .pet-panel{background:#29182bee}
+html[data-theme=dark] body[data-page="pet"] .pet-stage[data-room=shop] .pet-panel h2,html[data-theme=dark] body[data-page="pet"] .pet-stage[data-room=shop] .pet-shop-category{color:#f3c6d9}
+html[data-theme=dark] body[data-page="pet"] .pet-stage[data-room=shop] .pet-item{background:#4b2b40;border-color:#79556d}
+html[data-theme=dark] body[data-page="pet"] .pet-stage[data-room=shop] .pet-item b,html[data-theme=dark] body[data-page="pet"] .pet-stage[data-room=shop] .pet-item small{color:#f7dfec}
+#pet-accessory[data-head=crown] .pet-crown,#pet-accessory[data-head=cap] .pet-cap,#pet-accessory[data-head=beanie] .pet-beanie,#pet-accessory[data-head=headphones] .pet-headphones,#pet-accessory[data-face=glasses] .pet-glasses,#pet-accessory[data-face=heart] .pet-hearts,#pet-accessory[data-face=monocle] .pet-monocle,#pet-accessory[data-neck=scarf] .pet-scarf,#pet-accessory[data-neck=tie] .pet-tie,#pet-accessory[data-neck=bow] .pet-bow,#pet-accessory[data-neck=chain] .pet-chain,#pet-accessory[data-feet=blue] .pet-shoes,#pet-accessory[data-feet=gold] .pet-shoes{display:block}
+.pet-cap{left:16%;top:-5%;width:67%;height:31%;transform:rotate(-5deg);filter:drop-shadow(0 3px 4px #35142477)}
+.pet-cap i{position:absolute;inset:0 8% 15% 2%;border-radius:72% 70% 17% 18%;background:linear-gradient(120deg,#ad3155,#6f1537 70%);display:grid;place-items:center;color:#fff4e8;font-size:clamp(14px,5vw,36px);font-style:normal;font-weight:950;box-shadow:inset 0 3px #e889ae55}
+.pet-cap b{position:absolute;bottom:0;left:11%;width:94%;height:29%;background:linear-gradient(#8c2345,#46122a);border-radius:25% 80% 65% 42%;transform:rotate(5deg)}
+.pet-beanie{left:17%;top:-7%;width:66%;height:29%;border-radius:65% 65% 13% 13%;background:repeating-linear-gradient(96deg,#244052 0 7px,#355c6c 8px 12px);box-shadow:inset 2px 4px #7995a655,0 3px 3px #201c2b44}
+.pet-beanie i{position:absolute;bottom:0;left:-4%;right:-4%;height:32%;border-radius:7px;background:repeating-linear-gradient(94deg,#1d374a 0 6px,#416274 7px 11px)}
+.pet-beanie b{position:absolute;width:18%;aspect-ratio:1;left:41%;top:-25%;background:#355f71;border-radius:50%}
+.pet-headphones{inset:-1% 2% auto;height:62%;border:clamp(5px,2vw,13px) solid #24212b;border-bottom:0;border-radius:51% 51% 15% 15%;filter:drop-shadow(0 3px 3px #0005)}
+.pet-headphones i,.pet-headphones b{position:absolute;top:54%;height:44%;width:13%;border:3px solid #26252d;border-radius:42%;background:linear-gradient(90deg,#9b2b51,#541434);box-shadow:inset 0 2px #e5a1bc}
+.pet-headphones i{left:-8%}.pet-headphones b{right:-8%}
+.pet-hearts{top:26%;left:10%;width:80%;height:25%;filter:drop-shadow(0 3px 2px #42213c88)}
+.pet-hearts i{position:absolute;top:-50%;font-size:clamp(33px,13vw,100px);font-style:normal;line-height:1;color:#a82454;text-shadow:1px 2px #f7a8c8,-1px -1px #51203a}
+.pet-hearts i:first-child{left:1%}.pet-hearts i:nth-child(2){right:1%}
+.pet-hearts b{position:absolute;top:23%;left:44%;width:12%;height:9%;background:#9e244e}
+.pet-monocle{left:19%;top:26%;width:27%;aspect-ratio:1;border:5px solid #c68e2a;border-radius:50%;background:#e2f5ff24;box-shadow:0 0 0 2px #6b4d21,0 3px 3px #42272f44}
+.pet-monocle i{position:absolute;left:5%;top:12%;width:45%;height:15%;border-radius:50%;transform:rotate(-25deg);background:#fff8}
+.pet-monocle b{position:absolute;top:90%;left:16%;height:170%;width:85%;border-left:3px dotted #b77c22;border-bottom:3px dotted #b77c22;border-radius:20% 5% 50% 70%;transform:rotate(10deg)}
+.pet-tie{top:82%;left:40%;width:20%;height:23%;filter:drop-shadow(1px 2px 2px #4e253655)}
+.pet-tie i{position:absolute;left:27%;top:0;width:47%;height:25%;background:#642144;clip-path:polygon(0 0,100% 0,82% 100%,18% 100%)}
+.pet-tie b{position:absolute;top:19%;left:17%;width:66%;height:81%;background:repeating-linear-gradient(125deg,#87264d 0 9px,#e6a9c5 10px 12px,#85254c 13px 22px);clip-path:polygon(30% 0,70% 0,100% 82%,50% 100%,0 82%)}
+.pet-bow{left:27%;top:83%;width:46%;height:15%;filter:drop-shadow(0 2px 2px #34182d77)}
+.pet-bow i{position:absolute;left:0;top:0;width:100%;height:100%;background:#862144;clip-path:polygon(0 0,45% 30%,55% 30%,100% 0,100% 100%,55% 70%,45% 70%,0 100%)}
+.pet-bow b{position:absolute;left:42%;top:23%;width:16%;height:54%;border-radius:4px;background:#b94369}
+.pet-chain{left:22%;top:76%;width:56%;height:18%;border:4px solid #e7af45;border-top:0;border-radius:0 0 50% 50%;filter:drop-shadow(0 2px 2px #5b332155)}
+.pet-chain i{position:absolute;top:76%;left:39%;display:grid;place-items:center;width:22%;aspect-ratio:1;background:#dfac40;border:2px solid #fff0a5;border-radius:50%;font-weight:950;font-size:clamp(9px,3vw,20px);color:#663c18;font-style:normal}
+.pet-shoes{left:12%;right:12%;bottom:0;height:12%}
+.pet-shoes i,.pet-shoes b{position:absolute;bottom:0;width:30%;height:94%;border-radius:32% 38% 18% 16%;background:linear-gradient(#4882d0,#163d84);border-bottom:4px solid #e6e9f4;box-shadow:inset 0 3px #ffffff42;transform:rotate(-8deg)}
+.pet-shoes i{left:4%}.pet-shoes b{right:4%;transform:rotate(8deg)}
+.pet-shoes i:after,.pet-shoes b:after{content:"";position:absolute;left:30%;right:20%;top:24%;height:39%;background:repeating-linear-gradient(0deg,#fff 0 2px,transparent 3px 5px);border-radius:5px;transform:rotate(-14deg)}
+#pet-accessory[data-feet=gold] .pet-shoes i,#pet-accessory[data-feet=gold] .pet-shoes b{background:linear-gradient(#f7db81,#b77d1d)}
+body[data-page="pet"] .pet-stage[data-decor=green] .pet-rug{background:#608e57!important;box-shadow:inset 0 0 0 5px #dce8b166,0 6px 12px #31201226}
+body[data-page="pet"] .pet-stage[data-decor=purple] .pet-rug{background:#9864bb!important;box-shadow:inset 0 0 0 5px #f4cfff66,0 6px 12px #31201226}
+body[data-page="pet"] .pet-stage[data-decor=neon] .pet-wall{box-shadow:inset 0 0 25px 6px #d33f92,inset 0 8px 4px #ffbef5}
+@media(prefers-reduced-motion:reduce){.hair-scalp .hair-lock.planted{animation:none}}
+body[data-page="pet"] .pet-stage[data-game-kind=hair] .pet-panel{justify-content:flex-start;padding:12px 12px;overflow-y:auto}
+body[data-page="pet"] .pet-stage[data-game-kind=scroll] .pet-panel{justify-content:flex-start;overflow:hidden;padding:13px 14px;min-height:0}
