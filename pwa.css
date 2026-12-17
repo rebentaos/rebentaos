@@ -16,3 +16,12 @@ html[data-theme="dark"] .hero .pwa-install-btn{color:var(--night-accent);border-
 html[data-theme="dark"] .pwa-dialog{background:var(--night-card);color:var(--night-text);border-color:var(--night-border)}
 html[data-theme="dark"] .pwa-dialog button{background:var(--night-button)}
 @media(display-mode:standalone){.pwa-install-btn{display:none!important}}
+
+/* Install shortcut beside Contacte, theme switch and language. */
+header .pwa-header-install{display:inline-flex;flex:none;gap:6px;min-height:36px;padding:0 10px;border:1px solid #f5f0e855;border-radius:8px;background:#ffffff16;color:inherit;font-size:13px;font-weight:750;white-space:nowrap;line-height:1}
+header .pwa-header-install:hover{background:#ffffff2a;border-color:#f5f0e8a0}
+header .pwa-header-install svg{width:19px;height:19px}
+@media(max-width:850px){header .pwa-header-install{font-size:11px;padding:0 7px;gap:4px}header .pwa-header-install svg{width:17px;height:17px}}
+@media(max-width:520px){header:has(.pwa-header-install:not([hidden])){row-gap:6px}header:has(.pwa-header-install:not([hidden])) .brand-group{grid-column:1/-1;grid-row:1}header:has(.pwa-header-install:not([hidden])) .header-controls{grid-column:1/-1;grid-row:2;justify-self:end}header:has(.pwa-header-install:not([hidden]))>nav{grid-row:3}}
+@media(display-mode:standalone){header .pwa-header-install{display:none!important}}
+

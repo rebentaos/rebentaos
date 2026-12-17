@@ -22,7 +22,10 @@
   function sync(){
     for(const button of buttons){
       button.hidden=installed()||finishedInstall;
-      button.querySelector('span').textContent=t('Instal·la l’app','Instalar la app');
+      const label=t('Instal·la l’app','Instalar la app');
+      button.querySelector('span').textContent=label;
+      button.setAttribute('aria-label',label);
+      button.title=label;
     }
     dialog.querySelector('h2').textContent=t('Instal·la Rebentaos','Instala Rebentaos');
     dialog.querySelector('p').textContent=instructions();
@@ -44,10 +47,10 @@
     sync();
     requestAnimationFrame(()=>{if(!dialog.open)dialog.showModal()});
   }
-  function add(host){
+  function add(host, inHeader=false){
     if(!host)return;
     const button=document.createElement('button');button.type='button';button.className='pwa-install-btn';
-    button.innerHTML=icon+'<span></span>';button.addEventListener('click',install);host.append(button);buttons.push(button);
+    button.innerHTML=icon+'<span></span>';button.addEventListener('click',install);if(inHeader){button.classList.add('pwa-header-install');host.prepend(button);}else{host.append(button);}buttons.push(button);
   }
   window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();promptEvent=event;sync()});
   window.addEventListener('appinstalled',()=>{promptEvent=null;finishedInstall=true;sync()});
@@ -55,8 +58,18 @@
   new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['lang']});
   add(document.querySelector('.hero .actions'));
   add(document.querySelector('#site-drawer nav'));
+  // theme.js creates the header controls on DOMContentLoaded.
+  function addHeaderInstall(){
+    const controls=document.querySelector('header .header-controls');
+    if(controls&&!controls.querySelector('.pwa-header-install'))add(controls,true);
+    sync();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addHeaderInstall,{once:true});
+  else if(document.querySelector('header .header-controls'))addHeaderInstall();
+  else document.addEventListener('DOMContentLoaded',addHeaderInstall,{once:true});
   sync();
   if('serviceWorker' in navigator&&window.isSecureContext){
     window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(error=>console.warn('Rebentaos PWA:',error)));
   }
 })();
+
