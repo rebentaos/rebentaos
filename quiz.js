@@ -60,7 +60,7 @@
     Q('members','Qui és el Rebentao més jove?','¿Quién es el Rebentao más joven?',['Martí','Pau','Biel','Alfonso']),
     Q("lore","Quins Rebentaos apareixen al primer vídeo?","¿Qué Rebentaos aparecen en el primer vídeo?",[["Norbert, Biel, Pau i Genís","Norbert, Biel, Pau y Genís"],["Norbert, Gabriel, Biel i Pau","Norbert, Gabriel, Biel y Pau"],["Biel, Pau, Genís i Gabriel","Biel, Pau, Genís y Gabriel"],["Norbert, Martí, Pau i Genís","Norbert, Martí, Pau y Genís"]],{"video":"UmKk0qnzS9I"}),
     Q("members","Quins Rebentaos no editen vídeos?","¿Qué Rebentaos no editan vídeos?",[["Norbert, Martí i Alfonso","Norbert, Martí y Alfonso"],["Norbert, Martí i Víctor","Norbert, Martí y Víctor"],["Norbert, Alfonso i Gabriel","Norbert, Alfonso y Gabriel"],["Martí, Alfonso i Biel","Martí, Alfonso y Biel"]]),
-    Q("lore","Quin va ser el primer videojoc que van jugar a Twitch?","¿Cuál fue el primer videojuego que jugaron en Twitch?",["Mineirinho Ultradventures","Getting Over It","Goat Simulator","Only Up!"]),
+    Q("lore","Quin va ser el primer videojoc que van jugar a Twitch?","¿Cuál fue el primer videojuego que jugaron en Twitch?",["Find Yourself","Mineirinho Ultradventures","Getting Over It","Goat Simulator"]),
     Q('history','Qui va crear el canal de YouTube?','¿Quién creó el canal de YouTube?',['Biel','Genís','Pau','Norbert']),
     Q("members","Quins Rebentaos han participat en totes les sèries?","¿Qué Rebentaos han participado en todas las series?",[["Pau i Biel","Pau y Biel"],["Pau i Genís","Pau y Genís"],["Biel i Norbert","Biel y Norbert"],["Norbert i Pau","Norbert y Pau"]]),
     Q('lore','En quina sèrie apareix per primera vegada Gabriel?','¿En qué serie aparece por primera vez Gabriel?',[S(2),S(1),S(3),S(5)]),
@@ -103,7 +103,7 @@
     Q("members","Quin és el malnom d’en Gabriel?","¿Cuál es el apodo de Gabriel?",["Lil Gabro","Lil Gabri","Lil Gabo","Lil Gabron"]),
     Q("lore","Qui és Odeifs?","¿Quién es Odeifs?",[["La cabra","La cabra"],["El gos del càmping","El perro del camping"],["El gat de l’Ametlla","El gato de l’Ametlla"],["L’ovella que van trobar durant el viatge","La oveja que encontraron durante el viaje"]]),
     Q('lore','En quina sèrie apareix per primera vegada la Tortilla Manel?','¿En qué serie aparece por primera vez la Tortilla Manel?',[S(5),S(1),S(2),S(3)]),
-    Q("lore","Quin ingredient portava la Tortilla Manel?","¿Qué ingrediente llevaba la Tortilla Manel?",[["Ous","Huevos"],["Farina de cigró en lloc d’ous","Harina de garbanzo en lugar de huevos"],["Tofu en lloc d’ous","Tofu en lugar de huevos"],["Un preparat de truita sense ou","Un preparado de tortilla sin huevo"]]),
+    Q("lore","Quins ingredients portava la Tortilla Manel?","¿Qué ingredientes llevaba la Tortilla Manel?",[["Ous i tonyina","Huevos y atún"],["Ous i patata","Huevos y patata"],["Ous i pernil","Huevos y jamón"],["Ous i formatge","Huevos y queso"]]),
     Q("lore","Què significa «zazza» dins del lore dels Rebentaos?","¿Qué significa «zazza» dentro del lore de los Rebentaos?",[["Fum","Humo"],["Vapor","Vapor"],["Un encenedor","Un mechero"],["Boira","Niebla"]]),
     Q("lore","Qui va dissenyar la web dels Rebentaos Awards?","¿Quién diseñó la web de los Rebentaos Awards?",["Aqui el Genís, hola, estic explotat ajuda perfa.",["Biel, que tenia temps lliure entre classe i classe de seducció","Biel, que tenía tiempo libre entre clase y clase de seducción"],["Norbert, entre un experiment i una classe magistral de balls de festa","Norbert, entre un experimento y una clase magistral de bailes de fiesta"],["Pau, nominat a protagonista mundial de la nit","Pau, nominado a protagonista mundial de la noche"]]),
     Q("members","Quins Rebentaos porten ulleres habitualment?","¿Qué Rebentaos llevan gafas habitualmente?",[["Víctor i Martí","Víctor y Martí"],["Víctor i Alfonso","Víctor y Alfonso"],["Martí i Biel","Martí y Biel"],["Víctor i Gabriel","Víctor y Gabriel"]]),
@@ -314,6 +314,7 @@
   document.querySelector('#lang')?.addEventListener('change',()=>render());
   render();
 })();
+
 
 
 
