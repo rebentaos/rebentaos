@@ -3,7 +3,7 @@
   const brand = header?.querySelector('.brand');
   if (!brand) return;
   const page = document.body.dataset.page;
-  const standalone = page === 'series' || page === 'stats' || page === 'contact' || page === 'map' || page === 'quiz' || page === 'snake';
+  const standalone = page === 'series' || page === 'stats' || page === 'contact' || page === 'map' || page === 'quiz' || page === 'snake' || page === 'pet';
   const base = standalone ? 'index.html' : '';
   const group = document.createElement('div');
   group.className = 'brand-group';
@@ -30,12 +30,12 @@
     ['contacte.html','Contacte','Contacto','M3 5h18v14H3z M3 6l9 7 9-7']
   ];
   const icon = path => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
-  const current = {'series':'series.html','stats':'xifres.html','contact':'contacte.html','map':'mapa.html','quiz':'quiz.html','snake':'snake.html'}[page];
+  const current = {'series':'series.html','stats':'xifres.html','contact':'contacte.html','map':'mapa.html','quiz':'quiz.html','snake':'snake.html','pet':'rebentao.html'}[page];
   function link([href,ca,es,path]) {
     return '<a href="'+(href[0]==='#'?base+href:href)+'"'+(current===href?' aria-current="page"':'')+'>'+icon(path)+'<span data-ca="'+ca+'" data-es="'+es+'">'+ca+'</span><span class="drawer-arrow" aria-hidden="true">›</span></a>';
   }
-  const gameLinks = [links.find(item=>item[0]==='quiz.html'),['snake.html','Snake Rebentaos','Snake Rebentaos','M4 5h12a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h12 M17 14l3 3-3 3']];
-  const games = '<details class="drawer-games"'+((page==='quiz'||page==='snake')?' open':'')+'><summary>'+icon('M7 6h10a4 4 0 0 1 3.8 2.8l1.1 5a2.8 2.8 0 0 1-4.6 2.7L15 14H9l-2.3 2.5a2.8 2.8 0 0 1-4.6-2.7l1.1-5A4 4 0 0 1 7 6 M6 10v4 M4 12h4 M15 10h.01 M18 13h.01')+'<span data-ca="Jocs" data-es="Juegos">Jocs</span><span class="drawer-games-arrow" aria-hidden="true">›</span></summary><div class="drawer-game-links">'+gameLinks.map(link).join('')+'</div></details>';
+  const gameLinks = [links.find(item=>item[0]==='quiz.html'),['snake.html','Snake Rebentaos','Snake Rebentaos','M4 5h12a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h12 M17 14l3 3-3 3'],['rebentao.html','El meu Rebentao','Mi Rebentao','M12 21S3 15 3 8a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 7-9 13-9 13z']];
+  const games = '<details class="drawer-games"'+((page==='quiz'||page==='snake'||page==='pet')?' open':'')+'><summary>'+icon('M7 6h10a4 4 0 0 1 3.8 2.8l1.1 5a2.8 2.8 0 0 1-4.6 2.7L15 14H9l-2.3 2.5a2.8 2.8 0 0 1-4.6-2.7l1.1-5A4 4 0 0 1 7 6 M6 10v4 M4 12h4 M15 10h.01 M18 13h.01')+'<span data-ca="Jocs" data-es="Juegos">Jocs</span><span class="drawer-games-arrow" aria-hidden="true">›</span></summary><div class="drawer-game-links">'+gameLinks.map(link).join('')+'</div></details>';
   drawer.innerHTML='<div class="drawer-head"><a class="brand" href="'+base+'#inici">REBENTAOS<span> EST. 2025</span></a><button type="button" class="drawer-close" aria-label="Tancar menú">✕</button></div><nav aria-label="Menú">'+links.map(item=>item[0]==='quiz.html'?games:link(item)).join('')+'</nav>';
   document.body.append(drawer);
   const close=drawer.querySelector('.drawer-close');
@@ -61,6 +61,7 @@
   drawer.addEventListener('click',e=>{if(e.target===drawer){const r=drawer.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)drawer.close();}else if(e.target.closest('a'))drawer.close();});
   drawer.addEventListener('close',()=>{toggle.setAttribute('aria-expanded','false');toggle.focus({preventScroll:true});});
 })();
+
 
 
 

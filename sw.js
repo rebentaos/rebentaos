@@ -1,12 +1,13 @@
 /* REBENTAOS — only the static website is cached. Live data stays online. */
-const CACHE='rebentaos-app-v1';
+const CACHE='rebentaos-app-v3';
 const BASE=new URL(self.registration.scope);
 const url=path=>new URL(path,BASE).href;
 const CORE=[
   './','index.html','quiz.html','snake.html','style.css','theme.css','menu.css','historia.css',
   'quiz.css','snake.css','script.js','theme.js','menu.js','quiz.js','snake.js','pwa.css','pwa.js',
   'manifest.webmanifest','favicon.png','app-icon-192.png','app-icon-512.png','app-icon-maskable.png',
-  'snake-food.webp','assets/genis.webp'
+  'snake-food.webp','assets/genis.webp',
+  'rebentao.html','rebentao.css','rebentao.js','rebentao-mascota.webp'
 ];
 const EXTRA=[
   'series.html','series.js','mapa.html','mapa.js','mapa.css','xifres.html','xifres.js','contacte.html',
@@ -54,3 +55,4 @@ self.addEventListener('fetch',event=>{
     }
   })());
 });
+
