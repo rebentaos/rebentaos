@@ -71,3 +71,26 @@ html[data-theme="dark"] .member-details button:focus-visible{outline:3px solid v
 @media(max-width:850px){.header-contact{width:36px;height:36px;padding:0;gap:0}.header-contact-label{display:none}}
 @media(max-width:360px){header{column-gap:5px}header .brand-group{gap:5px}header .brand{font-size:17px}header .brand span{font-size:8px;letter-spacing:2px}header .header-controls{gap:4px}}
 
+/* Tema: animació orbital de les icones i revelat circular de la pàgina. */
+.theme-toggle{position:relative;transition:background-color .2s,border-color .2s,transform .2s}
+.theme-toggle:active{transform:scale(.88)}
+.theme-toggle svg{grid-area:1/1;display:block;transform-origin:center;opacity:1;transform:rotate(0) scale(1)}
+.theme-toggle .theme-sun{display:block;opacity:0;transform:rotate(-95deg) scale(.25)}
+html[data-theme="dark"] .theme-toggle .theme-moon{display:block;opacity:0;transform:rotate(95deg) scale(.25)}
+html[data-theme="dark"] .theme-toggle .theme-sun{display:block;opacity:1;transform:rotate(0) scale(1)}
+html.theme-smooth :is(body,header,footer,main,section,article,.panel,.member,.cards a,.social-card,.video-card,.history-event,.rank-card,.stat-card,.quiz-answer,.btn,.drawer,select,h1,h2,h3,p,a,span,b,strong,small){transition-property:background-color,color,border-color,box-shadow;transition-duration:.36s;transition-timing-function:cubic-bezier(.22,.7,.25,1)}
+html.theme-smooth .theme-toggle svg{transition:opacity .25s ease,transform .42s cubic-bezier(.22,1,.36,1)}
+/* Progressive enhancement on browsers with same-document view transitions. */
+html.theme-revealing .theme-toggle{view-transition-name:rebentaos-theme-switch}
+html.theme-revealing::view-transition-group(root){animation-duration:.65s}
+html.theme-revealing::view-transition-image-pair(root){isolation:isolate}
+html.theme-revealing::view-transition-old(root){animation:none;mix-blend-mode:normal;z-index:1}
+html.theme-revealing::view-transition-new(root){animation:rebentaos-theme-reveal .65s cubic-bezier(.18,.73,.26,1) both;mix-blend-mode:normal;z-index:2}
+html.theme-revealing::view-transition-group(rebentaos-theme-switch){z-index:3;animation-duration:.65s}
+html.theme-revealing::view-transition-old(rebentaos-theme-switch){animation:rebentaos-icon-out .28s ease both;mix-blend-mode:normal}
+html.theme-revealing::view-transition-new(rebentaos-theme-switch){animation:rebentaos-icon-in .51s .10s cubic-bezier(.2,.8,.25,1) both;mix-blend-mode:normal}
+@keyframes rebentaos-theme-reveal{from{clip-path:circle(0px at var(--theme-x) var(--theme-y))}to{clip-path:circle(var(--theme-radius) at var(--theme-x) var(--theme-y))}}
+@keyframes rebentaos-icon-out{from{opacity:1;transform:rotate(0) scale(1)}to{opacity:0;transform:rotate(95deg) scale(.2)}}
+@keyframes rebentaos-icon-in{from{opacity:0;transform:rotate(-95deg) scale(.25)}65%{opacity:1;transform:rotate(8deg) scale(1.13)}to{opacity:1;transform:rotate(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.theme-toggle:active{transform:none}.theme-toggle,.theme-toggle svg{transition:none!important}}
+

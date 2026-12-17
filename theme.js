@@ -34,14 +34,58 @@
       contact.querySelector('.header-contact-label').textContent = contactLabel;
     }
 
-    button.addEventListener('click', function () {
-      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-      try { localStorage.setItem(key, root.dataset.theme); } catch (_) {}
+    let switching = false;
+    let fallbackTimer;
+    function applyTheme(next) {
+      root.dataset.theme = next;
+      try { localStorage.setItem(key, next); } catch (_) {}
       syncLabel();
+    }
+    function smoothFallback(next) {
+      clearTimeout(fallbackTimer);
+      root.classList.add('theme-smooth');
+      // Establish the transition styles before changing the colors.
+      void root.offsetWidth;
+      applyTheme(next);
+      fallbackTimer = setTimeout(() => root.classList.remove('theme-smooth'), 450);
+    }
+    button.addEventListener('click', async function () {
+      if (switching) return;
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        applyTheme(next);
+        return;
+      }
+      if (typeof document.startViewTransition !== 'function') {
+        smoothFallback(next);
+        return;
+      }
+      const rect = button.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 2;
+      switching = true;
+      root.style.setProperty('--theme-x', x + 'px');
+      root.style.setProperty('--theme-y', y + 'px');
+      root.style.setProperty('--theme-radius', radius + 'px');
+      root.classList.add('theme-revealing');
+      try {
+        const transition = document.startViewTransition(() => applyTheme(next));
+        // A skipped transition still updates the theme.
+        transition.ready.catch(() => {});
+        await transition.finished;
+      } catch (_) {
+        applyTheme(next);
+      } finally {
+        root.classList.remove('theme-revealing');
+        ['--theme-x','--theme-y','--theme-radius'].forEach(p => root.style.removeProperty(p));
+        switching = false;
+      }
     });
     selector.addEventListener('change', syncLabel);
     new MutationObserver(syncLabel).observe(root, {attributes:true,attributeFilter:['lang','data-theme']});
     syncLabel();
   });
 })();
+
 
