@@ -43,3 +43,15 @@ body:has(.drawer[open]){overflow:hidden}
 @media(max-width:700px){header .brand-group{grid-column:1;grid-row:1} .menu-toggle{width:34px;height:34px;padding:6px} .series-main{padding:25px 4% 35px}.series-main h1{font-size:35px}.series-main .series-intro{margin-bottom:26px}.series-main section{margin-bottom:26px}.season-head{gap:4px 10px}.drawer{padding:20px}.drawer nav{display:grid;gap:3px;font-size:15px}}
 @media(prefers-reduced-motion:reduce){.drawer[open]{animation:none}}
 
+/* Agrupació de jocs al menú lateral. */
+.drawer-games{min-width:0}
+.drawer-games summary{display:flex;align-items:center;gap:12px;padding:12px 10px;border-radius:8px;cursor:pointer;list-style:none;color:inherit}
+.drawer-games summary::-webkit-details-marker{display:none}
+.drawer-games summary svg{width:21px;height:21px;flex:none}
+.drawer-games summary:hover,.drawer-games[open]>summary{background:#ffffff12}
+.drawer-games summary:focus-visible{outline:2px solid #f5f0e8;outline-offset:3px}
+.drawer-games-arrow{margin-left:auto;opacity:.65;transition:transform .2s ease}
+.drawer-games[open] .drawer-games-arrow{transform:rotate(90deg)}
+.drawer-game-links{padding-left:12px;margin:3px 0 4px 20px;border-left:1px solid #f5f0e83a;display:grid;gap:3px}
+.drawer-game-links a{font-size:14px;padding:10px 8px}
+
