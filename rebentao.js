@@ -213,7 +213,7 @@
   }
   // 36 individual tufts fill the scalp row by row. Pick one and tap the head, or drag it.
   const HAIR_TOTAL=36;
-  const hairRows=[[4,33,67,0],[6,22,78,7],[8,14,86,14],[9,9,91,21],[9,7,93,29]];
+  const hairRows=[[4,36,64,-1],[6,29,71,3],[8,24,76,7],[9,20,80,11],[9,16,84,15]];
   const hairPositions=hairRows.flatMap(([n,left,right,y])=>Array.from({length:n},(_,i)=>({x:left+(right-left)*i/Math.max(1,n-1),y,r:(i%3-1)*13})));
   function startHair(){
     $('pet-stage').dataset.game='true';$('pet-stage').dataset.gameKind='hair';
