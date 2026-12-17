@@ -63,3 +63,11 @@ html[data-theme="dark"] .member-details button:focus-visible{outline:3px solid v
 @media(max-width:700px){.menu-toggle,.theme-toggle,header select{min-width:36px;min-height:36px}.member-details button{min-height:36px}.drawer-close{min-width:44px;min-height:44px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 @media(forced-colors:active){:is(a,button,select):focus-visible{outline:3px solid Highlight!important}.skip-link{forced-color-adjust:auto}.adventure-marker{border:2px solid ButtonText}}
+
+/* Visible contact shortcut, alongside the theme and language controls. */
+.header-contact{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;min-height:36px;padding:0 10px;border:1px solid #f5f0e855;border-radius:8px;background:#ffffff0d;color:inherit;font-size:13px;font-weight:700;line-height:1;text-decoration:none}
+.header-contact svg{width:21px;height:21px;display:block;flex:none}
+.header-contact:hover,.header-contact[aria-current="page"]{background:#ffffff20;border-color:#f5f0e8a0;text-decoration:none}
+@media(max-width:850px){.header-contact{width:36px;height:36px;padding:0;gap:0}.header-contact-label{display:none}}
+@media(max-width:360px){header{column-gap:5px}header .brand-group{gap:5px}header .brand{font-size:17px}header .brand span{font-size:8px;letter-spacing:2px}header .header-controls{gap:4px}}
+

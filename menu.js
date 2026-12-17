@@ -5,16 +5,6 @@
   const page = document.body.dataset.page;
   const standalone = page === 'series' || page === 'stats' || page === 'contact' || page === 'map' || page === 'quiz';
   const base = standalone ? 'index.html' : '';
-  const primaryNav = header.querySelector('nav');
-  let contactLink = primaryNav?.querySelector('a[href="contacte.html"]');
-  if (primaryNav && !contactLink) {
-    contactLink = document.createElement('a');
-    contactLink.href = 'contacte.html';
-    contactLink.dataset.ca = 'Contacte';
-    contactLink.dataset.es = 'Contacto';
-    primaryNav.append(contactLink);
-  }
-  if (page === 'contact' && contactLink) contactLink.setAttribute('aria-current', 'page');
   const group = document.createElement('div');
   group.className = 'brand-group';
   brand.before(group);
@@ -46,7 +36,6 @@
   function sync(){
     const l=document.documentElement.lang==='es'?'es':'ca';
     header.querySelector('nav')?.setAttribute('aria-label',l==='es'?'Navegación principal':'Navegació principal');
-    if(contactLink) contactLink.textContent = contactLink.dataset[l];
     drawer.querySelector('nav')?.setAttribute('aria-label',l==='es'?'Menú lateral':'Menú lateral');
     toggle.setAttribute('aria-label',l==='es'?'Abrir menú':'Obrir menú');
     close.setAttribute('aria-label',l==='es'?'Cerrar menú':'Tancar menú');
@@ -65,6 +54,7 @@
   drawer.addEventListener('click',e=>{if(e.target===drawer){const r=drawer.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)drawer.close();}else if(e.target.closest('a'))drawer.close();});
   drawer.addEventListener('close',()=>{toggle.setAttribute('aria-expanded','false');toggle.focus({preventScroll:true});});
 })();
+
 
 
 
