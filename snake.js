@@ -20,27 +20,48 @@
   function updateScore(){
     $('snake-score').textContent=String(score);$('snake-best').textContent=String(best);$('snake-level').textContent=String(level());
   }
+  const foodPhoto=new Image(),headPhoto=new Image();
+  foodPhoto.src='snake-food.webp';
+  headPhoto.src='assets/genis.webp';
+  for(const image of [foodPhoto,headPhoto])image.addEventListener('load',()=>{if(snake)draw()});
+  function portrait(image,x,y,crop,outline){
+    if(!image.complete||!image.naturalWidth)return false;
+    const px=x*CELL,py=y*CELL;
+    ctx.save();
+    ctx.beginPath();(ctx.roundRect||ctx.rect).call(ctx,px+0.5,py+0.5,CELL-1,CELL-1,4);ctx.clip();
+    const [sx,sy,sw]=crop;
+    ctx.drawImage(image,image.naturalWidth*sx,image.naturalHeight*sy,image.naturalWidth*sw,image.naturalWidth*sw,px,py,CELL,CELL);
+    ctx.restore();
+    ctx.strokeStyle=outline;ctx.lineWidth=1.5;
+    ctx.beginPath();(ctx.roundRect||ctx.rect).call(ctx,px+0.75,py+0.75,CELL-1.5,CELL-1.5,4);ctx.stroke();
+    return true;
+  }
   function draw(){
     ctx.fillStyle='#28111c';ctx.fillRect(0,0,canvas.width,canvas.height);
     for(let y=0;y<N;y++)for(let x=0;x<N;x++)if((x+y)%2===0){ctx.fillStyle='#301622';ctx.fillRect(x*CELL,y*CELL,CELL,CELL)}
-    if(food){
+    if(food&&!portrait(foodPhoto,food.x,food.y,[.205,.15,.71],'#f6eadf')){
       ctx.fillStyle='#f6eadf';ctx.beginPath();(ctx.roundRect||ctx.rect).call(ctx,food.x*CELL+2,food.y*CELL+2,CELL-4,CELL-4,5);ctx.fill();
       ctx.fillStyle='#781a3e';ctx.font='italic 900 17px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('R',food.x*CELL+CELL/2,food.y*CELL+CELL/2+1);
     }
+    // Draw the face last, so it remains clear even when the tail is nearby.
     snake.forEach((s,i)=>{
-      ctx.fillStyle=i===0?'#f0a9bf':i%2===0?'#a84466':'#bc5576';
-      ctx.beginPath();(ctx.roundRect||ctx.rect).call(ctx,s.x*CELL+1.5,s.y*CELL+1.5,CELL-3,CELL-3,i===0?7:4);ctx.fill();
-      if(i===0){
-        const cx=s.x*CELL+CELL/2,cy=s.y*CELL+CELL/2;
-        ctx.fillStyle='#351021';
-        for(const side of [-1,1]){ctx.beginPath();ctx.arc(cx+direction.x*5-direction.y*side*4,cy+direction.y*5+direction.x*side*4,2,0,2*Math.PI);ctx.fill()}
-      }
+      if(i===0)return;
+      ctx.fillStyle=i%2===0?'#a84466':'#bc5576';
+      ctx.beginPath();(ctx.roundRect||ctx.rect).call(ctx,s.x*CELL+1.5,s.y*CELL+1.5,CELL-3,CELL-3,4);ctx.fill();
     });
+    const head=snake[0];
+    if(!portrait(headPhoto,head.x,head.y,[.155,.07,.75],'#f0a9bf')){
+      ctx.fillStyle='#f0a9bf';
+      ctx.beginPath();(ctx.roundRect||ctx.rect).call(ctx,head.x*CELL+1.5,head.y*CELL+1.5,CELL-3,CELL-3,7);ctx.fill();
+      const cx=head.x*CELL+CELL/2,cy=head.y*CELL+CELL/2;
+      ctx.fillStyle='#351021';
+      for(const side of [-1,1]){ctx.beginPath();ctx.arc(cx+direction.x*5-direction.y*side*4,cy+direction.y*5+direction.x*side*4,2,0,2*Math.PI);ctx.fill()}
+    }
   }
   function showState(announce=true){
     overlay.hidden=state==='playing';pause.disabled=!['playing','paused'].includes(state);
     const copy={
-      ready:[t('A punt?','¿Preparado?'),t('A veure quantes R pots recollir.','A ver cuántas R puedes recoger.'),t('Comença la partida','Empieza la partida')],
+      ready:[t('A punt?','¿Preparado?'),t('A veure quantes fotos pots recollir.','A ver cuántas fotos puedes recoger.'),t('Comença la partida','Empieza la partida')],
       paused:[t('En pausa','En pausa'),t('Respira, Rebentao.','Respira, Rebentao.'),t('Continua','Continuar')],
       over:[t('Ben rebentat!','¡Bien reventado!'),t('Has aconseguit '+score+' punts.','Has conseguido '+score+' puntos.'),t('Torna a jugar','Volver a jugar')],
       won:[t('Rebentao suprem!','¡Rebentao supremo!'),t('Has omplert tot el tauler!','¡Has llenado todo el tablero!'),t('Torna a jugar','Volver a jugar')]
@@ -102,3 +123,4 @@
   new MutationObserver(()=>showState(false)).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   reset();showState(false);
 })();
+
