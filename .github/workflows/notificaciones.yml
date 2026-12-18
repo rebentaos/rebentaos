@@ -1,7 +1,7 @@
 name: Enviar notificaciones Rebentaos
 "on":
-  schedule:
-    - cron: '7,22,37,52 * * * *'
+    schedule:
+    - cron: '*/5 * * * *'
   workflow_dispatch:
   workflow_run:
     workflows: ["Actualizar estado de Twitch", "Actualizar videos de YouTube"]
