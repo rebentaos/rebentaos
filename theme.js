@@ -1,3 +1,26 @@
+// In the installed web app, use the same photo during page loading.
+// The OS/browser-controlled launch screen itself still uses the app icon.
+(function () {
+  if (navigator.userAgent.includes('RebentaosAPK/')) return;
+  if (!window.matchMedia('(display-mode: standalone)').matches && navigator.standalone !== true) return;
+  if (document.readyState === 'complete') return;
+  const root = document.documentElement;
+  const style = document.createElement('style');
+  style.textContent = 'html.rebentaos-loading::after{content:"";position:fixed;inset:0;z-index:2147483647;background:#363432 url("assets/carrega.webp") center center/contain no-repeat;pointer-events:auto;}';
+  document.head.append(style);
+  root.classList.add('rebentaos-loading');
+  let timeout;
+  function ready() {
+    clearTimeout(timeout);
+    root.classList.remove('rebentaos-loading');
+    style.remove();
+  }
+  window.addEventListener('load', ready, {once:true});
+  window.addEventListener('pageshow', ready, {once:true});
+  // Never delay an already loaded page or leave an overlay for a hung resource.
+  timeout = setTimeout(ready, 4000);
+})();
+
 // Read the saved theme before the page is painted. Light remains the default.
 (function () {
   const root = document.documentElement;
