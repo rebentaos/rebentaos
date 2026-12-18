@@ -42,7 +42,7 @@ function payload(item,id,platform){
   const url=safeURL(item.url);
   const title=clip(item.title,100),body=clip(item.body,240);
   const message={notification:{title,body},data:{url,eventId:id}};
-  if(platform==='web')message.webpush={headers:{TTL:item.source==='twitch'?'1800':'86400'},notification:{icon:HOME+'app-icon-192.png',badge:HOME+'app-icon-192.png',tag:id},fcmOptions:{link:url}};
+  if(platform==='web')message.webpush={headers:{TTL:item.source==='twitch'?'1800':'86400',Urgency:'high'},notification:{icon:HOME+'app-icon-192.png',badge:HOME+'app-icon-192.png',tag:id},fcmOptions:{link:url}};
   else message.android={priority:'high',ttl:item.source==='twitch'?1800000:86400000,notification:{channelId:'rebentaos_avisos',tag:id}};
   return message;
 }
@@ -125,7 +125,7 @@ async function main(){
   const credential=cert(credentials);
   const app=initializeApp({credential,projectId:credentials.project_id});
   const db=restDatabase(dbUrl,credential),root=db.ref('rebentaosPush'),queue=root.child('queue'),messaging=getMessaging(app);
-  console.log('Rebentaos notificaciones v77: conectando con Firebase mediante HTTPS.');
+  console.log('Rebentaos notificaciones v78: conectando con Firebase mediante HTTPS.');
   try{
     const old=(await root.child('state').get()).val()||{};
     console.log('Lectura de estado: OK.');
