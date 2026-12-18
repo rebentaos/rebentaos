@@ -66,25 +66,76 @@ async function latestYouTube(){
   const byId=new Map(details.items.map(v=>[v.id,v]));
   return ids.map(id=>byId.get(id)).filter(v=>v&&v.status.privacyStatus==='public'&&v.snippet.liveBroadcastContent==='none').map(v=>({id:v.id,title:v.snippet.title}));
 }
+// Use explicit HTTPS requests rather than a persistent RTDB socket. Every database
+// operation is awaited, with its HTTP status checked and a bounded timeout.
+function restDatabase(base,credential,fetcher=fetch){
+  let accessToken='',validUntil=0;
+  async function request(parts,method='GET',body,extraHeaders={}){
+    if(!accessToken||Date.now()>=validUntil){
+      const token=await credential.getAccessToken();
+      if(!token.access_token)throw Error('No se obtuvo un token de servicio');
+      accessToken=token.access_token;validUntil=Date.now()+Math.max(0,Number(token.expires_in||3600)-60)*1000;
+    }
+    const url=new URL(base+'/'+parts.map(encodeURIComponent).join('/')+'.json');
+    // Match the permission boundary used by the earlier Admin SDK.
+    url.searchParams.set('auth_variable_override',JSON.stringify({uid:WORKER}));
+    const headers={Authorization:'Bearer '+accessToken,...extraHeaders};
+    if(body!==undefined)headers['Content-Type']='application/json';
+    const response=await fetcher(url,{method,headers,body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(25000),redirect:'error'});
+    if(response.status===412)return {conflict:true};
+    if(!response.ok){
+      // Never print credentials, registration tokens, or the database response body.
+      await response.text().catch(()=>{});
+      const error=Error('Realtime Database HTTP '+response.status+' ('+method+' '+parts.slice(0,2).join('/')+')');
+      error.code='RTDB_HTTP_'+response.status;throw error;
+    }
+    const json=await response.json();
+    return {value:json,etag:response.headers.get('etag')};
+  }
+  function ref(parts){
+    return {
+      child:key=>ref([...parts,key]),
+      get:async()=>{const r=await request(parts);return {val:()=>r.value}},
+      set:async value=>{await request(parts,'PUT',value)},
+      update:async value=>{await request(parts,'PATCH',value)},
+      remove:async()=>{await request(parts,'DELETE')},
+      transaction:async mutate=>{
+        for(let i=0;i<5;i++){
+          const before=await request(parts,'GET',undefined,{'X-Firebase-ETag':'true'});
+          const next=mutate(before.value);
+          if(next===undefined)return {committed:false};
+          if(!before.etag)throw Error('Realtime Database no devolvió ETag');
+          const result=await request(parts,'PUT',next,{'if-match':before.etag});
+          if(!result.conflict)return {committed:true};
+        }
+        throw Error('Conflicto al reservar aviso');
+      }
+    };
+  }
+  return {ref:key=>ref([key])};
+}
 async function main(){
   const {initializeApp,cert,deleteApp}=require('firebase-admin/app');
-  const {getDatabase}=require('firebase-admin/database');
   const {getMessaging}=require('firebase-admin/messaging');
   const credentials=JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT||'{}');
   if(credentials.project_id!=='rebentaos-awards'||!credentials.private_key)throw Error('Falta el secreto FIREBASE_SERVICE_ACCOUNT correcto');
   const config=fs.readFileSync('push-config.js','utf8');
   const dbUrl=/databaseURL:\s*"([^"]+)"/.exec(config)?.[1];
   if(!dbUrl||!/^https:\/\/[a-z0-9-]+(?:\.firebaseio\.com|\.[a-z0-9-]+\.firebasedatabase\.app)$/.test(dbUrl))throw Error('Configura databaseURL');
-  const app=initializeApp({credential:cert(credentials),databaseURL:dbUrl,databaseAuthVariableOverride:{uid:WORKER}});
-  const db=getDatabase(app),root=db.ref('rebentaosPush'),queue=root.child('queue'),messaging=getMessaging(app);
+  const credential=cert(credentials);
+  const app=initializeApp({credential,projectId:credentials.project_id});
+  const db=restDatabase(dbUrl,credential),root=db.ref('rebentaosPush'),queue=root.child('queue'),messaging=getMessaging(app);
+  console.log('Rebentaos notificaciones v77: conectando con Firebase mediante HTTPS.');
   try{
     const old=(await root.child('state').get()).val()||{};
+    console.log('Lectura de estado: OK.');
     let videos=null;
     try{videos=await latestYouTube()}catch(e){console.warn('No se pudo consultar YouTube: se reintentará en la próxima ejecución.')}
     if(!videos)console.warn('YouTube sin datos; no se modifica su estado.');
     const {out,next}=detect(videos,readJSON('twitch.json'),old);
     for(const [id,data] of out)await queue.child(id).transaction(v=>v===null?data:undefined);
     await root.child('state').set(next);
+    console.log('Estado actualizado. Novedades detectadas:',out.length);
     const records=(await root.child('webTokens').get()).val()||{};
     const tokens=[];
     const cutoff=Date.now()-1000*60*60*24*90;
@@ -95,6 +146,7 @@ async function main(){
       tokens.push({id,token:r.token});
     }
     const pending=(await queue.get()).val()||{};
+    console.log('Dispositivos web registrados:',tokens.length,'| Avisos pendientes:',Object.values(pending).filter(x=>x?.status==='pending').length);
     for(const [id,item] of Object.entries(pending).sort((a,b)=>(a[1].createdAt||0)-(b[1].createdAt||0))){
       if(item.status!=='pending'){
         // Keep 30 days of history; do not silently retry a potentially delivered send.
@@ -116,6 +168,7 @@ async function main(){
             sent+=result.successCount;failed+=result.failureCount;
             for(let j=0;j<result.responses.length;j++){
               const code=result.responses[j].error?.code;
+              if(code)console.warn('FCM web respuesta:',code);
               if(code==='messaging/registration-token-not-registered'||code==='messaging/invalid-registration-token')await root.child('webTokens').child(batch[j].id).remove();
             }
           }catch(e){failed+=batch.length;console.warn('FCM web:',e.code||e.name)}
@@ -128,7 +181,12 @@ async function main(){
         console.warn('Aviso no completado:',id,e.name);
       }
     }
+    console.log('Procesamiento completado.');
   }finally{await deleteApp(app)}
 }
-if(require.main===module)main().catch(e=>{console.error('Error de configuración o ejecución:',e.code||e.name);process.exitCode=1});
-module.exports={detect,payload,event,safeURL,hash,latestYouTube};
+if(require.main===module){
+  // Do not allow the process to finish successfully before all asynchronous work has returned.
+  const watchdog=setTimeout(()=>{console.error('Tiempo máximo agotado al procesar notificaciones.');process.exit(1)},8*60*1000);
+  main().catch(e=>{console.error('Error de configuración o ejecución:',e.code||e.name, e.code?.startsWith('RTDB_HTTP_')?e.message:'');process.exitCode=1}).finally(()=>clearTimeout(watchdog));
+}
+module.exports={detect,payload,event,safeURL,hash,latestYouTube,restDatabase};
