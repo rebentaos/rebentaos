@@ -97,5 +97,9 @@
       import('./push-client.js').then(m=>m.refresh()).catch(()=>{});
     }
   }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+  // Deferred scripts run before DOMContentLoaded; theme.js builds the header there.
+  // Wait for that event when the controls have not been created yet.
+  if(document.readyState==='loading'||(document.readyState==='interactive'&&!document.querySelector('header .header-controls'))){
+    document.addEventListener('DOMContentLoaded',init,{once:true});
+  }else init();
 })();
