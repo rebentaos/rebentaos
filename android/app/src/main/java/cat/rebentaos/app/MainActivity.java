@@ -23,6 +23,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -32,9 +33,13 @@ import java.io.OutputStream;
 public class MainActivity extends Activity {
     private static final String HOME = "https://rebentaos.github.io/rebentaos/";
     private static final int WINE = Color.rgb(53, 11, 23);
+    private static final int LOADING_BG = Color.rgb(54, 52, 50);
     private static final int SAVE_IMAGE = 101, PUSH_PERMISSION = 102;
     private WebView web;
     private ProgressBar progress;
+    private ImageView loadingPhoto;
+    private int loadingGeneration;
+    private final Runnable loadingTimeout = this::hideLoadingPhoto;
     private LinearLayout offline;
     private byte[] pendingImage;
     private boolean failed;
@@ -52,6 +57,15 @@ public class MainActivity extends Activity {
         web = new WebView(this);
         web.setBackgroundColor(WINE);
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
+
+        // A bundled image is available immediately, even before the network connects.
+        loadingPhoto = new ImageView(this);
+        loadingPhoto.setBackgroundColor(LOADING_BG);
+        loadingPhoto.setImageResource(R.drawable.carrega_rebentaos);
+        loadingPhoto.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        loadingPhoto.setContentDescription("Carregant Rebentaos");
+        loadingPhoto.setClickable(true);
+        root.addView(loadingPhoto, new FrameLayout.LayoutParams(-1, -1));
         progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         progress.setMax(100);
         progress.setProgressTintList(android.content.res.ColorStateList.valueOf(0xffe6a3b8));
@@ -78,10 +92,11 @@ public class MainActivity extends Activity {
         offline.addView(description);
         Button retry = new Button(this);
         retry.setText("Torna-ho a provar");
-        retry.setOnClickListener(v -> { failed = false; offline.setVisibility(View.GONE); progress.setVisibility(View.VISIBLE); web.loadUrl(HOME); });
+        retry.setOnClickListener(v -> { failed = false; offline.setVisibility(View.GONE); showLoadingPhoto(); progress.setVisibility(View.VISIBLE); web.loadUrl(HOME); });
         offline.addView(retry);
         root.addView(offline, new FrameLayout.LayoutParams(-1, -1));
         offline.setVisibility(View.GONE);
+        showLoadingPhoto();
 
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -114,8 +129,21 @@ public class MainActivity extends Activity {
                 failed = false;
                 offline.setVisibility(View.GONE);
                 progress.setVisibility(View.VISIBLE);
+                showLoadingPhoto();
+            }
+            @Override public void onPageCommitVisible(WebView view, String url) {
+                if (!failed && url.equals(view.getUrl())) hideLoadingPhoto();
             }
             @Override public void onPageFinished(WebView view, String url) {
+                // Fallback: wait until the finished page is ready to draw, not just downloaded.
+                if (!failed && url.equals(view.getUrl()) && loadingPhoto.getVisibility() == View.VISIBLE) {
+                    final int generation = loadingGeneration;
+                    view.postVisualStateCallback(generation, new WebView.VisualStateCallback() {
+                        @Override public void onComplete(long requestId) {
+                            if (generation == loadingGeneration && !failed && !isDestroyed()) hideLoadingPhoto();
+                        }
+                    });
+                }
                 if (trusted(url)) {
                     if ("/rebentaos/notificacions.html".equals(Uri.parse(url).getPath())) reportPush();
                     // This is already an app. Remove the PWA installation prompts only in this WebView.
@@ -145,6 +173,24 @@ public class MainActivity extends Activity {
                 FirebaseMessaging.getInstance().subscribeToTopic(RebentaosMessagingService.TOPIC);
             else disablePush();
         }
+    }
+
+    private void showLoadingPhoto() {
+        loadingGeneration++;
+        loadingPhoto.removeCallbacks(loadingTimeout);
+        loadingPhoto.setVisibility(View.VISIBLE);
+        getWindow().setStatusBarColor(LOADING_BG);
+        getWindow().setNavigationBarColor(LOADING_BG);
+        // Never block navigation forever if a WebView callback is missing.
+        loadingPhoto.postDelayed(loadingTimeout, 20000);
+    }
+
+    private void hideLoadingPhoto() {
+        if (loadingPhoto == null) return;
+        loadingPhoto.removeCallbacks(loadingTimeout);
+        loadingPhoto.setVisibility(View.GONE);
+        getWindow().setStatusBarColor(WINE);
+        getWindow().setNavigationBarColor(WINE);
     }
 
     private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
@@ -267,6 +313,7 @@ public class MainActivity extends Activity {
 
     private void showOffline() {
         failed = true;
+        hideLoadingPhoto();
         progress.setVisibility(View.GONE);
         offline.setVisibility(View.VISIBLE);
     }
@@ -282,6 +329,7 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        if (loadingPhoto != null) loadingPhoto.removeCallbacks(loadingTimeout);
         ViewGroup parent=(ViewGroup)web.getParent();
         if(parent != null) parent.removeView(web);
         web.destroy();
