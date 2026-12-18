@@ -1,5 +1,5 @@
 /* REBENTAOS — only the static website is cached. Live data stays online. */
-const CACHE='rebentaos-app-v9';
+const CACHE='rebentaos-app-v10';
 const BASE=new URL(self.registration.scope);
 const url=path=>new URL(path,BASE).href;
 const CORE=[
@@ -69,6 +69,29 @@ self.addEventListener('notificationclick',event=>{
     if(same)await same.focus();else await self.clients.openWindow(target.href);
   })());
 });
+// Display Rebentaos notifications immediately inside the service worker.
+// Do not rely on Firebase's foreground/background visibility classification:
+// Android may consider a recently backgrounded WebAPK window visible momentarily.
+// Register before Firebase so recognized Rebentaos messages display exactly once.
+self.addEventListener('push',event=>{
+  let payload;
+  try{payload=event.data?.json()}catch{return}
+  const data=payload?.data,n=payload?.notification;
+  if(!data||typeof data.eventId!=='string'||!data.eventId||!n||typeof n.title!=='string')return;
+  event.stopImmediatePropagation();
+  let target=BASE.href;
+  try{
+    const candidate=new URL(data.url||BASE.href,BASE);
+    if(candidate.protocol==='https:'&&!candidate.username&&!candidate.password)target=candidate.href;
+  }catch{}
+  event.waitUntil(self.registration.showNotification(n.title,{
+    body:typeof n.body==='string'?n.body:'',
+    icon:url('app-icon-192.png'),
+    badge:url('app-icon-192.png'),
+    tag:data.eventId,
+    data:{rebentaosLink:target}
+  }));
+});
 // Preserve the existing PWA scope; FCM registers against this same service worker.
 try {
   importScripts('https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js',
@@ -78,6 +101,6 @@ try {
     projectId:"rebentaos-awards",messagingSenderId:"434854818580",
     appId:"1:434854818580:web:624cd2f0315e325c4e0801"
   });
-  // Notification payloads are shown automatically by FCM in the background.
+  // Keep SDK support for subscription changes and any other Firebase messages.
   firebase.messaging();
 } catch (error) { console.warn('Rebentaos push unavailable:',error.name); }
