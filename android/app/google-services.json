@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "434854818580",
+    "project_id": "rebentaos-awards",
+    "storage_bucket": "rebentaos-awards.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:434854818580:android:60720af3d9345ab44e0801",
+        "android_client_info": {
+          "package_name": "cat.rebentaos.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "434854818580-n3dqcbgifc4pnbhbabnioc4pgql0465c.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAWins-gQ7bccQNkH2HSm3VbMJ4ls1VdB8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "434854818580-n3dqcbgifc4pnbhbabnioc4pgql0465c.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

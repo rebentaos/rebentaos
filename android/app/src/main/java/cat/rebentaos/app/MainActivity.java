@@ -1,0 +1,290 @@
+package cat.rebentaos.app;
+
+import android.app.Activity;
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import com.google.firebase.messaging.FirebaseMessaging;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Bundle;
+import android.util.Base64;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.TextView;
+import android.widget.Toast;
+import java.io.OutputStream;
+
+public class MainActivity extends Activity {
+    private static final String HOME = "https://rebentaos.github.io/rebentaos/";
+    private static final int WINE = Color.rgb(53, 11, 23);
+    private static final int SAVE_IMAGE = 101, PUSH_PERMISSION = 102;
+    private WebView web;
+    private ProgressBar progress;
+    private LinearLayout offline;
+    private byte[] pendingImage;
+    private boolean failed;
+
+    @Override public void onCreate(Bundle state) {
+        super.onCreate(state);
+        RebentaosMessagingService.createChannel(this);
+        getWindow().setStatusBarColor(WINE);
+        getWindow().setNavigationBarColor(WINE);
+        getWindow().getDecorView().setSystemUiVisibility(0);
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(WINE);
+        setContentView(root);
+
+        web = new WebView(this);
+        web.setBackgroundColor(WINE);
+        root.addView(web, new FrameLayout.LayoutParams(-1, -1));
+        progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        progress.setMax(100);
+        progress.setProgressTintList(android.content.res.ColorStateList.valueOf(0xffe6a3b8));
+        root.addView(progress, new FrameLayout.LayoutParams(-1, dp(3), Gravity.TOP));
+
+        offline = new LinearLayout(this);
+        offline.setOrientation(LinearLayout.VERTICAL);
+        offline.setGravity(Gravity.CENTER);
+        offline.setPadding(dp(24), dp(24), dp(24), dp(24));
+        offline.setBackgroundColor(WINE);
+        TextView title = new TextView(this);
+        title.setText("REBENTAOS.");
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(34);
+        title.setGravity(Gravity.CENTER);
+        title.setTypeface(null, android.graphics.Typeface.BOLD);
+        offline.addView(title);
+        TextView description = new TextView(this);
+        description.setText("No s’ha pogut carregar la web.\nComprova la connexió i torna-ho a provar.");
+        description.setTextColor(0xfff5f0e8);
+        description.setTextSize(16);
+        description.setGravity(Gravity.CENTER);
+        description.setPadding(0, dp(12), 0, dp(18));
+        offline.addView(description);
+        Button retry = new Button(this);
+        retry.setText("Torna-ho a provar");
+        retry.setOnClickListener(v -> { failed = false; offline.setVisibility(View.GONE); progress.setVisibility(View.VISIBLE); web.loadUrl(HOME); });
+        offline.addView(retry);
+        root.addView(offline, new FrameLayout.LayoutParams(-1, -1));
+        offline.setVisibility(View.GONE);
+
+        WebSettings settings = web.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setUserAgentString(settings.getUserAgentString()+" RebentaosAPK/2");
+        settings.setDomStorageEnabled(true);
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        settings.setSupportMultipleWindows(false);
+        settings.setJavaScriptCanOpenWindowsAutomatically(false);
+        settings.setMediaPlaybackRequiresUserGesture(true);
+        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+        if (android.os.Build.VERSION.SDK_INT >= 26) settings.setSafeBrowsingEnabled(true);
+
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public void onProgressChanged(WebView view, int value) {
+                progress.setProgress(value);
+                progress.setVisibility(value >= 100 || failed ? View.GONE : View.VISIBLE);
+            }
+        });
+        web.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                if (!request.isForMainFrame()) return false;
+                return handleNavigation(request.getUrl().toString());
+            }
+            @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return handleNavigation(url);
+            }
+            @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap icon) {
+                failed = false;
+                offline.setVisibility(View.GONE);
+                progress.setVisibility(View.VISIBLE);
+            }
+            @Override public void onPageFinished(WebView view, String url) {
+                if (trusted(url)) {
+                    if ("/rebentaos/notificacions.html".equals(Uri.parse(url).getPath())) reportPush();
+                    // This is already an app. Remove the PWA installation prompts only in this WebView.
+                    view.evaluateJavascript("(function(){if(document.getElementById('native-app-style'))return;var s=document.createElement('style');s.id='native-app-style';s.textContent='.pwa-install-btn{display:none!important}';document.head.appendChild(s);})();", null);
+                }
+            }
+            @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                if (request.isForMainFrame()) showOffline();
+            }
+            @Override public void onReceivedHttpError(WebView view, WebResourceRequest request, WebResourceResponse error) {
+                if (request.isForMainFrame() && error.getStatusCode() >= 400) showOffline();
+            }
+        });
+        web.setDownloadListener((url, agent, disposition, mime, length) -> {
+            if (url != null && url.startsWith("data:image/png;base64,") && trusted(web.getUrl())) {
+                savePng(url);
+            } else if (url != null && (url.startsWith("https://") || url.startsWith("http://"))) {
+                external(url);
+            } else {
+                Toast.makeText(this, "Obre el resultat al navegador per descarregar-lo.", Toast.LENGTH_LONG).show();
+            }
+        });
+        if (state == null || web.restoreState(state) == null) web.loadUrl(HOME);
+        if (state == null) handleNotificationIntent(getIntent());
+        if (RebentaosMessagingService.optedIn(this)) {
+            if (RebentaosMessagingService.permission(this))
+                FirebaseMessaging.getInstance().subscribeToTopic(RebentaosMessagingService.TOPIC);
+            else disablePush();
+        }
+    }
+
+    private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
+
+    private boolean trusted(String url) {
+        if (url == null) return false;
+        Uri uri = Uri.parse(url);
+        String path = uri.getPath();
+        return "https".equalsIgnoreCase(uri.getScheme()) &&
+            "rebentaos.github.io".equalsIgnoreCase(uri.getHost()) &&
+            (uri.getPort() == -1 || uri.getPort() == 443) &&
+            path != null && (path.equals("/") || path.equals("/rebentaos") || path.startsWith("/rebentaos/"));
+    }
+
+    private boolean handleNavigation(String url) {
+        if (pushPage() && "rebentaos://notifications/status".equals(url)) { reportPush(); return true; }
+        if (pushPage() && "rebentaos://notifications/enable".equals(url)) { enablePush(); return true; }
+        if (pushPage() && "rebentaos://notifications/disable".equals(url)) { disablePush(); return true; }
+        // Google sign-in for the private panel must run in a real browser, not WebView.
+        if (trusted(url) && url.contains("/admin-notificacions.html")) { external(url); return true; }
+        if (trusted(url)) return false;
+        if (url.startsWith("data:image/png;base64,") && trusted(web.getUrl())) { savePng(url); return true; }
+        external(url);
+        return true;
+    }
+
+    private boolean pushPage() {
+        return web != null && trusted(web.getUrl()) && "/rebentaos/notificacions.html".equals(Uri.parse(web.getUrl()).getPath());
+    }
+    private void pushState(String state) {
+        runOnUiThread(() -> {
+            if (pushPage()) web.evaluateJavascript("window.rebentaosNativePushState && window.rebentaosNativePushState('"+state+"')",null);
+        });
+    }
+    private void reportPush() {
+        if (!RebentaosMessagingService.permission(this) && RebentaosMessagingService.optedIn(this)) { disablePush(); return; }
+        pushState(RebentaosMessagingService.optedIn(this)?"active":"inactive");
+    }
+    private void enablePush() {
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},PUSH_PERMISSION);
+        } else if (RebentaosMessagingService.permission(this)) subscribePush();
+        else pushState("denied");
+    }
+    private void subscribePush() {
+        FirebaseMessaging.getInstance().setAutoInitEnabled(true);
+        FirebaseMessaging.getInstance().subscribeToTopic(RebentaosMessagingService.TOPIC).addOnCompleteListener(t->{
+            if(t.isSuccessful()) { RebentaosMessagingService.setOptedIn(this,true);pushState("active"); }
+            else { FirebaseMessaging.getInstance().setAutoInitEnabled(false);pushState("error"); }
+        });
+    }
+    private void disablePush() {
+        // Keep permission under user control; remove the topic subscription and delete its token.
+        RebentaosMessagingService.setOptedIn(this,false);
+        FirebaseMessaging.getInstance().setAutoInitEnabled(false);
+        FirebaseMessaging.getInstance().unsubscribeFromTopic(RebentaosMessagingService.TOPIC).addOnCompleteListener(t->
+            FirebaseMessaging.getInstance().deleteToken().addOnCompleteListener(d->{
+                if(t.isSuccessful()||d.isSuccessful())pushState("inactive");
+                else { RebentaosMessagingService.setOptedIn(this,true);pushState("disable-error"); }
+            })
+        );
+    }
+    @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results) {
+        super.onRequestPermissionsResult(code,permissions,results);
+        if(code==PUSH_PERMISSION) {
+            if(results.length>0&&results[0]==PackageManager.PERMISSION_GRANTED&&RebentaosMessagingService.permission(this))subscribePush();
+            else pushState("denied");
+        }
+    }
+    private void handleNotificationIntent(Intent intent) {
+        if(intent==null)return;
+        String link=intent.getStringExtra("url");
+        if(link==null)return;
+        intent.removeExtra("url");
+        Uri uri=Uri.parse(link);
+        if(!"https".equalsIgnoreCase(uri.getScheme())||uri.getHost()==null||uri.getUserInfo()!=null)return;
+        if(trusted(link))web.loadUrl(link);else external(link);
+    }
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent); setIntent(intent);handleNotificationIntent(intent);
+    }
+
+    private void external(String url) {
+        Uri uri = Uri.parse(url);
+        String scheme = uri.getScheme();
+        if (!"https".equalsIgnoreCase(scheme) && !"http".equalsIgnoreCase(scheme) && !"mailto".equalsIgnoreCase(scheme) && !"whatsapp".equalsIgnoreCase(scheme)) return;
+        try {
+            Intent intent = new Intent("mailto".equalsIgnoreCase(scheme) ? Intent.ACTION_SENDTO : Intent.ACTION_VIEW, uri);
+            intent.addCategory(Intent.CATEGORY_BROWSABLE);
+            startActivity(intent);
+        } catch (ActivityNotFoundException exception) {
+            Toast.makeText(this, "No hi ha cap aplicació per obrir l’enllaç.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void savePng(String url) {
+        if (url.length() > 14000000) return;
+        try {
+            byte[] data = Base64.decode(url.substring(url.indexOf(',') + 1), Base64.DEFAULT);
+            if (data.length < 8 || data[0] != (byte)0x89 || data[1] != 80 || data[2] != 78 || data[3] != 71) return;
+            pendingImage = data;
+            Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+            intent.addCategory(Intent.CATEGORY_OPENABLE);
+            intent.setType("image/png");
+            intent.putExtra(Intent.EXTRA_TITLE, "rebentaos-resultat.png");
+            startActivityForResult(intent, SAVE_IMAGE);
+        } catch (RuntimeException error) { pendingImage = null; }
+    }
+
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != SAVE_IMAGE) return;
+        if (resultCode == RESULT_OK && data != null && data.getData() != null && pendingImage != null) {
+            try (OutputStream out = getContentResolver().openOutputStream(data.getData())) {
+                if (out != null) { out.write(pendingImage); Toast.makeText(this, "Imatge desada!", Toast.LENGTH_SHORT).show(); }
+            } catch (Exception exception) { Toast.makeText(this, "No s’ha pogut desar la imatge.", Toast.LENGTH_LONG).show(); }
+        }
+        pendingImage = null;
+    }
+
+    private void showOffline() {
+        failed = true;
+        progress.setVisibility(View.GONE);
+        offline.setVisibility(View.VISIBLE);
+    }
+
+    @Override public void onBackPressed() {
+        if (web.canGoBack()) { offline.setVisibility(View.GONE); web.goBack(); }
+        else super.onBackPressed();
+    }
+
+    @Override protected void onSaveInstanceState(Bundle state) {
+        web.saveState(state);
+        super.onSaveInstanceState(state);
+    }
+
+    @Override protected void onDestroy() {
+        ViewGroup parent=(ViewGroup)web.getParent();
+        if(parent != null) parent.removeView(web);
+        web.destroy();
+        super.onDestroy();
+    }
+}

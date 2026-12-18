@@ -1,0 +1,34 @@
+plugins {
+    id 'com.android.application'
+    id 'com.google.gms.google-services'
+}
+android {
+    namespace 'cat.rebentaos.app'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'cat.rebentaos.app'
+        minSdk 24
+        targetSdk 35
+        versionCode 2
+        versionName '2.0.0'
+    }
+    signingConfigs {
+        release {
+            if (System.getenv('REBENTAOS_KEYSTORE')) {
+                storeFile file(System.getenv('REBENTAOS_KEYSTORE'))
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias 'rebentaos'
+                keyPassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+}
+dependencies {
+    implementation 'com.google.firebase:firebase-messaging:24.1.0'
+}
