@@ -25,3 +25,10 @@ header .pwa-header-install svg{width:19px;height:19px}
 @media(max-width:520px){header:has(.pwa-header-install:not([hidden])){row-gap:6px}header:has(.pwa-header-install:not([hidden])) .brand-group{grid-column:1/-1;grid-row:1}header:has(.pwa-header-install:not([hidden])) .header-controls{grid-column:1/-1;grid-row:2;justify-self:end}header:has(.pwa-header-install:not([hidden]))>nav{grid-row:3}}
 @media(display-mode:standalone){header .pwa-header-install{display:none!important}}
 
+
+.push-shortcut{display:inline-flex;align-items:center;gap:8px;color:inherit;text-decoration:none}
+.push-shortcut svg{width:20px;height:20px;flex:none}
+header .push-header{display:inline-flex;justify-content:center;align-items:center;width:36px;height:36px;flex:none;border-radius:8px;border:1px solid #f5f0e855;background:#ffffff16}
+header .push-header:hover{background:#ffffff2a}
+header .push-header span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:520px){header .push-header{width:32px;height:32px}header:has(.push-header) .brand-group{grid-column:1/-1;grid-row:1}header:has(.push-header) .header-controls{grid-column:1/-1;grid-row:2;justify-self:end}header:has(.push-header)>nav{grid-row:3}}

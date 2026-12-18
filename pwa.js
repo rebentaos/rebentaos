@@ -73,3 +73,29 @@
   }
 })();
 
+
+// Notifications shortcut is shared by every page without replacing the existing menu.
+(() => {
+  const icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>';
+  function init() {
+    const host=document.querySelector('header .header-controls'),nav=document.querySelector('#site-drawer nav');
+    const links=[];
+    function add(parent,header){
+      if(!parent||parent.querySelector('.push-shortcut'))return;
+      const link=document.createElement('a');link.href='notificacions.html';
+      link.className='push-shortcut'+(header?' push-header':'');link.innerHTML=icon+'<span></span>';
+      if(header){const install=parent.querySelector('.pwa-header-install');install?install.after(link):parent.prepend(link)}
+      else parent.append(link);
+      links.push(link);
+    }
+    add(host,true);add(nav,false);
+    function sync(){const label=document.documentElement.lang==='es'?'Notificaciones':'Notificacions';links.forEach(l=>{l.querySelector('span').textContent=label;l.title=label;l.setAttribute('aria-label',label)})}
+    sync();new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+    // Import lazily and only on devices already opted in. No prompts on page load.
+    let opted=false;try{opted=localStorage.getItem('rebentaos-push-optin')==='1'}catch{}
+    if(opted&&!navigator.userAgent.includes('RebentaosAPK/')){
+      import('./push-client.js').then(m=>m.refresh()).catch(()=>{});
+    }
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
