@@ -660,3 +660,6 @@ body[data-page="pet"] .pet-stage[data-decor=mosaicRug] .pet-rug{background:repea
 body[data-page="pet"] .pet-stage[data-decor=lavaWall] .pet-wall{background:repeating-linear-gradient(130deg,#1f1b28 0 25px,#792d30 26px 29px,#fe7d2f 30px 32px,#ffc452 33px 34px,#842638 35px 39px,#30222a 40px 69px)!important;}
 body[data-page="pet"] .pet-stage[data-decor=royalCosmos] .pet-wall{background:radial-gradient(circle,#fff4d6 0 1.5px,transparent 2px) 0 0 / 35px 41px,repeating-linear-gradient(90deg,transparent 0 78px,#ebc97d 79px 83px,#a3793d 84px 86px,transparent 87px 92px),linear-gradient(135deg,#241a4b,#4f3077 45%,#236579)!important;box-shadow:inset 0 0 45px #a48aff77}
 body[data-page="pet"] .pet-stage[data-decor=royalCosmos] .pet-rug{background:radial-gradient(ellipse,#fdf5ae 0 8%,#62407d 9% 35%,#d6ac57 36% 41%,#232149 42% 65%,#f0d18a 67% 71%,#382e61 73%)!important;box-shadow:0 0 14px #f4ce7477}
+
+/* Keep the balance individually tappable on mobile. */
+#pet-coins{touch-action:manipulation;user-select:none;-webkit-user-select:none}

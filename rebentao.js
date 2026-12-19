@@ -143,6 +143,62 @@
   };
   const shopRarityOf=item=>item.slot==='hair'?'hair':item.price<=285?'common':item.price<=570?'uncommon':item.price<=1140?'rare':item.price<=2850?'epic':item.price<=6175?'legendary':'mythic';
   let shopFilter='all',shopRarity='all';
+  // Local creator unlock; no account or other player's save is affected.
+  // Only a one-way verifier is distributed. The activation code stays private.
+  const CREATOR_KEY='rebentaos-pet-creator-proof-v1';
+  const CREATOR_VERIFY='4c689fd5fccfd1f02b9aff14d9190ab85c50680f9845d1f61b98af4fd04ba4ee';
+  let creatorMode=false,creatorBusy=false,creatorTaps=0,creatorTapStarted=0;
+  async function digest(text){
+    const value=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(value),b=>b.toString(16).padStart(2,'0')).join('');
+  }
+  const canAfford=cost=>creatorMode||state.coins>=cost;
+  function spend(cost){if(!creatorMode)state.coins-=cost}
+  function applyCreatorMode(active){
+    creatorMode=active;
+    renderStats();renderPanel();
+  }
+  async function restoreCreator(){
+    try{
+      const proof=localStorage.getItem(CREATOR_KEY)||'';
+      if(/^[a-f0-9]{64}$/.test(proof)&&await digest(proof)===CREATOR_VERIFY)applyCreatorMode(true);
+    }catch{}
+  }
+  async function creatorUnlock(){
+    if(creatorBusy||game)return;
+    if(creatorMode){
+      if(!confirm(t('Desactivar el mode creador? Conservaràs les compres i el saldo original.','¿Desactivar el modo creador? Conservarás las compras y el saldo original.')))return;
+      try{localStorage.removeItem(CREATOR_KEY)}catch{
+        say('No s’ha pogut desactivar el mode en aquest dispositiu.','No se ha podido desactivar el modo en este dispositivo.');return;
+      }
+      applyCreatorMode(false);say('Mode creador desactivat.','Modo creador desactivado.');return;
+    }
+    const input=prompt(t('Codi privat del creador','Código privado del creador'),'');
+    if(!input)return;
+    creatorBusy=true;
+    try{
+      const code=input.trim().toUpperCase().replace(/[-\s]/g,'');
+      if(!/^RB[A-F0-9]{24}$/.test(code)){
+        say('Codi incorrecte.','Código incorrecto.');return;
+      }
+      const proof=await digest(code);
+      if(await digest(proof)!==CREATOR_VERIFY){
+        say('Codi incorrecte.','Código incorrecto.');return;
+      }
+      try{localStorage.setItem(CREATOR_KEY,proof)}catch{
+        say('No es pot desar el mode creador.','No se puede guardar el modo creador.');return;
+      }
+      applyCreatorMode(true);say('Mode creador activat: monedes il·limitades!','¡Modo creador activado: monedas ilimitadas!','∞');
+    }catch{say('No s’ha pogut verificar el codi.','No se ha podido verificar el código.')}
+    finally{creatorBusy=false}
+  }
+  function tapCreator(){
+    const now=Date.now();
+    if(creatorTaps===0||now-creatorTapStarted>4000){creatorTaps=0;creatorTapStarted=now}
+    creatorTaps++;
+    if(creatorTaps>=5){creatorTaps=0;void creatorUnlock()}
+  }
+
 
   function read(){
     const d=initial();
@@ -194,7 +250,7 @@
     return t('Ei, rebentao!','¡Ey, rebentao!');
   }
   function renderStats(){
-    $('pet-coins').textContent=coinLabel(state.coins);$('pet-name').textContent=state.name;
+    $('pet-coins').textContent=creatorMode?'∞':coinLabel(state.coins);$('pet-name').textContent=state.name;
     $('pet-level').textContent=1+Math.floor(state.xp/100);$('pet-xp').style.width=(state.xp%100)+'%';
     for(const k of ['food','clean','energy','happy']){
       const n=Math.floor(state[k]);$('stat-'+k).value=n;$('value-'+k).textContent=n;
@@ -235,8 +291,8 @@
     tick();
     if(state.asleep){say('Estic dormint!','¡Estoy durmiendo!','💤');persist();return}
     if(state[stat]>=99.5&&!(stat==='clean'&&state.wet)){if(visual==='soap'||visual==='shower')animateCare(visual);say('Ja en tinc prou!','¡Ya tengo suficiente!');persist();return}
-    if(state.coins<cost){say('No tens prou monedes. Juga una partida!','No tienes monedas suficientes. ¡Juega una partida!');persist();return}
-    state.coins-=cost;state[stat]=clamp(state[stat]+amount);state.xp+=4;
+    if(!canAfford(cost)){say('No tens prou monedes. Juga una partida!','No tienes monedas suficientes. ¡Juega una partida!');persist();return}
+    spend(cost);state[stat]=clamp(state[stat]+amount);state.xp+=4;
     if(stat==='food')state.happy=clamp(state.happy+2);
     if(stat==='clean'&&state.wet){state.wet=false;state.nextAccident=nextAccident()}
     animateCare(visual,effect);say(ca,es,visual?'':effect);persist();renderPanel();
@@ -254,17 +310,17 @@
   }
   const button=(id,icon,label,desc,disabled=false)=>'<button type="button" class="pet-item" data-action="'+id+'"'+(disabled?' disabled':'')+'><span aria-hidden="true">'+icon+'</span><b>'+label+'</b><small>'+desc+'</small></button>';
   function shopItem(id,item){
-    const owned=state.owned.includes(id),equipped=state.outfit[item.slot]===id,afford=state.coins>=item.price;
-    const desc=equipped?t('Equipat · Treu-lo','Equipado · Quitar'):owned?t('Posa-te’l','Equipar'):'🪙 '+coinLabel(item.price);
+    const owned=state.owned.includes(id),equipped=state.outfit[item.slot]===id,afford=canAfford(item.price);
+    const desc=equipped?t('Equipat · Treu-lo','Equipado · Quitar'):owned?t('Posa-te’l','Equipar'):creatorMode?t('Gratis · Creador','Gratis · Creador'):'🪙 '+coinLabel(item.price);
     const rarity=shopRarityOf(item);
     return '<button type="button" class="pet-item shop-product" data-action="shop-'+id+'" data-rarity="'+rarity+'" data-owned="'+owned+'" aria-pressed="'+equipped+'"'+(!owned&&!afford?' disabled':'')+'><span aria-hidden="true">'+item.icon+'</span><b>'+t(item.ca,item.es)+'</b><small>'+desc+'</small></button>';
   }
   function renderHairOffer(){
     const item=accessories.realHair,owned=state.owned.includes('realHair'),equipped=state.outfit.hair==='realHair';
-    const progress=Math.min(100,state.coins/item.price*100);
+    const progress=creatorMode?100:Math.min(100,state.coins/item.price*100);
     return '<section class="shop-hair-offer" data-rarity="hair"><div class="shop-hair-top"><span class="shop-hair-icon" aria-hidden="true">💇</span><div><h3>'+t('Cabells de veritat','Pelo de verdad')+'</h3><span class="shop-hair-price">'+(owned?t('Cosmètic exclusiu desbloquejat','Cosmético exclusivo desbloqueado'):'🪙 '+coinLabel(item.price))+'</span></div></div>'+
-      (owned?'':'<progress max="100" value="'+progress+'" aria-label="'+t('Progrés per comprar els cabells','Progreso para comprar el pelo')+'"></progress><small>'+coinLabel(Math.min(state.coins,item.price))+' / '+coinLabel(item.price)+'</small>')+
-      '<button class="shop-hair-button" type="button" data-action="shop-realHair" aria-pressed="'+equipped+'"'+(!owned&&state.coins<item.price?' disabled':'')+'>'+ (equipped?t('Treu els cabells','Quitar el pelo'):owned?t('Posa’t els cabells','Poner el pelo'):t('Compra els cabells','Comprar el pelo'))+'</button></section>';
+      (owned?'':'<progress max="100" value="'+progress+'" aria-label="'+t('Progrés per comprar els cabells','Progreso para comprar el pelo')+'"></progress><small>'+(creatorMode?t('Monedes il·limitades','Monedas ilimitadas'):coinLabel(Math.min(state.coins,item.price))+' / '+coinLabel(item.price))+'</small>')+
+      '<button class="shop-hair-button" type="button" data-action="shop-realHair" aria-pressed="'+equipped+'"'+(!owned&&!canAfford(item.price)?' disabled':'')+'>'+ (equipped?t('Treu els cabells','Quitar el pelo'):owned?t('Posa’t els cabells','Poner el pelo'):t('Compra els cabells','Comprar el pelo'))+'</button></section>';
   }
   function renderShop(){
     const all=['all',['Tot','Todo']];
@@ -290,9 +346,9 @@
     if(room==='living'){
       panel.innerHTML='<h2>'+t('Què fem avui?','¿Qué hacemos hoy?')+'</h2><p>'+t('Toca el Rebentao per animar-lo o visita una habitació.','Toca al Rebentao para animarlo o visita una habitación.')+'</p><div class="pet-items">'+button('pet','♥',t('Acaricia’l','Acarícialo'),t('+4 felicitat','+4 felicidad'))+button('games','🎮',t('Juga','Juega'),t('Guanya monedes','Gana monedas'))+button('water','💧',t('Aigua','Agua'),t('+10 gana · Gratis','+10 hambre · Gratis'))+'</div>';
     }else if(room==='kitchen'){
-      panel.innerHTML='<h2>'+t('Hora de menjar','Hora de comer')+'</h2><div class="pet-items">'+button('water','💧',t('Aigua','Agua'),t('+10 gana · Gratis','+10 hambre · Gratis'))+button('pizza','🍕',t('Pizza','Pizza'),'+30 · 🪙 8',state.coins<8)+button('sandwich','🥪',t('Entrepà','Bocadillo'),'+20 · 🪙 5',state.coins<5)+'</div>';
+      panel.innerHTML='<h2>'+t('Hora de menjar','Hora de comer')+'</h2><div class="pet-items">'+button('water','💧',t('Aigua','Agua'),t('+10 gana · Gratis','+10 hambre · Gratis'))+button('pizza','🍕',t('Pizza','Pizza'),'+30 · 🪙 8',!canAfford(8))+button('sandwich','🥪',t('Entrepà','Bocadillo'),'+20 · 🪙 5',!canAfford(5))+'</div>';
     }else if(room==='bath'){
-      panel.innerHTML='<h2>'+t('Que no faci pudor!','¡Que no huela mal!')+'</h2><p>'+t('Una dutxa li farà bé.','Una ducha le sentará bien.')+'</p><div class="pet-items">'+button('soap','🧼',t('Sabó','Jabón'),'+25 · '+t('Gratis','Gratis'))+button('shower','🚿',t('Dutxa','Ducha'),'+45 · 🪙 3',state.coins<3)+button('toilet','🚽',t('Vàter','Retrete'),state.poop?t('Recull la caca','Recoge la caca'):t('Gratis','Gratis'))+'</div>';
+      panel.innerHTML='<h2>'+t('Que no faci pudor!','¡Que no huela mal!')+'</h2><p>'+t('Una dutxa li farà bé.','Una ducha le sentará bien.')+'</p><div class="pet-items">'+button('soap','🧼',t('Sabó','Jabón'),'+25 · '+t('Gratis','Gratis'))+button('shower','🚿',t('Dutxa','Ducha'),'+45 · 🪙 3',!canAfford(3))+button('toilet','🚽',t('Vàter','Retrete'),state.poop?t('Recull la caca','Recoge la caca'):t('Gratis','Gratis'))+'</div>';
     }else if(room==='bed'){
       panel.innerHTML='<h2>'+t('Descansa, rebentao.','Descansa, rebentao.')+'</h2><p>'+t('Dormir recupera energia amb el temps, fins i tot amb l’app tancada.','Dormir recupera energía con el tiempo, incluso con la app cerrada.')+'</p><div class="pet-items">'+button('sleep',state.asleep?'☀️':'💡',state.asleep?t('Desperta’l','Despiértalo'):t('Apaga el llum','Apaga la luz'),state.asleep?t('Llum encès','Encender luz'):t('A dormir','A dormir'))+'</div>';
     }else if(room==='games'){
@@ -574,9 +630,9 @@
     if(a.startsWith('shop-')&&room==='shop'){
       const id=a.slice(5),item=Object.prototype.hasOwnProperty.call(accessories,id)?accessories[id]:null;if(!item)return;
       if(!state.owned.includes(id)){
-        if(state.coins<item.price)return;
-        if(item.price>=5000&&!confirm(t('Compra '+item.ca+' per '+coinLabel(item.price)+' monedes?','¿Comprar '+item.es+' por '+coinLabel(item.price)+' monedas?')))return;
-        state.coins-=item.price;state.owned.push(id);state.xp+=8;say('Quin estil!','¡Qué estilo!','✨');
+        if(!canAfford(item.price))return;
+        if(!creatorMode&&item.price>=5000&&!confirm(t('Compra '+item.ca+' per '+coinLabel(item.price)+' monedes?','¿Comprar '+item.es+' por '+coinLabel(item.price)+' monedas?')))return;
+        spend(item.price);state.owned.push(id);state.xp+=8;say('Quin estil!','¡Qué estilo!','✨');
       }
       if(state.outfit[item.slot]===id){delete state.outfit[item.slot];state.equipped=''}else{state.outfit[item.slot]=id;state.equipped=id}
       persist();renderPanel();$('pet-panel').querySelector?.('[data-action="'+a+'"]')?.focus();
@@ -586,6 +642,7 @@
   $('pet-rooms').addEventListener('click',e=>{const b=e.target.closest('button[data-room]');if(b)selectRoom(b.dataset.room)});
   $('pet-poop')?.addEventListener('click',collectPoop);
   $('pet-character').addEventListener('click',pet);
+  $('pet-coins').addEventListener('click',tapCreator);
   $('pet-rename').addEventListener('click',()=>{const name=prompt(t('Com es diu el teu Rebentao?','¿Cómo se llama tu Rebentao?'),state.name);if(name?.trim()){state.name=name.trim().slice(0,20);persist()}});
   const languageButton=$('pet-language');
   function syncLanguageButton(){if(languageButton)languageButton.textContent=document.documentElement.lang==='es'?'ESP':'CAT'}
@@ -597,5 +654,5 @@
   let swipe=null;
   $('pet-stage').addEventListener('touchstart',e=>{if(game||e.target.closest('button')){swipe=null;return}const p=e.changedTouches[0];swipe={x:p.clientX,y:p.clientY}},{passive:true});
   $('pet-stage').addEventListener('touchend',e=>{if(!swipe||game)return;const p=e.changedTouches[0],dx=p.clientX-swipe.x,dy=p.clientY-swipe.y;swipe=null;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.3){const keys=Object.keys(rooms),i=keys.indexOf(room);selectRoom(keys[(i+(dx<0?1:keys.length-1))%keys.length])}},{passive:true});
-  syncLanguageButton();tick();selectRoom('living');
+  syncLanguageButton();tick();selectRoom('living');void restoreCreator();
 })();
