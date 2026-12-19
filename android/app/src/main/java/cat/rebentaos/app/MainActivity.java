@@ -43,6 +43,7 @@ public class MainActivity extends Activity {
     private LinearLayout offline;
     private byte[] pendingImage;
     private boolean failed;
+    private AppUpdater updater;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -173,6 +174,7 @@ public class MainActivity extends Activity {
                 FirebaseMessaging.getInstance().subscribeToTopic(RebentaosMessagingService.TOPIC);
             else disablePush();
         }
+        updater = new AppUpdater(this);
     }
 
     private void showLoadingPhoto() {
@@ -328,7 +330,18 @@ public class MainActivity extends Activity {
         super.onSaveInstanceState(state);
     }
 
+    @Override protected void onResume() {
+        super.onResume();
+        if (updater != null) updater.resume();
+    }
+
+    @Override protected void onPause() {
+        if (updater != null) updater.pause();
+        super.onPause();
+    }
+
     @Override protected void onDestroy() {
+        if (updater != null) updater.close();
         if (loadingPhoto != null) loadingPhoto.removeCallbacks(loadingTimeout);
         ViewGroup parent=(ViewGroup)web.getParent();
         if(parent != null) parent.removeView(web);
