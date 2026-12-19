@@ -7,24 +7,142 @@
   const nextAccident=()=>Date.now()+(6+Math.random()*6)*3600000;
   const initial=()=>({name:'Rebentao',coins:35,xp:0,food:85,clean:85,energy:85,happy:85,asleep:false,owned:[],equipped:'',outfit:{},hairBestMs:0,scrollBest:0,flightBest:0,last:Date.now(),poop:false,lastToilet:0,wet:false,nextAccident:nextAccident()});
   const accessories={
-    crown:{icon:'👑',ca:'Corona',es:'Corona',price:35,slot:'head'},
-    cap:{icon:'🧢',ca:'Gorra R',es:'Gorra R',price:25,slot:'head'},
-    beanie:{icon:'🎩',ca:'Gorro de llana',es:'Gorro de lana',price:30,slot:'head'},
-    headphones:{icon:'🎧',ca:'Auriculars',es:'Auriculares',price:45,slot:'head'},
-    glasses:{icon:'🕶️',ca:'Ulleres',es:'Gafas',price:25,slot:'face'},
-    heart:{icon:'💗',ca:'Ulleres de cor',es:'Gafas de corazón',price:35,slot:'face'},
-    monocle:{icon:'🧐',ca:'Monocle',es:'Monóculo',price:40,slot:'face'},
-    scarf:{icon:'🧣',ca:'Bufanda',es:'Bufanda',price:20,slot:'neck'},
-    tie:{icon:'👔',ca:'Corbata',es:'Corbata',price:25,slot:'neck'},
-    bow:{icon:'🎀',ca:'Corbatí',es:'Pajarita',price:30,slot:'neck'},
-    chain:{icon:'🏅',ca:'Medalla R',es:'Medalla R',price:55,slot:'neck'},
-    blue:{icon:'👟',ca:'Bambes blaves',es:'Zapatillas azules',price:45,slot:'feet'},
-    gold:{icon:'✨',ca:'Bambes daurades',es:'Zapatillas doradas',price:60,slot:'feet'},
-    green:{icon:'🟢',ca:'Catifa verda',es:'Alfombra verde',price:30,slot:'decor'},
-    purple:{icon:'🟣',ca:'Catifa lila',es:'Alfombra lila',price:30,slot:'decor'},
-    neon:{icon:'💡',ca:'Llum de neó',es:'Luz de neón',price:50,slot:'decor'}
+    crown:{icon:"👑",ca:"Corona",es:"Corona",price:1425,slot:"head"},
+    cap:{icon:"🧢",ca:"Gorra R",es:"Gorra R",price:209,slot:"head"},
+    beanie:{icon:"🧶",ca:"Gorro de llana",es:"Gorro de lana",price:333,slot:"head"},
+    headphones:{icon:"🎧",ca:"Auriculars",es:"Auriculares",price:903,slot:"head"},
+    capBlack:{icon:"🧢",ca:"Gorra negra",es:"Gorra negra",price:238,slot:"head"},
+    capGreen:{icon:"🧢",ca:"Gorra verda",es:"Gorra verde",price:266,slot:"head"},
+    beaniePink:{icon:"🧶",ca:"Gorro rosa",es:"Gorro rosa",price:380,slot:"head"},
+    headphonesGold:{icon:"🎧",ca:"Auriculars daurats",es:"Auriculares dorados",price:2375,slot:"head"},
+    bucket:{icon:"👒",ca:"Barret de pescador",es:"Sombrero de pescador",price:570,slot:"head"},
+    topHat:{icon:"🎩",ca:"Barret de copa",es:"Sombrero de copa",price:855,slot:"head"},
+    cowboy:{icon:"🤠",ca:"Barret de cowboy",es:"Sombrero de vaquero",price:760,slot:"head"},
+    beret:{icon:"🎨",ca:"Boina",es:"Boina",price:428,slot:"head"},
+    graduation:{icon:"🎓",ca:"Birret",es:"Birrete",price:1140,slot:"head"},
+    pirate:{icon:"🏴‍☠️",ca:"Barret pirata",es:"Sombrero pirata",price:1710,slot:"head"},
+    halo:{icon:"😇",ca:"Aurèola",es:"Aureola",price:4750,slot:"head"},
+    devil:{icon:"😈",ca:"Banyes de dimoni",es:"Cuernos de diablo",price:2850,slot:"head"},
+    diamondCrown:{icon:"💎",ca:"Corona de diamants",es:"Corona de diamantes",price:19000,slot:"head"},
+    glasses:{icon:"🕶️",ca:"Ulleres",es:"Gafas",price:171,slot:"face"},
+    heart:{icon:"💗",ca:"Ulleres de cor",es:"Gafas de corazón",price:304,slot:"face"},
+    monocle:{icon:"🧐",ca:"Monocle",es:"Monóculo",price:618,slot:"face"},
+    roundGlasses:{icon:"👓",ca:"Ulleres rodones",es:"Gafas redondas",price:247,slot:"face"},
+    goldGlasses:{icon:"✨",ca:"Ulleres daurades",es:"Gafas doradas",price:1140,slot:"face"},
+    pixelGlasses:{icon:"😎",ca:"Ulleres pixel",es:"Gafas pixel",price:760,slot:"face"},
+    skiGoggles:{icon:"🥽",ca:"Ulleres d’esquí",es:"Gafas de esquí",price:1330,slot:"face"},
+    starGlasses:{icon:"⭐",ca:"Ulleres d’estrella",es:"Gafas de estrella",price:1520,slot:"face"},
+    blueGlasses:{icon:"🕶️",ca:"Ulleres blaves",es:"Gafas azules",price:399,slot:"face"},
+    mask:{icon:"😷",ca:"Mascareta",es:"Mascarilla",price:285,slot:"face"},
+    moustache:{icon:"🥸",ca:"Bigoti",es:"Bigote",price:285,slot:"facial"},
+    handlebar:{icon:"👨🏻",ca:"Bigoti de senyor",es:"Bigote de señor",price:570,slot:"facial"},
+    beard:{icon:"🧔",ca:"Barba de llenyataire",es:"Barba de leñador",price:1710,slot:"facial"},
+    goatee:{icon:"🧔🏻",ca:"Perilla",es:"Perilla",price:665,slot:"facial"},
+    scarf:{icon:"🧣",ca:"Bufanda",es:"Bufanda",price:143,slot:"neck"},
+    tie:{icon:"👔",ca:"Corbata",es:"Corbata",price:209,slot:"neck"},
+    bow:{icon:"🎀",ca:"Corbatí",es:"Pajarita",price:238,slot:"neck"},
+    chain:{icon:"🏅",ca:"Medalla R",es:"Medalla R",price:1140,slot:"neck"},
+    scarfBlue:{icon:"🧣",ca:"Bufanda blava",es:"Bufanda azul",price:228,slot:"neck"},
+    tieGold:{icon:"👔",ca:"Corbata daurada",es:"Corbata dorada",price:570,slot:"neck"},
+    bowMint:{icon:"🎀",ca:"Corbatí menta",es:"Pajarita menta",price:285,slot:"neck"},
+    diamondChain:{icon:"💎",ca:"Cadena de diamants",es:"Cadena de diamantes",price:6175,slot:"neck"},
+    rainbowScarf:{icon:"🌈",ca:"Bufanda arc de Sant Martí",es:"Bufanda arcoíris",price:903,slot:"neck"},
+    blue:{icon:"👟",ca:"Bambes blaves",es:"Zapatillas azules",price:399,slot:"feet"},
+    gold:{icon:"✨",ca:"Bambes daurades",es:"Zapatillas doradas",price:1710,slot:"feet"},
+    redShoes:{icon:"👟",ca:"Bambes vermelles",es:"Zapatillas rojas",price:333,slot:"feet"},
+    blackShoes:{icon:"👟",ca:"Bambes negres",es:"Zapatillas negras",price:380,slot:"feet"},
+    whiteShoes:{icon:"👟",ca:"Bambes blanques",es:"Zapatillas blancas",price:475,slot:"feet"},
+    pinkShoes:{icon:"👟",ca:"Bambes roses",es:"Zapatillas rosas",price:428,slot:"feet"},
+    greenShoes:{icon:"👟",ca:"Bambes llima",es:"Zapatillas lima",price:523,slot:"feet"},
+    rainbowShoes:{icon:"🌈",ca:"Bambes arc de Sant Martí",es:"Zapatillas arcoíris",price:2280,slot:"feet"},
+    green:{icon:"🟢",ca:"Catifa verda",es:"Alfombra verde",price:190,slot:"decor"},
+    purple:{icon:"🟣",ca:"Catifa lila",es:"Alfombra lila",price:190,slot:"decor"},
+    neon:{icon:"💡",ca:"Llum de neó",es:"Luz de neón",price:1425,slot:"decor"},
+    redRug:{icon:"🔴",ca:"Catifa vermella",es:"Alfombra roja",price:190,slot:"decor"},
+    blueRug:{icon:"🔵",ca:"Catifa blava",es:"Alfombra azul",price:190,slot:"decor"},
+    checkerRug:{icon:"🏁",ca:"Catifa de quadres",es:"Alfombra de cuadros",price:475,slot:"decor"},
+    leopardRug:{icon:"🐆",ca:"Catifa de lleopard",es:"Alfombra de leopardo",price:760,slot:"decor"},
+    starRug:{icon:"🌟",ca:"Catifa estrellada",es:"Alfombra estrellada",price:1615,slot:"decor"},
+    goldRug:{icon:"🟡",ca:"Catifa daurada",es:"Alfombra dorada",price:3040,slot:"decor"},
+    rainbowRug:{icon:"🌈",ca:"Catifa arc de Sant Martí",es:"Alfombra arcoíris",price:1330,slot:"decor"},
+    oceanWall:{icon:"🌊",ca:"Paret oceànica",es:"Pared oceánica",price:1995,slot:"decor"},
+    galaxyWall:{icon:"🌌",ca:"Paret galàctica",es:"Pared galáctica",price:4275,slot:"decor"},
+    earrings:{icon:"💍",ca:"Arracades daurades",es:"Pendientes dorados",price:713,slot:"extra"},
+    diamondStuds:{icon:"💎",ca:"Arracades de diamant",es:"Pendientes de diamante",price:3800,slot:"extra"},
+    angelWings:{icon:"🪽",ca:"Ales d’àngel",es:"Alas de ángel",price:5700,slot:"extra"},
+    batWings:{icon:"🦇",ca:"Ales de ratpenat",es:"Alas de murciélago",price:3325,slot:"extra"},
+    butterflyWings:{icon:"🦋",ca:"Ales de papallona",es:"Alas de mariposa",price:2375,slot:"extra"},
+    capWhite:{icon:"🧢",ca:"Gorra blanca",es:"Gorra blanca",price:228,slot:"head"},
+    capBlue:{icon:"🧢",ca:"Gorra blava",es:"Gorra azul",price:247,slot:"head"},
+    beanieOrange:{icon:"🧶",ca:"Gorro taronja",es:"Gorro naranja",price:380,slot:"head"},
+    bucketNight:{icon:"👒",ca:"Barret de pescador negre",es:"Sombrero de pescador negro",price:523,slot:"head"},
+    chefHat:{icon:"👨‍🍳",ca:"Barret de cuiner",es:"Gorro de cocinero",price:950,slot:"head"},
+    spaceHelmet:{icon:"🪖",ca:"Casc espacial",es:"Casco espacial",price:4750,slot:"head"},
+    emeraldCrown:{icon:"👑",ca:"Corona d’esmaragdes",es:"Corona de esmeraldas",price:5700,slot:"head"},
+    maskBlack:{icon:"😷",ca:"Mascareta negra",es:"Mascarilla negra",price:266,slot:"face"},
+    redGlasses:{icon:"👓",ca:"Ulleres vermelles",es:"Gafas rojas",price:380,slot:"face"},
+    clearRoundGlasses:{icon:"👓",ca:"Ulleres transparents",es:"Gafas transparentes",price:475,slot:"face"},
+    gingerMoustache:{icon:"🥸",ca:"Bigoti pèl-roig",es:"Bigote pelirrojo",price:475,slot:"facial"},
+    neonGlasses:{icon:"🕶️",ca:"Ulleres de neó",es:"Gafas de neón",price:1900,slot:"face"},
+    rubyGlasses:{icon:"💎",ca:"Ulleres de robins",es:"Gafas de rubíes",price:4370,slot:"face"},
+    goldMask:{icon:"🎭",ca:"Màscara daurada",es:"Máscara dorada",price:5320,slot:"face"},
+    cosmicVisor:{icon:"🌌",ca:"Visor còsmic",es:"Visor cósmico",price:18050,slot:"face"},
+    scarfYellow:{icon:"🧣",ca:"Bufanda groga",es:"Bufanda amarilla",price:333,slot:"neck"},
+    bowBlack:{icon:"🎀",ca:"Corbatí negre",es:"Pajarita negra",price:333,slot:"neck"},
+    tieNavy:{icon:"👔",ca:"Corbata blava",es:"Corbata azul",price:428,slot:"neck"},
+    scarfGreen:{icon:"🧣",ca:"Bufanda verda",es:"Bufanda verde",price:475,slot:"neck"},
+    pearlNecklace:{icon:"🤍",ca:"Collaret de perles",es:"Collar de perlas",price:570,slot:"neck"},
+    silverPendant:{icon:"🥈",ca:"Medalla de plata",es:"Medalla de plata",price:855,slot:"neck"},
+    tartanScarf:{icon:"🧣",ca:"Bufanda escocesa",es:"Bufanda escocesa",price:950,slot:"neck"},
+    bowStriped:{icon:"🎀",ca:"Corbatí de ratlles",es:"Pajarita de rayas",price:760,slot:"neck"},
+    rubyPendant:{icon:"❤️",ca:"Penjoll de robí",es:"Colgante de rubí",price:2375,slot:"neck"},
+    goldScarf:{icon:"🧣",ca:"Bufanda daurada",es:"Bufanda dorada",price:1900,slot:"neck"},
+    tiePrism:{icon:"👔",ca:"Corbata prismàtica",es:"Corbata prismática",price:2660,slot:"neck"},
+    cosmicNecklace:{icon:"☄️",ca:"Collaret de l’univers",es:"Collar del universo",price:19000,slot:"neck"},
+    sandals:{icon:"🩴",ca:"Sandàlies",es:"Sandalias",price:171,slot:"feet"},
+    flipFlops:{icon:"🩴",ca:"Xancletes blaves",es:"Chanclas azules",price:190,slot:"feet"},
+    socksWhite:{icon:"🧦",ca:"Mitjons blancs",es:"Calcetines blancos",price:209,slot:"feet"},
+    socksStriped:{icon:"🧦",ca:"Mitjons de ratlles",es:"Calcetines de rayas",price:238,slot:"feet"},
+    slippers:{icon:"🥿",ca:"Sabatilles de casa",es:"Zapatillas de casa",price:266,slot:"feet"},
+    hikingBoots:{icon:"🥾",ca:"Botes de muntanya",es:"Botas de montaña",price:760,slot:"feet"},
+    highTops:{icon:"👟",ca:"Bambes altes vermelles",es:"Zapatillas altas rojas",price:903,slot:"feet"},
+    footballBoots:{icon:"⚽",ca:"Botes de futbol",es:"Botas de fútbol",price:855,slot:"feet"},
+    skateShoes:{icon:"🛹",ca:"Bambes de skate",es:"Zapatillas de skate",price:950,slot:"feet"},
+    snowBoots:{icon:"🥾",ca:"Botes de neu",es:"Botas de nieve",price:1140,slot:"feet"},
+    flameShoes:{icon:"🔥",ca:"Bambes de foc",es:"Zapatillas de fuego",price:2375,slot:"feet"},
+    iceShoes:{icon:"❄️",ca:"Bambes de gel",es:"Zapatillas de hielo",price:2660,slot:"feet"},
+    emeraldShoes:{icon:"💚",ca:"Bambes d’esmaragdes",es:"Zapatillas de esmeraldas",price:4275,slot:"feet"},
+    neonShoes:{icon:"💡",ca:"Bambes de neó",es:"Zapatillas de neón",price:4750,slot:"feet"},
+    rubyBoots:{icon:"💎",ca:"Botes de robí",es:"Botas de rubí",price:5700,slot:"feet"},
+    diamondShoes:{icon:"💎",ca:"Bambes de diamants",es:"Zapatillas de diamantes",price:19000,slot:"feet"},
+    orangeRug:{icon:"🟠",ca:"Catifa taronja",es:"Alfombra naranja",price:190,slot:"decor"},
+    mintRug:{icon:"🟢",ca:"Catifa menta",es:"Alfombra menta",price:333,slot:"decor"},
+    dotRug:{icon:"⚪",ca:"Catifa de punts",es:"Alfombra de lunares",price:428,slot:"decor"},
+    woodWall:{icon:"🪵",ca:"Paret de fusta",es:"Pared de madera",price:523,slot:"decor"},
+    pinkWall:{icon:"🌸",ca:"Paret rosa",es:"Pared rosa",price:380,slot:"decor"},
+    brickWall:{icon:"🧱",ca:"Paret de maons",es:"Pared de ladrillos",price:570,slot:"decor"},
+    marbleRug:{icon:"⬜",ca:"Catifa de marbre",es:"Alfombra de mármol",price:855,slot:"decor"},
+    retroWall:{icon:"🟡",ca:"Paret retro",es:"Pared retro",price:903,slot:"decor"},
+    mountainWall:{icon:"🏔️",ca:"Paret de muntanya",es:"Pared de montaña",price:1140,slot:"decor"},
+    mosaicRug:{icon:"🔷",ca:"Catifa de mosaic",es:"Alfombra de mosaico",price:1045,slot:"decor"},
+    lavaWall:{icon:"🌋",ca:"Paret de lava",es:"Pared de lava",price:5700,slot:"decor"},
+    royalCosmos:{icon:"✨",ca:"Palau còsmic",es:"Palacio cósmico",price:19000,slot:"decor"},
+    realHair:{icon:"💇",ca:"Cabells de veritat",es:"Pelo de verdad",price:1000000,slot:"hair"}
   };
-  const shopGroups={head:['Cap','Cabeza'],face:['Cara','Cara'],neck:['Coll','Cuello'],feet:['Calçat','Calzado'],decor:['Decoració','Decoración']};
+  const shopGroups={head:['Cap','Cabeza'],face:['Cara','Cara'],neck:['Coll','Cuello'],feet:['Calçat','Calzado'],decor:['Decoració','Decoración'],hair:['Cabells','Pelo']};
+  const shopCategory=(id,item)=>item.slot==='facial'?'face':item.slot==='extra'?(id==='earrings'||id==='diamondStuds'?'face':'neck'):item.slot;
+  const coinLabel=n=>String(Math.floor(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  const rarities={
+    common:['Comú','Común'],
+    uncommon:['Poc comú','Poco común'],
+    rare:['Rar','Raro'],
+    epic:['Èpic','Épico'],
+    legendary:['Legendari','Legendario'],
+    mythic:['Mític','Mítico'],
+    hair:['Cabells','Pelo']
+  };
+  const shopRarityOf=item=>item.slot==='hair'?'hair':item.price<=285?'common':item.price<=570?'uncommon':item.price<=1140?'rare':item.price<=2850?'epic':item.price<=6175?'legendary':'mythic';
+  let shopFilter='all',shopRarity='all';
 
   function read(){
     const d=initial();
@@ -76,7 +194,7 @@
     return t('Ei, rebentao!','¡Ey, rebentao!');
   }
   function renderStats(){
-    $('pet-coins').textContent=Math.floor(state.coins);$('pet-name').textContent=state.name;
+    $('pet-coins').textContent=coinLabel(state.coins);$('pet-name').textContent=state.name;
     $('pet-level').textContent=1+Math.floor(state.xp/100);$('pet-xp').style.width=(state.xp%100)+'%';
     for(const k of ['food','clean','energy','happy']){
       const n=Math.floor(state[k]);$('stat-'+k).value=n;$('value-'+k).textContent=n;
@@ -85,7 +203,8 @@
     $('pet-stage').dataset.sleeping=String(state.asleep);
     const wear=$('pet-accessory');
     wear.dataset.kind=state.equipped||'';
-    for(const slot of ['head','face','neck','feet'])wear.dataset[slot]=state.outfit[slot]||'';
+    for(const slot of ['head','face','facial','neck','feet','extra','hair'])wear.dataset[slot]=state.outfit[slot]||'';
+    $('pet-character').dataset.extra=state.outfit.extra||'';
     $('pet-stage').dataset.decor=state.outfit.decor||'';
     $('pet-stage').dataset.wet=String(state.wet);
     const poop=$('pet-poop');if(poop)poop.hidden=!state.poop||room!=='bath';
@@ -134,6 +253,35 @@
     state.poop=false;state.coins+=1;say('+1 moneda!','¡+1 moneda!','🪙');persist();renderPanel();
   }
   const button=(id,icon,label,desc,disabled=false)=>'<button type="button" class="pet-item" data-action="'+id+'"'+(disabled?' disabled':'')+'><span aria-hidden="true">'+icon+'</span><b>'+label+'</b><small>'+desc+'</small></button>';
+  function shopItem(id,item){
+    const owned=state.owned.includes(id),equipped=state.outfit[item.slot]===id,afford=state.coins>=item.price;
+    const desc=equipped?t('Equipat · Treu-lo','Equipado · Quitar'):owned?t('Posa-te’l','Equipar'):'🪙 '+coinLabel(item.price);
+    const rarity=shopRarityOf(item);
+    return '<button type="button" class="pet-item shop-product" data-action="shop-'+id+'" data-rarity="'+rarity+'" data-owned="'+owned+'" aria-pressed="'+equipped+'"'+(!owned&&!afford?' disabled':'')+'><span aria-hidden="true">'+item.icon+'</span><b>'+t(item.ca,item.es)+'</b><small>'+desc+'</small></button>';
+  }
+  function renderHairOffer(){
+    const item=accessories.realHair,owned=state.owned.includes('realHair'),equipped=state.outfit.hair==='realHair';
+    const progress=Math.min(100,state.coins/item.price*100);
+    return '<section class="shop-hair-offer" data-rarity="hair"><div class="shop-hair-top"><span class="shop-hair-icon" aria-hidden="true">💇</span><div><h3>'+t('Cabells de veritat','Pelo de verdad')+'</h3><span class="shop-hair-price">'+(owned?t('Cosmètic exclusiu desbloquejat','Cosmético exclusivo desbloqueado'):'🪙 '+coinLabel(item.price))+'</span></div></div>'+
+      (owned?'':'<progress max="100" value="'+progress+'" aria-label="'+t('Progrés per comprar els cabells','Progreso para comprar el pelo')+'"></progress><small>'+coinLabel(Math.min(state.coins,item.price))+' / '+coinLabel(item.price)+'</small>')+
+      '<button class="shop-hair-button" type="button" data-action="shop-realHair" aria-pressed="'+equipped+'"'+(!owned&&state.coins<item.price?' disabled':'')+'>'+ (equipped?t('Treu els cabells','Quitar el pelo'):owned?t('Posa’t els cabells','Poner el pelo'):t('Compra els cabells','Comprar el pelo'))+'</button></section>';
+  }
+  function renderShop(){
+    const all=['all',['Tot','Todo']];
+    const categories=[all,...Object.entries(shopGroups)];
+    const rarityOptions=[all,...Object.entries(rarities)];
+    const filterRow=(options,action,selected,label,kind)=>'<div class="shop-filter-group"><div class="shop-filter-label">'+label+'</div><div class="shop-filters '+kind+'" role="group" aria-label="'+label+'">'+options.map(([key,labels])=>'<button type="button" data-action="'+action+key+'"'+(kind==='shop-rarity-filters'&&key!=='all'?' data-rarity="'+key+'"':'')+' aria-pressed="'+(selected===key)+'">'+t(...labels)+'</button>').join('')+'</div></div>';
+    const rarityTabs=filterRow(rarityOptions,'shop-rarity-',shopRarity,t('Raresa','Rareza'),'shop-rarity-filters');
+    const typeTabs=filterRow(categories,'shop-filter-',shopFilter,t('Tipus','Tipo'),'shop-type-filters');
+    const visible=Object.entries(accessories).filter(([id,item])=>(shopFilter==='all'||shopCategory(id,item)===shopFilter)&&(shopRarity==='all'||shopRarityOf(item)===shopRarity));
+    const sections=Object.entries(rarities).map(([rarity,labels])=>{
+      const items=visible.filter(([,a])=>shopRarityOf(a)===rarity).sort((a,b)=>a[1].price-b[1].price);
+      if(!items.length)return '';
+      const heading='<h3 class="pet-shop-category shop-rarity-title" data-rarity="'+rarity+'">'+t(...labels)+'</h3>';
+      return heading+(rarity==='hair'?renderHairOffer():'<div class="pet-items">'+items.map(([id,item])=>shopItem(id,item)).join('')+'</div>');
+    }).join('');
+    return '<div class="shop-heading"><h2 class="pet-shop-title">'+t('Botiga de Rebentaos','Tienda de Rebentaos')+'</h2><small>'+state.owned.length+' / '+Object.keys(accessories).length+' '+t('obtinguts','obtenidos')+'</small></div>'+rarityTabs+typeTabs+(sections||'<p class="shop-empty">'+t('No hi ha cosmètics amb aquests filtres.','No hay cosméticos con estos filtros.')+'</p>');
+  }
   function renderPanel(){
     const panel=$('pet-panel');
     if(game)return;
@@ -150,7 +298,7 @@
     }else if(room==='games'){
       panel.innerHTML='<h2>'+t('Sala de jocs','Sala de juegos')+'</h2><p>'+t('Guanya monedes i experiència.','Gana monedas y experiencia.')+'</p><div class="pet-items">'+button('catch','🥪',t('Caça entrepans','Caza bocadillos'),t('20 segons','20 segundos'))+button('memory','🧩',t('Memòria','Memoria'),t('6 parelles','6 parejas'))+button('reflex','⚡',t('Reflexos','Reflejos'),t('5 rondes','5 rondas'))+button('hair','💇',t('Operació cabells','Operación pelo'),t('36 flocs','36 mechones'))+button('scroll','📱',t('Scroll infinit','Scroll infinito'),t('15 segons','15 segundos'))+button('flight','✈️',t('Vol Rebentao','Vuelo Rebentao'),t('Esquiva les torres','Esquiva las torres'))+'</div>';
     }else{
-      panel.innerHTML='<h2 class="pet-shop-title">'+t('Botiga de Rebentaos','Tienda de Rebentaos')+'</h2>'+Object.entries(shopGroups).map(([slot,labels])=>'<h3 class="pet-shop-category">'+t(...labels)+'</h3><div class="pet-items">'+Object.entries(accessories).filter(([,a])=>a.slot===slot).map(([id,a])=>button('shop-'+id,a.icon,t(a.ca,a.es),state.outfit[slot]===id?t('Equipat · Treu-lo','Equipado · Quitar'):state.owned.includes(id)?t('Posa-te’l','Equipar'):'🪙 '+a.price,!state.owned.includes(id)&&state.coins<a.price)).join('')+'</div>').join('');
+      panel.innerHTML=renderShop();
       panel.scrollTop=previousScroll||0;
     }
   }
@@ -411,11 +559,27 @@
     if(a==='shower')action('clean',45,3,'Ni una mica de pudor.','Ni un poco de olor.','🫧','shower');
     if(a==='sleep'){tick();state.asleep=!state.asleep;state.last=Date.now();say(state.asleep?'Bona nit!':'Bon dia!',state.asleep?'¡Buenas noches!':'¡Buenos días!',state.asleep?'💤':'☀️');persist();renderPanel()}
     if(['catch','memory','reflex','hair','scroll','flight'].includes(a)){tick();if(state.asleep){say('Desperta’m abans!','¡Despiértame primero!','💤');persist();return}if(a==='catch')startCatch();if(a==='memory')startMemory();if(a==='reflex')startReflex();if(a==='hair')startHair();if(a==='scroll')startScroll();if(a==='flight')startFlight()}
-    if(a.startsWith('shop-')){
-      const id=a.slice(5),item=accessories[id];if(!item)return;
-      if(!state.owned.includes(id)){if(state.coins<item.price)return;state.coins-=item.price;state.owned.push(id);state.xp+=8;say('Quin estil!','¡Qué estilo!','✨')}
+    if(a.startsWith('shop-rarity-')&&room==='shop'){
+      const rarity=a.slice('shop-rarity-'.length);if(rarity!=='all'&&!Object.prototype.hasOwnProperty.call(rarities,rarity))return;
+      shopRarity=rarity;
+      if(rarity==='hair'||shopFilter==='hair')shopFilter='all';
+      $('pet-panel').scrollTop=0;renderPanel();$('pet-panel').querySelector?.('[data-action="'+a+'"]')?.focus();return;
+    }
+    if(a.startsWith('shop-filter-')&&room==='shop'){
+      const slot=a.slice('shop-filter-'.length);if(slot!=='all'&&!Object.prototype.hasOwnProperty.call(shopGroups,slot))return;
+      shopFilter=slot;
+      if(slot==='hair'||shopRarity==='hair')shopRarity='all';
+      $('pet-panel').scrollTop=0;renderPanel();$('pet-panel').querySelector?.('[data-action="'+a+'"]')?.focus();return;
+    }
+    if(a.startsWith('shop-')&&room==='shop'){
+      const id=a.slice(5),item=Object.prototype.hasOwnProperty.call(accessories,id)?accessories[id]:null;if(!item)return;
+      if(!state.owned.includes(id)){
+        if(state.coins<item.price)return;
+        if(item.price>=5000&&!confirm(t('Compra '+item.ca+' per '+coinLabel(item.price)+' monedes?','¿Comprar '+item.es+' por '+coinLabel(item.price)+' monedas?')))return;
+        state.coins-=item.price;state.owned.push(id);state.xp+=8;say('Quin estil!','¡Qué estilo!','✨');
+      }
       if(state.outfit[item.slot]===id){delete state.outfit[item.slot];state.equipped=''}else{state.outfit[item.slot]=id;state.equipped=id}
-      persist();renderPanel()
+      persist();renderPanel();$('pet-panel').querySelector?.('[data-action="'+a+'"]')?.focus();
     }
   });
   $('pet-hotspots')?.addEventListener('click',e=>{const b=e.target.closest('button[data-scene-action]');if(!b||game)return;const target=$('pet-panel').querySelector('[data-action="'+b.dataset.sceneAction+'"]');if(target&&!target.disabled)target.click();else say('No disponible ara.','No disponible ahora.')});
