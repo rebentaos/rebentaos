@@ -663,3 +663,5 @@ body[data-page="pet"] .pet-stage[data-decor=royalCosmos] .pet-rug{background:rad
 
 /* Keep the balance individually tappable on mobile. */
 #pet-coins{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+
+body[data-page="pet"] .pet-heading{grid-template-columns:auto minmax(0,1fr) auto auto auto}.pet-music{padding:0 7px;min-width:34px;font-size:17px}
