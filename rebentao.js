@@ -339,19 +339,30 @@
     }).join('');
     return '<div class="shop-heading"><h2 class="pet-shop-title">'+t('Botiga de Rebentaos','Tienda de Rebentaos')+'</h2><small>'+state.owned.length+' / '+Object.keys(accessories).length+' '+t('obtinguts','obtenidos')+'</small></div>'+rarityTabs+typeTabs+(sections||'<p class="shop-empty">'+t('No hi ha cosmètics amb aquests filtres.','No hay cosméticos con estos filtros.')+'</p>');
   }
+
+  const foods=[["💧", "Aigua", "Agua", 10, 0], ["🍕", "Pizza", "Pizza", 30, 8], ["🥪", "Entrepà", "Bocadillo", 20, 5], ["🍎", "Poma", "Manzana", 12, 3], ["🍐", "Pera", "Pera", 12, 3], ["🍌", "Plàtan", "Plátano", 15, 4], ["🍊", "Taronja", "Naranja", 12, 3], ["🍇", "Raïm", "Uvas", 14, 4], ["🍓", "Maduixes", "Fresas", 15, 4], ["🍉", "Síndria", "Sandía", 18, 5], ["🍒", "Cireres", "Cerezas", 14, 4], ["🍍", "Pinya", "Piña", 18, 5], ["🥭", "Mango", "Mango", 18, 5], ["🥝", "Kiwi", "Kiwi", 12, 3], ["🍑", "Préssec", "Melocotón", 14, 4], ["🥕", "Pastanaga", "Zanahoria", 10, 2], ["🥦", "Bròquil", "Brócoli", 12, 3], ["🥒", "Cogombre", "Pepino", 10, 2], ["🍅", "Tomàquet", "Tomate", 10, 2], ["🥑", "Alvocat", "Aguacate", 20, 5], ["🌽", "Blat de moro", "Maíz", 18, 4], ["🥗", "Amanida", "Ensalada", 24, 6], ["🍔", "Hamburguesa", "Hamburguesa", 35, 10], ["🍟", "Patates fregides", "Patatas fritas", 22, 6], ["🌭", "Frankfurt", "Perrito caliente", 25, 7], ["🌮", "Taco", "Taco", 28, 8], ["🌯", "Burrito", "Burrito", 35, 10], ["🥙", "Kebab", "Kebab", 38, 11], ["🍗", "Pollastre", "Pollo", 35, 10], ["🥩", "Bistec", "Filete", 45, 15], ["🍝", "Pasta", "Pasta", 38, 11], ["🍜", "Ramen", "Ramen", 35, 10], ["🍚", "Arròs", "Arroz", 25, 6], ["🥘", "Paella", "Paella", 45, 15], ["🍣", "Sushi", "Sushi", 40, 14], ["🍤", "Gambes", "Gambas", 30, 10], ["🍲", "Estofat", "Estofado", 40, 12], ["🥣", "Sopa", "Sopa", 24, 6], ["🍳", "Ou ferrat", "Huevo frito", 20, 5], ["🥚", "Ou dur", "Huevo duro", 16, 4], ["🧀", "Formatge", "Queso", 18, 5], ["🥖", "Pa", "Pan", 15, 3], ["🥐", "Croissant", "Cruasán", 20, 5], ["🥞", "Creps", "Crepes", 28, 8], ["🧇", "Gofre", "Gofre", 28, 8], ["🍩", "Dònut", "Dónut", 18, 5], ["🍪", "Galeta", "Galleta", 12, 3], ["🍫", "Xocolata", "Chocolate", 20, 6], ["🍰", "Pastís", "Tarta", 30, 9], ["🧁", "Magdalena", "Magdalena", 20, 5], ["🍦", "Gelat", "Helado", 22, 6], ["🍿", "Crispetes", "Palomitas", 16, 4], ["🍬", "Caramels", "Caramelos", 10, 3], ["🥛", "Llet", "Leche", 15, 4], ["🧃", "Suc", "Zumo", 14, 4], ["🥤", "Refresc", "Refresco", 12, 4], ["☕", "Cafè", "Café", 8, 3], ["🍵", "Te", "Té", 8, 2], ["🥨", "Pretzel", "Pretzel", 18, 5], ["🥟", "Crestes", "Empanadillas", 26, 7]];
+  const potions=[['🔴','Alimentació','Alimentación','food',100],['🔵','Higiene','Higiene','clean',120],['🟡','Energia','Energía','energy',150],['🟢','Felicitat','Felicidad','happy',120],['🟣','Poció suprema','Poción suprema','all',400]];
+  function careBar(content){return '<div class="care-bar">'+content+'</div>'}
+  function kitchenMenu(kind){
+    const sheet=$('kitchen-sheet');if(!sheet)return;
+    if(kind==='close'){sheet.hidden=true;return}
+    const food=kind==='food';
+    sheet.innerHTML='<div class="games-sheet-head"><strong>'+ (food?t('Menjar','Comida'):t('Pocions','Pociones'))+'</strong><button type="button" data-action="kitchen-close" aria-label="'+t('Tancar','Cerrar')+'">✕</button></div><div class="kitchen-grid">'+(food?foods.map((x,i)=>button('eat-'+i,x[0],t(x[1],x[2]),'+'+x[3]+' · '+(x[4]?'🪙 '+x[4]:t('Gratis','Gratis')),!canAfford(x[4]))):potions.map((x,i)=>button('potion-'+i,x[0],t(x[1],x[2]),'100% · 🪙 '+x[4],!canAfford(x[4])))).join('')+'</div>';sheet.hidden=false;
+  }
+  function drinkPotion(i){const x=potions[i];if(!x)return;tick();if(state.asleep){say('Estic dormint!','¡Estoy durmiendo!');persist();return}const keys=x[3]==='all'?['food','clean','energy','happy']:[x[3]];if(keys.every(k=>state[k]>=99.5)&&!(keys.includes('clean')&&state.wet)){say('Ja en tinc prou!','¡Ya tengo suficiente!');persist();return}if(!canAfford(x[4])){say('No tens prou monedes.','No tienes monedas suficientes.');persist();return}spend(x[4]);keys.forEach(k=>state[k]=100);if(keys.includes('clean')&&state.wet){state.wet=false;state.nextAccident=nextAccident()}state.xp+=4;animateCare('food','🧪');say('Com nou!','¡Como nuevo!','✨');persist();renderPanel()}
   function renderPanel(){
     const panel=$('pet-panel');
     if(game)return;
     const previousScroll=room==='shop'?panel.scrollTop:0;
     $('pet-stage').dataset.game='false';$('pet-stage').dataset.gameKind='';
     if(room==='living'){
-      panel.innerHTML='<h2>'+t('Què fem avui?','¿Qué hacemos hoy?')+'</h2><p>'+t('Toca el Rebentao per animar-lo o visita una habitació.','Toca al Rebentao para animarlo o visita una habitación.')+'</p><div class="pet-items">'+button('pet','♥',t('Acaricia’l','Acarícialo'),t('+4 felicitat','+4 felicidad'))+button('games','🎮',t('Juga','Juega'),t('Guanya monedes','Gana monedas'))+button('water','💧',t('Aigua','Agua'),t('+10 gana · Gratis','+10 hambre · Gratis'))+'</div>';
+      panel.innerHTML=careBar(button('pet','♥',t('Acaricia’l','Acarícialo'),t('+4 felicitat','+4 felicidad'))+button('games','🎮',t('Juga','Juega'),t('Guanya monedes','Gana monedas'))+button('water','💧',t('Aigua','Agua'),t('+10 gana · Gratis','+10 hambre · Gratis')));
     }else if(room==='kitchen'){
-      panel.innerHTML='<h2>'+t('Hora de menjar','Hora de comer')+'</h2><div class="pet-items">'+button('water','💧',t('Aigua','Agua'),t('+10 gana · Gratis','+10 hambre · Gratis'))+button('pizza','🍕',t('Pizza','Pizza'),'+30 · 🪙 8',!canAfford(8))+button('sandwich','🥪',t('Entrepà','Bocadillo'),'+20 · 🪙 5',!canAfford(5))+'</div>';
+      panel.innerHTML=careBar(button('water','💧',t('Aigua','Agua'),t('Gratis','Gratis'))+button('kitchen-food','🍔',t('Menjar','Comida'),'60 '+t('aliments','alimentos'))+button('kitchen-potions','🧪',t('Pocions','Pociones'),'5 '+t('tipus','tipos')))+'<div class=\"games-sheet kitchen-sheet\" id=\"kitchen-sheet\" hidden></div>';
     }else if(room==='bath'){
-      panel.innerHTML='<h2>'+t('Que no faci pudor!','¡Que no huela mal!')+'</h2><p>'+t('Una dutxa li farà bé.','Una ducha le sentará bien.')+'</p><div class="pet-items">'+button('soap','🧼',t('Sabó','Jabón'),'+25 · '+t('Gratis','Gratis'))+button('shower','🚿',t('Dutxa','Ducha'),'+45 · 🪙 3',!canAfford(3))+button('toilet','🚽',t('Vàter','Retrete'),state.poop?t('Recull la caca','Recoge la caca'):t('Gratis','Gratis'))+'</div>';
+      panel.innerHTML=careBar(button('soap','🧼',t('Sabó','Jabón'),'+25 · '+t('Gratis','Gratis'))+button('shower','🚿',t('Dutxa','Ducha'),'+45 · 🪙 3',!canAfford(3))+button('toilet','🚽',t('Vàter','Retrete'),state.poop?t('Recull la caca','Recoge la caca'):t('Gratis','Gratis')));
     }else if(room==='bed'){
-      panel.innerHTML='<h2>'+t('Descansa, rebentao.','Descansa, rebentao.')+'</h2><p>'+t('Dormir recupera energia amb el temps, fins i tot amb l’app tancada.','Dormir recupera energía con el tiempo, incluso con la app cerrada.')+'</p><div class="pet-items">'+button('sleep',state.asleep?'☀️':'💡',state.asleep?t('Desperta’l','Despiértalo'):t('Apaga el llum','Apaga la luz'),state.asleep?t('Llum encès','Encender luz'):t('A dormir','A dormir'))+'</div>';
+      panel.innerHTML=careBar(button('sleep',state.asleep?'☀️':'💡',state.asleep?t('Desperta’l','Despiértalo'):t('Apaga el llum','Apaga la luz'),state.asleep?t('Llum encès','Encender luz'):t('A dormir','A dormir')));
     }else if(room==='games'){
       panel.innerHTML='<button type="button" class="games-launch" data-action="open-games" aria-expanded="false" aria-controls="games-sheet"><span>🎮</span><span><strong>'+t('Jugar','Jugar')+'</strong><small>'+t('8 minijocs','8 minijuegos')+'</small></span><span>⌃</span></button><div class="games-sheet" id="games-sheet" hidden><div class="games-sheet-head"><strong>'+t('Tria un joc','Elige un juego')+'</strong><button type="button" data-action="close-games" aria-label="'+t('Tancar','Cerrar')+'">✕</button></div><div class="games-list">' +button('catch','🥪',t('Caça entrepans','Caza bocadillos'),t('20 segons','20 segundos'))+button('memory','🧩',t('Memòria','Memoria'),t('6 parelles','6 parejas'))+button('reflex','⚡',t('Reflexos','Reflejos'),t('5 rondes','5 rondas'))+button('hair','💇',t('Operació cabells','Operación pelo'),t('36 flocs','36 mechones'))+button('scroll','📱',t('Scroll infinit','Scroll infinito'),t('15 segons','15 segundos'))+button('rave','🎵','Rebentao Rave',t('Segueix el ritme','Sigue el ritmo'))+button('gang','🌃','Rebentao Gang',t('Barri nocturn','Barrio nocturno'))+button('flight','✈️',t('Vol Rebentao','Vuelo Rebentao'),t('Esquiva les torres','Esquiva las torres'))+ '</div></div>';
     }else{
@@ -620,6 +631,11 @@
       if(game?.kind==='flight'&&a==='flight-flap')flightFlap();
       return;
     }
+    if(room==='kitchen'){
+      if(a==='kitchen-food'||a==='kitchen-potions'||a==='kitchen-close'){kitchenMenu(a.slice(8));return}
+      if(a.startsWith('eat-')){const x=foods[Number(a.slice(4))];if(x)action('food',x[3],x[4],'Boníssim!','¡Buenísimo!',x[0],'food');return}
+      if(a.startsWith('potion-')){drinkPotion(Number(a.slice(7)));return}
+    }
     if(a==='pet'){pet();return}
     if(a==='water')action('food',10,0,'Glup!','¡Glup!','💧','food');
     if(a==='pizza')action('food',30,8,'Visca la pizza!','¡Viva la pizza!','🍕','food');
@@ -652,7 +668,7 @@
       persist();renderPanel();$('pet-panel').querySelector?.('[data-action="'+a+'"]')?.focus();
     }
   });
-  $('pet-hotspots')?.addEventListener('click',e=>{const b=e.target.closest('button[data-scene-action]');if(!b||game)return;const target=$('pet-panel').querySelector('[data-action="'+b.dataset.sceneAction+'"]');if(target&&!target.disabled)target.click();else say('No disponible ara.','No disponible ahora.')});
+  $('pet-hotspots')?.addEventListener('click',e=>{const b=e.target.closest('button[data-scene-action]');if(!b||game)return;if(room==='kitchen'&&b.dataset.sceneAction==='sandwich'){kitchenMenu('food');return}const target=$('pet-panel').querySelector('[data-action="'+b.dataset.sceneAction+'"]');if(target&&!target.disabled)target.click();else say('No disponible ara.','No disponible ahora.')});
   $('pet-rooms').addEventListener('click',e=>{const b=e.target.closest('button[data-room]');if(b)selectRoom(b.dataset.room)});
   $('pet-poop')?.addEventListener('click',collectPoop);
   $('pet-character').addEventListener('click',pet);
@@ -666,7 +682,7 @@
   window.addEventListener('pagehide',()=>{tick();save()});
   setInterval(()=>{const wasAsleep=state.asleep;tick();persist();if(wasAsleep!==state.asleep&&room==='bed')renderPanel()},15000);
   let swipe=null;
-  $('pet-stage').addEventListener('touchstart',e=>{if(game||e.target.closest('button')){swipe=null;return}const p=e.changedTouches[0];swipe={x:p.clientX,y:p.clientY}},{passive:true});
+  $('pet-stage').addEventListener('touchstart',e=>{if(game||e.target.closest('button,.games-sheet')){swipe=null;return}const p=e.changedTouches[0];swipe={x:p.clientX,y:p.clientY}},{passive:true});
   $('pet-stage').addEventListener('touchend',e=>{if(!swipe||game)return;const p=e.changedTouches[0],dx=p.clientX-swipe.x,dy=p.clientY-swipe.y;swipe=null;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.3){const keys=Object.keys(rooms),i=keys.indexOf(room);selectRoom(keys[(i+(dx<0?1:keys.length-1))%keys.length])}},{passive:true});
   syncLanguageButton();tick();selectRoom('living');void restoreCreator();
 })();
