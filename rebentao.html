@@ -36,6 +36,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="pwa.css">
 <script src="pwa.js" defer></script>
+<style id="pet-cloud-layout-fix">
+body[data-page="pet"] .pet-shell { grid-template-rows: auto auto auto minmax(0,1fr) auto; }
+body[data-page="pet"] .pet-shell > .pet-cloud { justify-self: center; align-self: center; }
+</style>
 </head>
 <body data-page="pet"><a class="skip-link" href="#main-content" data-ca="Salta al contingut" data-es="Saltar al contenido">Salta al contingut</a>
 <header>
