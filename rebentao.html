@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="menu.css">
   <link rel="stylesheet" href="theme.css">
   <link rel="icon" type="image/png" sizes="96x96" href="favicon.png">
-  <link rel="stylesheet" href="rebentao.css?v=95">
+  <link rel="stylesheet" href="rebentao.css?v=95.1">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Rebentaos">
 <meta property="og:title" content="El meu Rebentao | Web oficial">
@@ -36,10 +36,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="pwa.css">
 <script src="pwa.js" defer></script>
-<style id="pet-cloud-layout-fix">
-body[data-page="pet"] .pet-shell { grid-template-rows: auto auto auto minmax(0,1fr) auto; }
-body[data-page="pet"] .pet-shell > .pet-cloud { justify-self: center; align-self: center; }
-</style>
+
 </head>
 <body data-page="pet"><a class="skip-link" href="#main-content" data-ca="Salta al contingut" data-es="Saltar al contenido">Salta al contingut</a>
 <header>
@@ -60,7 +57,7 @@ body[data-page="pet"] .pet-shell > .pet-cloud { justify-self: center; align-self
     <a class="pet-exit" href="index.html#inici" aria-label="Torna a Rebentaos / Volver a Rebentaos">‹ <span>R</span></a>
     <h1 data-ca="El meu Rebentao" data-es="Mi Rebentao">El meu Rebentao</h1>
     <button class="pet-language" id="pet-language" type="button" aria-label="Canvia l’idioma / Cambiar idioma">CAT</button>
-    <button id="pet-daily" class="pet-language" type="button">📋 Missions</button>
+    <button id="pet-daily" class="pet-language" type="button">📋</button>
     <button id="pet-music" class="pet-language pet-music" type="button" aria-label="Música" aria-expanded="false">🎵</button>
     <div class="pet-money"><span aria-hidden="true">🪙</span><strong id="pet-coins">35</strong></div>
   </div>
@@ -68,8 +65,8 @@ body[data-page="pet"] .pet-shell > .pet-cloud { justify-self: center; align-self
     <div class="pet-top">
       <div class="pet-level"><span data-ca="Nivell" data-es="Nivel">Nivell</span> <b id="pet-level">1</b><div class="pet-xp"><i id="pet-xp"></i></div></div>
       <button class="pet-name" id="pet-rename" type="button" aria-label="Canvia el nom / Cambia el nombre"><span id="pet-name">Rebentao</span> ✎</button>
-    </div>
     <button id="pet-cloud" type="button" class="pet-cloud" aria-label="Compte / Cuenta">☁️ <span id="pet-cloud-label">Compte Google</span></button>
+    </div>
     <div class="pet-stats" aria-label="Estat de la mascota / Estado de la mascota">
       <div class="pet-stat" style="--stat:#e3974e"><span>🍕</span><div><span data-ca="Menjar" data-es="Comida">Menjar</span><progress id="stat-food" max="100" value="85"></progress></div><b id="value-food">85</b></div>
       <div class="pet-stat" style="--stat:#4fa8b0"><span>🫧</span><div><span data-ca="Higiene" data-es="Higiene">Higiene</span><progress id="stat-clean" max="100" value="85"></progress></div><b id="value-clean">85</b></div>
@@ -143,10 +140,11 @@ body[data-page="pet"] .pet-shell > .pet-cloud { justify-self: center; align-self
   <noscript><p>Activa JavaScript per jugar. / Activa JavaScript para jugar.</p></noscript>
 </main>
 <footer><b>REBENTAOS — EST. 2025</b><a href="index.html" data-ca="Torna a l'inici" data-es="Volver al inicio">Torna a l'inici</a></footer>
-<script src="menu.js"></script><script src="rave-beats.js?v=91"></script><script src="rebentao.js?v=95"></script>
-<dialog id="pet-daily-dialog" class="pet-daily-dialog"><h2>Missions diàries</h2><p id="daily-clock"></p><div id="daily-list"></div><button id="daily-close" type="button">Tanca</button></dialog>
+<script src="menu.js"></script><script src="rave-beats.js?v=91"></script>
+<dialog id="pet-daily-dialog" class="pet-daily-dialog"><div class="daily-header"><h2>Missions diàries</h2><button id="daily-close" type="button" aria-label="Tanca / Cerrar">✕</button></div><p id="daily-clock"></p><div id="daily-list"></div><form method="dialog"><button class="daily-bottom-close" data-ca="Tanca" data-es="Cerrar">Tanca</button></form></dialog>
 <dialog id="pet-music-menu" class="pet-music-menu"><div class="music-top"><strong id="music-title">Música</strong><button id="music-close" type="button" aria-label="Tancar / Cerrar">✕</button></div><div id="music-tracks"></div><div class="music-controls"><button id="music-toggle" type="button"></button><button id="music-mode" type="button"></button></div><label><span id="music-volume-label">Volum</span> <input id="music-volume" type="range" min="0" max="100" value="35"></label></dialog>
 <audio id="pet-background-music" src="assets/rebentao-musica.mp3" loop preload="none"></audio>
+<script src="rebentao.js?v=95.1"></script>
 <script src="rebentao-music.js?v=91"></script>
 <script type="module" src="rebentao-cloud.js?v=94.1"></script>
 </body></html>

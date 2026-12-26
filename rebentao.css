@@ -690,3 +690,27 @@ body[data-page="pet"] .kitchen-grid .pet-item:disabled{opacity:.45}
 .pet-stage[data-room="shop"] .pet-speech { display: none !important; }
 
 .pet-daily-dialog{width:min(90vw,390px);max-height:85dvh;overflow:auto;box-sizing:border-box;background:#350b17;color:#fff5ee;border:1px solid #d8a8bb;border-radius:20px;padding:18px}.pet-daily-dialog::backdrop{background:#0009}.pet-daily-dialog h2{margin:0}.pet-daily-dialog section{display:grid;gap:6px;margin:10px 0;padding:10px;border:1px solid #ffffff30;border-radius:12px}.pet-daily-dialog progress{width:100%;accent-color:#e8a5ba}.pet-daily-dialog button{background:#600d25;color:white;border:1px solid #d8a8bb;border-radius:10px;padding:8px;font:inherit}.pet-daily-dialog button:disabled{opacity:.5}.pet-daily-dialog #daily-close{width:100%} #pet-daily{font-size:11px;white-space:nowrap}
+/* v95.1: compact HUD and accessible daily missions */
+body[data-page="pet"] .pet-heading{grid-template-columns:auto minmax(0,1fr) auto auto auto auto;gap:4px;padding:5px 7px}
+body[data-page="pet"] .pet-heading h1{font-size:clamp(12px,3.5vw,19px)}
+body[data-page="pet"] .pet-heading .pet-language,body[data-page="pet"] .pet-heading .pet-exit{min-width:0;min-height:34px;padding:0 5px;border-radius:8px;font-size:12px}
+body[data-page="pet"] .pet-heading .pet-money{min-height:34px;padding:3px 5px;gap:2px;white-space:nowrap}
+body[data-page="pet"] .pet-money strong{font-size:12px}
+body[data-page="pet"] .pet-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr);gap:5px;padding:2px 7px 5px;align-items:center}
+body[data-page="pet"] .pet-level{font-size:10px;gap:3px}body[data-page="pet"] .pet-level b{font-size:14px}body[data-page="pet"] .pet-xp{width:24px;min-width:8px;margin-left:1px}
+body[data-page="pet"] .pet-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;padding:3px;min-height:28px}
+body[data-page="pet"] .pet-top .pet-cloud{margin:0;min-width:0;max-width:100%;padding:4px;font-size:10px;line-height:1.15;min-height:28px;overflow-wrap:anywhere}
+body[data-page="pet"] .pet-stats{padding:1px 7px 6px;gap:4px}
+body[data-page="pet"] .pet-stat progress{margin-top:3px;height:5px}
+body[data-page="pet"] .pet-stat>span{font-size:14px}body[data-page="pet"] .pet-stat>div,body[data-page="pet"] .pet-stat b{font-size:9px}
+body[data-page="pet"] .pet-daily-dialog{position:fixed;inset:0;margin:auto;width:min(92vw,390px);max-height:88dvh;padding:12px;overflow:auto;overscroll-behavior:contain;color:#fff5ee;background:#350b17}
+body[data-page="pet"] .pet-daily-dialog .daily-header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+body[data-page="pet"] .pet-daily-dialog h2{font-size:19px;color:#fff5ee;margin:0}
+body[data-page="pet"] .pet-daily-dialog #daily-clock{font-size:12px;color:#e8c6d0;margin:5px 0 8px}
+body[data-page="pet"] .pet-daily-dialog section{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;margin:6px 0;padding:9px;min-height:0;background:#ffffff08}
+body[data-page="pet"] .pet-daily-dialog section strong{grid-column:1/-1;color:#fff5ee;font-size:14px;line-height:1.2}
+body[data-page="pet"] .pet-daily-dialog progress{grid-column:1/-1;height:7px;display:block;margin:0}
+body[data-page="pet"] .pet-daily-dialog section small{align-self:center;color:#ffe2a0!important;font-size:12px;letter-spacing:0;line-height:1.2;opacity:1}
+body[data-page="pet"] .pet-daily-dialog button{font-size:12px;padding:6px 9px;min-height:34px;cursor:pointer}
+body[data-page="pet"] .pet-daily-dialog #daily-close{width:auto;min-width:36px;font-size:18px}
+body[data-page="pet"] .pet-daily-dialog .daily-bottom-close{width:100%;margin-top:5px}
