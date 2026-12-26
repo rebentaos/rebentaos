@@ -29,6 +29,11 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 import java.io.OutputStream;
+import com.google.android.gms.auth.api.signin.GoogleSignIn;
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
+import com.google.android.gms.auth.api.signin.GoogleSignInClient;
+import com.google.android.gms.common.api.ApiException;
+import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private static final String HOME = "https://rebentaos.github.io/rebentaos/";
@@ -44,6 +49,32 @@ public class MainActivity extends Activity {
     private byte[] pendingImage;
     private boolean failed;
     private AppUpdater updater;
+    private static final int PET_SIGN_IN = 103;
+    private boolean petSignInPending;
+    private static final String PET_WEB_CLIENT = "142508429813-vj1jhlj8kn8a64m00j5b17050790rior.apps.googleusercontent.com";
+    private boolean petPage() {
+        return web != null && trusted(web.getUrl()) && "/rebentaos/rebentao.html".equals(Uri.parse(web.getUrl()).getPath());
+    }
+    private void petResult(String token, String error) {
+        petSignInPending = false;
+        if (!isDestroyed() && petPage()) {
+            web.evaluateJavascript("window.rebentaosPetGoogleResult && window.rebentaosPetGoogleResult(" +
+                (token == null ? "null" : JSONObject.quote(token)) + "," +
+                (error == null ? "null" : JSONObject.quote(error)) + ")", null);
+        }
+    }
+    private void petSignIn() {
+        if (!petPage() || petSignInPending) return;
+        petSignInPending = true;
+        GoogleSignInOptions options = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+            .requestIdToken(PET_WEB_CLIENT).requestEmail().build();
+        GoogleSignInClient client = GoogleSignIn.getClient(this, options);
+        client.signOut().addOnCompleteListener(this, task -> {
+            if (!petPage() || isDestroyed()) { petSignInPending = false; return; }
+            try { startActivityForResult(client.getSignInIntent(), PET_SIGN_IN); }
+            catch (RuntimeException e) { petResult(null, "unavailable"); }
+        });
+    }
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -101,7 +132,7 @@ public class MainActivity extends Activity {
 
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
-        settings.setUserAgentString(settings.getUserAgentString()+" RebentaosAPK/2");
+        settings.setUserAgentString(settings.getUserAgentString()+" RebentaosAPK/2 PetGoogle/1");
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
@@ -208,6 +239,7 @@ public class MainActivity extends Activity {
     }
 
     private boolean handleNavigation(String url) {
+        if ("rebentaos://pet/google".equals(url)) { if (petPage()) petSignIn(); return true; }
         if (pushPage() && "rebentaos://notifications/status".equals(url)) { reportPush(); return true; }
         if (pushPage() && "rebentaos://notifications/enable".equals(url)) { enablePush(); return true; }
         if (pushPage() && "rebentaos://notifications/disable".equals(url)) { disablePush(); return true; }
@@ -304,6 +336,15 @@ public class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == PET_SIGN_IN) {
+            if (!petSignInPending) return;
+            if (resultCode != RESULT_OK || data == null) { petResult(null, "cancelled"); return; }
+            try {
+                String token = GoogleSignIn.getSignedInAccountFromIntent(data).getResult(ApiException.class).getIdToken();
+                petResult(token, token == null ? "missing-token" : null);
+            } catch (ApiException e) { petResult(null, "google-" + e.getStatusCode()); }
+            return;
+        }
         if (requestCode != SAVE_IMAGE) return;
         if (resultCode == RESULT_OK && data != null && data.getData() != null && pendingImage != null) {
             try (OutputStream out = getContentResolver().openOutputStream(data.getData())) {
