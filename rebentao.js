@@ -201,6 +201,14 @@
   }
 
 
+  function dailyDate(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+  function normalizeDaily(d){const date=dailyDate(),targets=[3,2,3];return {date,counts:targets.map((n,i)=>d?.date===date?Math.min(n,Math.max(0,Math.floor(Number(d.counts?.[i])||0))):0),claimed:[0,1,2,3].map(i=>d?.date===date&&d.claimed?.[i]===true)}}
+  function dailyState(){if(state.daily?.date!==dailyDate())state.daily=normalizeDaily(null);return state.daily}
+  function dailyAdd(i){const d=dailyState();d.counts[i]=Math.min([3,2,3][i],d.counts[i]+1)}
+  function refreshDailyButton(){const b=$('pet-daily');if(!b)return;const d=dailyState();b.textContent='📋 '+t('Missions','Misiones')+' '+d.counts.filter((n,i)=>n>=[3,2,3][i]).length+'/3'}
+  function renderDaily(){const d=dailyState(),dialog=$('pet-daily-dialog');const labels=[t('Dona menjar 3 vegades','Alimenta 3 veces'),t('Neteja 2 vegades','Limpia 2 veces'),t('Acaba 3 minijocs','Completa 3 minijuegos'),t('Completa totes les missions','Completa todas las misiones')];const goals=[3,2,3,3],counts=[...d.counts,d.counts.filter((n,i)=>n>=goals[i]).length],coins=[50,75,150,100],xp=[25,35,75,50];dialog.querySelector('h2').textContent=t('Missions diàries','Misiones diarias');dialog.querySelector('#daily-close').textContent=t('Tanca','Cerrar');dialog.querySelector('#daily-list').innerHTML=labels.map((label,i)=>'<section><strong>'+label+'</strong><progress max="'+goals[i]+'" value="'+counts[i]+'"></progress><small>'+counts[i]+'/'+goals[i]+' · '+coins[i]+' 🪙 · '+xp[i]+' XP</small><button type="button" data-daily="'+i+'" '+(d.claimed[i]||counts[i]<goals[i]?'disabled':'')+'>'+(d.claimed[i]?t('Reclamat','Reclamado'):t('Reclama','Reclamar'))+'</button></section>').join('');dailyClock()}
+  function dailyClock(){const el=$('daily-clock');if(!el)return;const now=new Date(),end=new Date(now);end.setHours(24,0,0,0);const seconds=Math.max(0,Math.floor((end-now)/1000));el.textContent=t('Es renoven en ','Se renuevan en ')+[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,'0')).join(':')}
+  function claimDaily(i){const d=dailyState(),goals=[3,2,3],done=i===3?d.counts.every((n,j)=>n>=goals[j]):d.counts[i]>=goals[i];if(!done||d.claimed[i])return;d.claimed[i]=true;state.coins+=[50,75,150,100][i];state.xp+=[25,35,75,50][i];persist();renderDaily()}
   function read(source){
     const d=initial();
     try{
@@ -219,6 +227,7 @@
       if(Number.isFinite(data.scrollBest))d.scrollBest=Math.max(0,data.scrollBest);
       if(Number.isFinite(data.flightBest))d.flightBest=Math.max(0,Math.floor(data.flightBest));
       if(data.raveBest&&typeof data.raveBest==='object')for(const [k,v] of Object.entries(data.raveBest))if(/^[0-2]-[0-2]$/.test(k)&&Number.isFinite(v))d.raveBest[k]=Math.max(0,v);if(Number.isFinite(data.gangBest))d.gangBest=Math.max(0,data.gangBest);
+      d.daily=normalizeDaily(data.daily);
       d.poop=data.poop===true;d.wet=data.wet===true;
       if(Number.isFinite(data.lastToilet))d.lastToilet=Math.max(0,Math.min(Date.now(),data.lastToilet));
       if(Number.isFinite(data.nextAccident)&&data.nextAccident>0)d.nextAccident=data.nextAccident;
@@ -275,7 +284,7 @@
     $('pet-speech').textContent=t(ca,es);$('pet-effect').textContent=effect;
     messageTimer=setTimeout(()=>{messageTimer=0;$('pet-effect').textContent='';$('pet-speech').textContent=mood()},2700);
   }
-  function persist(){save();renderStats()}
+  function persist(){save();renderStats();refreshDailyButton()}
   function clearCare(){
     clearTimeout(careTimer);careTimer=0;
     const fx=$('pet-care-fx');if(fx)fx.dataset.care='';
@@ -295,6 +304,7 @@
     if(state[stat]>=99.5&&!(stat==='clean'&&state.wet)){if(visual==='soap'||visual==='shower')animateCare(visual);say('Ja en tinc prou!','¡Ya tengo suficiente!');persist();return}
     if(!canAfford(cost)){say('No tens prou monedes. Juga una partida!','No tienes monedas suficientes. ¡Juega una partida!');persist();return}
     spend(cost);state[stat]=clamp(state[stat]+amount);state.xp+=4;
+    if(stat==='food'&&effect!=='💧')dailyAdd(0);if(stat==='clean')dailyAdd(1);
     if(stat==='food')state.happy=clamp(state.happy+2);
     if(stat==='clean'&&state.wet){state.wet=false;state.nextAccident=nextAccident()}
     animateCare(visual,effect);say(ca,es,visual?'':effect);persist();renderPanel();
@@ -389,7 +399,7 @@
   function every(fn,ms){const id=setInterval(fn,ms);intervalIds.add(id);return id}
   function clearGame(){if(game?.audio){game.audio.pause();window.petGameMusic?.(false)}for(const id of timeoutIds)clearTimeout(id);for(const id of intervalIds)clearInterval(id);timeoutIds.clear();intervalIds.clear();game=null}
   function finishGame(coins,xp,label){
-    if(!game)return;clearGame();tick();
+    if(!game)return;clearGame();tick();dailyAdd(2);
     state.coins+=Math.max(0,coins);state.xp+=Math.max(0,xp);state.happy=clamp(state.happy+12);state.energy=clamp(state.energy-4);persist();
     $('pet-panel').innerHTML='<div class="pet-game-top"><h2>'+t('Partida acabada!','¡Partida terminada!')+'</h2></div><p>'+label+'</p><p class="pet-score">+'+coins+' 🪙 · +'+xp+' XP</p><button type="button" class="pet-action" data-action="games">'+t('Torna als jocs','Volver a los juegos')+'</button>';
     say('Ben jugat!','¡Bien jugado!','🎉');
@@ -686,5 +696,9 @@
   $('pet-stage').addEventListener('touchstart',e=>{if(game||e.target.closest('button,.games-sheet')){swipe=null;return}const p=e.changedTouches[0];swipe={x:p.clientX,y:p.clientY}},{passive:true});
   $('pet-stage').addEventListener('touchend',e=>{if(!swipe||game)return;const p=e.changedTouches[0],dx=p.clientX-swipe.x,dy=p.clientY-swipe.y;swipe=null;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.3){const keys=Object.keys(rooms),i=keys.indexOf(room);selectRoom(keys[(i+(dx<0?1:keys.length-1))%keys.length])}},{passive:true});
   window.petCloudBridge={snapshot:()=>JSON.parse(JSON.stringify(state)),blocked:()=>creatorMode||!!localStorage.getItem(CREATOR_KEY)||!!game,restore:data=>{if(game)throw Error('game active');localStorage.setItem(KEY+'-backup-'+Date.now(),JSON.stringify(state));state=read(data);selectRoom(room)}};
-  syncLanguageButton();tick();selectRoom('living');void restoreCreator();
+  $('pet-daily').addEventListener('click',()=>{if(game)return;renderDaily();$('pet-daily-dialog').showModal()});
+  $('daily-close').addEventListener('click',()=>$('pet-daily-dialog').close());
+  $('daily-list').addEventListener('click',e=>{const b=e.target.closest('[data-daily]');if(b&&!b.disabled)claimDaily(Number(b.dataset.daily))});
+  setInterval(()=>{const old=state.daily?.date;refreshDailyButton();if(old!==state.daily?.date){save();if($('pet-daily-dialog').open)renderDaily()}dailyClock()},1000);
+  syncLanguageButton();tick();selectRoom('living');refreshDailyButton();void restoreCreator();
 })();

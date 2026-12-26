@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="menu.css">
   <link rel="stylesheet" href="theme.css">
   <link rel="icon" type="image/png" sizes="96x96" href="favicon.png">
-  <link rel="stylesheet" href="rebentao.css?v=94">
+  <link rel="stylesheet" href="rebentao.css?v=95">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Rebentaos">
 <meta property="og:title" content="El meu Rebentao | Web oficial">
@@ -60,6 +60,7 @@ body[data-page="pet"] .pet-shell > .pet-cloud { justify-self: center; align-self
     <a class="pet-exit" href="index.html#inici" aria-label="Torna a Rebentaos / Volver a Rebentaos">‹ <span>R</span></a>
     <h1 data-ca="El meu Rebentao" data-es="Mi Rebentao">El meu Rebentao</h1>
     <button class="pet-language" id="pet-language" type="button" aria-label="Canvia l’idioma / Cambiar idioma">CAT</button>
+    <button id="pet-daily" class="pet-language" type="button">📋 Missions</button>
     <button id="pet-music" class="pet-language pet-music" type="button" aria-label="Música" aria-expanded="false">🎵</button>
     <div class="pet-money"><span aria-hidden="true">🪙</span><strong id="pet-coins">35</strong></div>
   </div>
@@ -142,7 +143,8 @@ body[data-page="pet"] .pet-shell > .pet-cloud { justify-self: center; align-self
   <noscript><p>Activa JavaScript per jugar. / Activa JavaScript para jugar.</p></noscript>
 </main>
 <footer><b>REBENTAOS — EST. 2025</b><a href="index.html" data-ca="Torna a l'inici" data-es="Volver al inicio">Torna a l'inici</a></footer>
-<script src="menu.js"></script><script src="rave-beats.js?v=91"></script><script src="rebentao.js?v=94"></script>
+<script src="menu.js"></script><script src="rave-beats.js?v=91"></script><script src="rebentao.js?v=95"></script>
+<dialog id="pet-daily-dialog" class="pet-daily-dialog"><h2>Missions diàries</h2><p id="daily-clock"></p><div id="daily-list"></div><button id="daily-close" type="button">Tanca</button></dialog>
 <dialog id="pet-music-menu" class="pet-music-menu"><div class="music-top"><strong id="music-title">Música</strong><button id="music-close" type="button" aria-label="Tancar / Cerrar">✕</button></div><div id="music-tracks"></div><div class="music-controls"><button id="music-toggle" type="button"></button><button id="music-mode" type="button"></button></div><label><span id="music-volume-label">Volum</span> <input id="music-volume" type="range" min="0" max="100" value="35"></label></dialog>
 <audio id="pet-background-music" src="assets/rebentao-musica.mp3" loop preload="none"></audio>
 <script src="rebentao-music.js?v=91"></script>
