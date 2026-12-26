@@ -156,6 +156,7 @@
   function spend(cost){if(!creatorMode)state.coins-=cost}
   function applyCreatorMode(active){
     creatorMode=active;
+    if(active)window.dispatchEvent(new Event("pet-creator-active"));
     renderStats();renderPanel();
   }
   async function restoreCreator(){
@@ -200,10 +201,10 @@
   }
 
 
-  function read(){
+  function read(source){
     const d=initial();
     try{
-      const data=JSON.parse(localStorage.getItem(KEY)||'null');
+      const data=source===undefined?JSON.parse(localStorage.getItem(KEY)||'null'):source;
       if(!data||typeof data!=='object')return d;
       for(const k of ['food','clean','energy','happy'])if(Number.isFinite(data[k]))d[k]=clamp(data[k]);
       for(const k of ['coins','xp'])if(Number.isFinite(data[k]))d[k]=Math.max(0,Math.min(1e8,Math.floor(data[k])));
@@ -684,5 +685,6 @@
   let swipe=null;
   $('pet-stage').addEventListener('touchstart',e=>{if(game||e.target.closest('button,.games-sheet')){swipe=null;return}const p=e.changedTouches[0];swipe={x:p.clientX,y:p.clientY}},{passive:true});
   $('pet-stage').addEventListener('touchend',e=>{if(!swipe||game)return;const p=e.changedTouches[0],dx=p.clientX-swipe.x,dy=p.clientY-swipe.y;swipe=null;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.3){const keys=Object.keys(rooms),i=keys.indexOf(room);selectRoom(keys[(i+(dx<0?1:keys.length-1))%keys.length])}},{passive:true});
+  window.petCloudBridge={snapshot:()=>JSON.parse(JSON.stringify(state)),blocked:()=>creatorMode||!!localStorage.getItem(CREATOR_KEY)||!!game,restore:data=>{if(game)throw Error('game active');localStorage.setItem(KEY+'-backup-'+Date.now(),JSON.stringify(state));state=read(data);selectRoom(room)}};
   syncLanguageButton();tick();selectRoom('living');void restoreCreator();
 })();
