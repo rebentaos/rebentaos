@@ -5,7 +5,7 @@
   const KEY='rebentaos-pet-v1';
   const clamp=n=>Math.max(0,Math.min(100,n));
   const nextAccident=()=>Date.now()+(6+Math.random()*6)*3600000;
-  const initial=()=>({name:'Rebentao',coins:35,xp:0,food:85,clean:85,energy:85,happy:85,asleep:false,owned:[],equipped:'',outfit:{},hairBestMs:0,scrollBest:0,flightBest:0,raveBest:{},gangBest:0,last:Date.now(),poop:false,lastToilet:0,wet:false,nextAccident:nextAccident()});
+  const initial=()=>({name:'Rebentao',coins:35,xp:0,rewardedLevel:1,food:85,clean:85,energy:85,happy:85,asleep:false,owned:[],equipped:'',outfit:{},hairBestMs:0,scrollBest:0,flightBest:0,raveBest:{},gangBest:0,last:Date.now(),poop:false,lastToilet:0,wet:false,nextAccident:nextAccident()});
   const accessories={
     crown:{icon:"👑",ca:"Corona",es:"Corona",price:1425,slot:"head"},
     cap:{icon:"🧢",ca:"Gorra R",es:"Gorra R",price:209,slot:"head"},
@@ -127,6 +127,8 @@
     mosaicRug:{icon:"🔷",ca:"Catifa de mosaic",es:"Alfombra de mosaico",price:1045,slot:"decor"},
     lavaWall:{icon:"🌋",ca:"Paret de lava",es:"Pared de lava",price:5700,slot:"decor"},
     royalCosmos:{icon:"✨",ca:"Palau còsmic",es:"Palacio cósmico",price:19000,slot:"decor"},
+    veteran96:{icon:"🎖️",ca:"Medalla de veterà",es:"Medalla de veterano",price:0,slot:"neck",level:50},
+    supreme96:{icon:"👑",ca:"Corona Rebentao suprem",es:"Corona Rebentao supremo",price:0,slot:"head",level:100},
     realHair:{icon:"💇",ca:"Cabells de veritat",es:"Pelo de verdad",price:1000000,slot:"hair"}
   };
   const shopGroups={head:['Cap','Cabeza'],face:['Cara','Cara'],neck:['Coll','Cuello'],feet:['Calçat','Calzado'],decor:['Decoració','Decoración'],hair:['Cabells','Pelo']};
@@ -141,7 +143,31 @@
     mythic:['Mític','Mítico'],
     hair:['Cabells','Pelo']
   };
-  const shopRarityOf=item=>item.slot==='hair'?'hair':item.price<=285?'common':item.price<=570?'uncommon':item.price<=1140?'rare':item.price<=2850?'epic':item.price<=6175?'legendary':'mythic';
+  const shopRarityOf=item=>item.level?'mythic':item.slot==='hair'?'hair':item.price<=285?'common':item.price<=570?'uncommon':item.price<=1140?'rare':item.price<=2850?'epic':item.price<=6175?'legendary':'mythic';
+  const levelRequirements={common:1,uncommon:5,rare:10,epic:15,legendary:20,mythic:30,hair:1};
+  const playerLevel=()=>1+Math.floor(state.xp/100);
+  const requiredLevel=item=>item.level||levelRequirements[shopRarityOf(item)]||1;
+  const levelLocked=(id,item)=>!creatorMode&&!state.owned.includes(id)&&playerLevel()<requiredLevel(item);
+  function levelReward(n){return Math.min(500,25+n*5)}
+  function rewardLevels(){
+    const n=playerLevel(),previous=state.rewardedLevel||n;
+    if(n<=previous)return;
+    state.rewardedLevel=n;
+    if(creatorMode)return;
+    let total=0;for(let i=previous+1;i<=n;i++)total+=levelReward(i);
+    state.coins+=total;
+    const toast=$('level-toast');toast.textContent=t('Nivell ','Nivel ')+n+'! +'+coinLabel(total)+' 🪙';toast.hidden=false;
+    clearTimeout(levelToastTimer);levelToastTimer=setTimeout(()=>toast.hidden=true,3500);
+  }
+  let levelToastTimer=0;
+  function showLevels(){
+    if(game)return;
+    const n=playerLevel();const dialog=$('level-dialog');
+    $('level-title').textContent=t('Progressió','Progresión');
+    $('level-summary').textContent=t('Nivell ','Nivel ')+n+' · '+(state.xp%100)+'/100 XP · '+t('Següent premi: ','Próximo premio: ')+levelReward(n+1)+' 🪙';
+    $('level-list').innerHTML=[[1,'Comuns','Comunes'],[5,'Poc comuns','Poco comunes'],[10,'Rars','Raros'],[15,'Èpics','Épicos'],[20,'Legendari','Legendarios'],[30,'Mítics','Míticos'],[50,'Medalla de veterà','Medalla de veterano'],[100,'Corona Rebentao suprem','Corona Rebentao supremo']].map(([l,ca,es])=>'<div class="level-row"><b>'+ (n>=l?'✓':'🔒')+' '+t('Nivell ','Nivel ')+l+'</b><span>'+t(ca,es)+'</span></div>').join('');
+    if(!dialog.open)dialog.showModal();
+  }
   let shopFilter='all',shopRarity='all';
   // Local creator unlock; no account or other player's save is affected.
   // Only a one-way verifier is distributed. The activation code stays private.
@@ -233,6 +259,7 @@
       if(Number.isFinite(data.nextAccident)&&data.nextAccident>0)d.nextAccident=data.nextAccident;
       if(Number.isFinite(data.last))d.last=Math.min(Date.now(),Math.max(0,data.last));
     }catch{}
+    d.rewardedLevel=Math.max(1+Math.floor(d.xp/100),d.rewardedLevel||1);
     return d;
   }
   let state=read(),room='living',game=null,timeoutIds=new Set(),intervalIds=new Set(),messageTimer=0,touchTime=0,careTimer=0;
@@ -284,7 +311,7 @@
     $('pet-speech').textContent=t(ca,es);$('pet-effect').textContent=effect;
     messageTimer=setTimeout(()=>{messageTimer=0;$('pet-effect').textContent='';$('pet-speech').textContent=mood()},2700);
   }
-  function persist(){save();renderStats();refreshDailyButton()}
+  function persist(){rewardLevels();save();renderStats();refreshDailyButton()}
   function clearCare(){
     clearTimeout(careTimer);careTimer=0;
     const fx=$('pet-care-fx');if(fx)fx.dataset.care='';
@@ -323,9 +350,10 @@
   const button=(id,icon,label,desc,disabled=false)=>'<button type="button" class="pet-item" data-action="'+id+'"'+(disabled?' disabled':'')+'><span aria-hidden="true">'+icon+'</span><b>'+label+'</b><small>'+desc+'</small></button>';
   function shopItem(id,item){
     const owned=state.owned.includes(id),equipped=state.outfit[item.slot]===id,afford=canAfford(item.price);
-    const desc=equipped?t('Equipat · Treu-lo','Equipado · Quitar'):owned?t('Posa-te’l','Equipar'):creatorMode?t('Gratis · Creador','Gratis · Creador'):'🪙 '+coinLabel(item.price);
+    const locked=levelLocked(id,item);
+    const desc=locked?'🔒 '+t('Nivell ','Nivel ')+requiredLevel(item)+' · 🪙 '+coinLabel(item.price):equipped?t('Equipat · Treu-lo','Equipado · Quitar'):owned?t('Posa-te’l','Equipar'):creatorMode?t('Gratis · Creador','Gratis · Creador'):'🪙 '+coinLabel(item.price);
     const rarity=shopRarityOf(item);
-    return '<button type="button" class="pet-item shop-product" data-action="shop-'+id+'" data-rarity="'+rarity+'" data-owned="'+owned+'" aria-pressed="'+equipped+'"'+(!owned&&!afford?' disabled':'')+'><span aria-hidden="true">'+item.icon+'</span><b>'+t(item.ca,item.es)+'</b><small>'+desc+'</small></button>';
+    return '<button type="button" class="pet-item shop-product" data-action="shop-'+id+'" data-rarity="'+rarity+'" data-owned="'+owned+'" aria-pressed="'+equipped+'"'+(!owned&&(!afford||locked)?' disabled':'')+'><span aria-hidden="true">'+item.icon+'</span><b>'+t(item.ca,item.es)+'</b><small>'+desc+'</small></button>';
   }
   function renderHairOffer(){
     const item=accessories.realHair,owned=state.owned.includes('realHair'),equipped=state.outfit.hair==='realHair';
@@ -671,7 +699,7 @@
     if(a.startsWith('shop-')&&room==='shop'){
       const id=a.slice(5),item=Object.prototype.hasOwnProperty.call(accessories,id)?accessories[id]:null;if(!item)return;
       if(!state.owned.includes(id)){
-        if(!canAfford(item.price))return;
+        if(levelLocked(id,item)||!canAfford(item.price))return;
         if(!creatorMode&&item.price>=5000&&!confirm(t('Compra '+item.ca+' per '+coinLabel(item.price)+' monedes?','¿Comprar '+item.es+' por '+coinLabel(item.price)+' monedas?')))return;
         spend(item.price);state.owned.push(id);state.xp+=8;say('Quin estil!','¡Qué estilo!','✨');
       }
@@ -684,6 +712,8 @@
   $('pet-poop')?.addEventListener('click',collectPoop);
   $('pet-character').addEventListener('click',pet);
   $('pet-coins').addEventListener('click',tapCreator);
+  $('pet-level-open').addEventListener('click',showLevels);
+  $('level-close').addEventListener('click',()=>$('level-dialog').close());
   $('pet-rename').addEventListener('click',()=>{const name=prompt(t('Com es diu el teu Rebentao?','¿Cómo se llama tu Rebentao?'),state.name);if(name?.trim()){state.name=name.trim().slice(0,20);persist()}});
   const languageButton=$('pet-language');
   function syncLanguageButton(){if(languageButton)languageButton.textContent=document.documentElement.lang==='es'?'ESP':'CAT'}
