@@ -3,7 +3,23 @@ const button=document.getElementById('pet-cloud'),label=document.getElementById(
 const t=(ca,es)=>document.documentElement.lang==='es'?es:ca;
 const dlg=document.createElement('dialog');dlg.className='pet-cloud-dialog';document.body.append(dlg);
 let auth,db,api,active=null,revision=null,busy=false,paused=true,last='',message='',loaded=false,authReady=false,failed=false;
-const status=(ca,es)=>{message=t(ca,es);label.textContent=message};
+// Keep the sign-in action readable; detailed sync state remains in the account panel.
+let accountStatus=['Compte Google','Cuenta Google'];
+function renderAccountLabel(){
+ const [ca,es]=accountStatus;
+ message=t(ca,es);
+ const connecting=ca==='Connectant…';
+ const warning=/error|conflicte|no disponible/i.test(ca);
+ const text=connecting?t('Connectant…','Conectando…'):
+  active?t('El meu compte','Mi cuenta'):t('Inicia sessió','Iniciar sesión');
+ const badge=warning?' ⚠':active&&ca==='☁ Desat'?' ✓':'';
+ label.textContent=text+badge;
+ button.title=message;
+ button.setAttribute('aria-label',text+' · '+message);
+}
+const status=(ca,es)=>{accountStatus=[ca,es];renderAccountLabel()};
+document.getElementById('lang')?.addEventListener('change',()=>queueMicrotask(renderAccountLabel));
+renderAccountLabel();
 function panel(title,body,actions){dlg.replaceChildren();const h=document.createElement('h3');h.textContent=title;const p=document.createElement('p');p.textContent=body;dlg.append(h,p);for(const [name,fn] of actions){const b=document.createElement('button');b.textContent=name;b.onclick=()=>{dlg.close();void fn()};dlg.append(b)}if(!dlg.open)dlg.showModal()}
 const close=()=>{};
 const ref=()=>api.doc(db,'players',active.uid);
@@ -50,9 +66,9 @@ async function beginLogin(fromProfile=false){
 }
 button.onclick=async()=>{
  if(!loaded){status('Núvol no disponible','Nube no disponible');return}
- if(bridge.blocked()){panel(t('Mode local','Modo local'),t('Tanca el minijoc o desactiva el mode creador abans de sincronitzar.','Cierra el minijuego o desactiva el modo creador antes de sincronizar.'),[[t('Tanca','Cerrar'),close]]);return}
+ if(!active){await beginLogin();return}
+ if(bridge.blocked()){panel(t('Compte Google','Cuenta Google'),t('Tanca el minijoc o desactiva el mode creador abans de sincronitzar.','Cierra el minijuego o desactiva el modo creador antes de sincronizar.'),[[t('El meu perfil','Mi perfil'),()=>document.getElementById('pet-profile').click()],[t('Tanca sessió','Cerrar sesión'),logout],[t('Tanca','Cerrar'),close]]);return}
  if(active){panel(t('Compte Google','Cuenta Google'),`${active.email||''}\n${message}`,[[t('El meu perfil','Mi perfil'),()=>document.getElementById('pet-profile').click()],[t('Tria o recupera partida','Elegir o recuperar partida'),reconcile],[t('Desa ara','Guardar ahora'),()=>paused?reconcile():sync()],[t('Tanca sessió','Cerrar sesión'),logout],[t('Tanca','Cerrar'),close]]);return}
- await beginLogin();
 };
 window.addEventListener('pet-creator-active',()=>{paused=true;status('Mode creador · local','Modo creador · local')});
 (async()=>{try{const base='https://www.gstatic.com/firebasejs/13.5.1/';const [app,a,f]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);api={...a,...f};const instance=app.initializeApp({apiKey:'AIzaSyBCbnA6yEqf8lz6JN5YEqHG1qcIKBQ7L1s',authDomain:'rebentaos-pet.firebaseapp.com',projectId:'rebentaos-pet',storageBucket:'rebentaos-pet.firebasestorage.app',messagingSenderId:'142508429813',appId:'1:142508429813:web:5895edc160d86e23d610bc'});auth=a.getAuth(instance);db=f.getFirestore(instance);loaded=true;a.onAuthStateChanged(auth,user=>{active=user;authReady=true;paused=true;revision=null;status(user?'Compte · vincula partida':'Compte Google',user?'Cuenta · vincula partida':'Cuenta Google');profiles.authChanged()});setInterval(sync,60000);window.addEventListener('online',sync)}catch(e){failed=true;error(e);profiles.unavailable()}})();
