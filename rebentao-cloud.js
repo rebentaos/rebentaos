@@ -1,7 +1,8 @@
+import { setupProfiles } from './rebentao-profile.js?v=97';
 const button=document.getElementById('pet-cloud'),label=document.getElementById('pet-cloud-label'),bridge=window.petCloudBridge;
 const t=(ca,es)=>document.documentElement.lang==='es'?es:ca;
 const dlg=document.createElement('dialog');dlg.className='pet-cloud-dialog';document.body.append(dlg);
-let auth,db,api,active=null,revision=null,busy=false,paused=true,last='',message='',loaded=false;
+let auth,db,api,active=null,revision=null,busy=false,paused=true,last='',message='',loaded=false,authReady=false,failed=false;
 const status=(ca,es)=>{message=t(ca,es);label.textContent=message};
 function panel(title,body,actions){dlg.replaceChildren();const h=document.createElement('h3');h.textContent=title;const p=document.createElement('p');p.textContent=body;dlg.append(h,p);for(const [name,fn] of actions){const b=document.createElement('button');b.textContent=name;b.onclick=()=>{dlg.close();void fn()};dlg.append(b)}if(!dlg.open)dlg.showModal()}
 const close=()=>{};
@@ -14,13 +15,44 @@ async function choose(rev,remote,uid,data){if(busy||active?.uid!==uid||bridge.bl
 async function sync(){if(busy||paused||!active||bridge.blocked()||!navigator.onLine)return;const data=JSON.stringify(bridge.snapshot());if(data===last)return;busy=true;try{await write(revision)}catch(e){if(e.message==='conflict'){paused=true;status('Conflicte · obre el compte','Conflicto · abre la cuenta')}else error(e)}finally{busy=false}}
 async function logout(){paused=true;await api.signOut(auth);status('Compte Google','Cuenta Google')}
 const nativeGoogle=navigator.userAgent.includes('PetGoogle/1');
-let nativePending=false,nativeTimer;
+let nativePending=false,nativeTimer,nativeProfile=false;
+const profiles=setupProfiles({
+ button:document.getElementById('pet-profile'),
+ getSession:()=>({ready:authReady,failed,user:active,api,db}),
+ signIn:()=>beginLogin(true),
+ petName:()=>bridge.snapshot().name,
+ nativeGoogle
+});
+function failedLogin(fromProfile,reason){
+ status('Compte Google','Cuenta Google');
+ if(fromProfile){profiles.loginFailed();return}
+ if(reason!=='cancelled')panel(t('Inici de sessió','Inicio de sesión'),t('No s’ha pogut connectar amb Google. Torna-ho a provar.','No se ha podido conectar con Google. Vuelve a intentarlo.'),[[t('Tanca','Cerrar'),close]]);
+}
 window.rebentaosPetGoogleResult=async(token,reason)=>{
  if(!nativePending)return;
+ const fromProfile=nativeProfile;
  nativePending=false;clearTimeout(nativeTimer);button.disabled=false;
- if(!token){status('Compte Google','Cuenta Google');if(reason!=='cancelled')panel(t('Error de Google','Error de Google'),String(reason||'error'),[[t('Tanca','Cerrar'),close]]);return;}
- try{await api.signInWithCredential(auth,api.GoogleAuthProvider.credential(token));}catch(e){error(e);}
+ if(!token){failedLogin(fromProfile,reason);return}
+ try{await api.signInWithCredential(auth,api.GoogleAuthProvider.credential(token));}
+ catch(e){error(e);failedLogin(fromProfile);}
 };
-button.onclick=async()=>{if(!loaded){status('Núvol no disponible','Nube no disponible');return}if(bridge.blocked()){panel(t('Mode local','Modo local'),t('Tanca el minijoc o desactiva el mode creador abans de sincronitzar.','Cierra el minijuego o desactiva el modo creador antes de sincronizar.'),[[t('Tanca','Cerrar'),close]]);return}if(active){panel(t('Compte Google','Cuenta Google'),`${active.email||''}\n${message}`,[[t('Tria o recupera partida','Elegir o recuperar partida'),reconcile],[t('Desa ara','Guardar ahora'),()=>paused?reconcile():sync()],[t('Tanca sessió','Cerrar sesión'),logout],[t('Tanca','Cerrar'),close]]);return}if(nativeGoogle){if(nativePending)return;nativePending=true;button.disabled=true;status('Connectant…','Conectando…');nativeTimer=setTimeout(()=>{nativePending=false;button.disabled=false;status('Torna-ho a provar','Vuelve a intentarlo')},120000);location.href='rebentaos://pet/google';return;}try{await api.signInWithPopup(auth,new api.GoogleAuthProvider())}catch(e){error(e);panel(t('Inici de sessió','Inicio de sesión'),t('Si ets a l’APK, prova des de Chrome. La partida local es conserva.','Si estás en la APK, prueba desde Chrome. La partida local se conserva.'),[[t('Tanca','Cerrar'),close]])}};
+async function beginLogin(fromProfile=false){
+ if(!loaded||!authReady){failedLogin(fromProfile);return}
+ if(active){profiles.authChanged();return}
+ if(nativeGoogle){
+  if(nativePending){if(fromProfile)nativeProfile=true;return}
+  nativePending=true;nativeProfile=fromProfile;button.disabled=true;status('Connectant…','Conectando…');
+  nativeTimer=setTimeout(()=>{nativePending=false;button.disabled=false;failedLogin(nativeProfile,'cancelled')},120000);
+  location.href='rebentaos://pet/google';return;
+ }
+ try{await api.signInWithPopup(auth,new api.GoogleAuthProvider())}
+ catch(e){error(e);failedLogin(fromProfile,e.code==='auth/popup-closed-by-user'?'cancelled':null);}
+}
+button.onclick=async()=>{
+ if(!loaded){status('Núvol no disponible','Nube no disponible');return}
+ if(bridge.blocked()){panel(t('Mode local','Modo local'),t('Tanca el minijoc o desactiva el mode creador abans de sincronitzar.','Cierra el minijuego o desactiva el modo creador antes de sincronizar.'),[[t('Tanca','Cerrar'),close]]);return}
+ if(active){panel(t('Compte Google','Cuenta Google'),`${active.email||''}\n${message}`,[[t('El meu perfil','Mi perfil'),()=>document.getElementById('pet-profile').click()],[t('Tria o recupera partida','Elegir o recuperar partida'),reconcile],[t('Desa ara','Guardar ahora'),()=>paused?reconcile():sync()],[t('Tanca sessió','Cerrar sesión'),logout],[t('Tanca','Cerrar'),close]]);return}
+ await beginLogin();
+};
 window.addEventListener('pet-creator-active',()=>{paused=true;status('Mode creador · local','Modo creador · local')});
-(async()=>{try{const base='https://www.gstatic.com/firebasejs/13.5.1/';const [app,a,f]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);api={...a,...f};const instance=app.initializeApp({apiKey:'AIzaSyBCbnA6yEqf8lz6JN5YEqHG1qcIKBQ7L1s',authDomain:'rebentaos-pet.firebaseapp.com',projectId:'rebentaos-pet',storageBucket:'rebentaos-pet.firebasestorage.app',messagingSenderId:'142508429813',appId:'1:142508429813:web:5895edc160d86e23d610bc'});auth=a.getAuth(instance);db=f.getFirestore(instance);loaded=true;a.onAuthStateChanged(auth,user=>{active=user;paused=true;revision=null;status(user?'Compte · vincula partida':'Compte Google',user?'Cuenta · vincula partida':'Cuenta Google')});setInterval(sync,60000);window.addEventListener('online',sync)}catch(e){error(e)}})();
+(async()=>{try{const base='https://www.gstatic.com/firebasejs/13.5.1/';const [app,a,f]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);api={...a,...f};const instance=app.initializeApp({apiKey:'AIzaSyBCbnA6yEqf8lz6JN5YEqHG1qcIKBQ7L1s',authDomain:'rebentaos-pet.firebaseapp.com',projectId:'rebentaos-pet',storageBucket:'rebentaos-pet.firebasestorage.app',messagingSenderId:'142508429813',appId:'1:142508429813:web:5895edc160d86e23d610bc'});auth=a.getAuth(instance);db=f.getFirestore(instance);loaded=true;a.onAuthStateChanged(auth,user=>{active=user;authReady=true;paused=true;revision=null;status(user?'Compte · vincula partida':'Compte Google',user?'Cuenta · vincula partida':'Cuenta Google');profiles.authChanged()});setInterval(sync,60000);window.addEventListener('online',sync)}catch(e){failed=true;error(e);profiles.unavailable()}})();
