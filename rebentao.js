@@ -283,7 +283,7 @@
     const key=rankWeekKey(),now=Math.max(0,Math.floor(state.xp));
     if(state.rankWeek?.key!==key)state.rankWeek={key,xp:0};
     if(rankCreator())state.rankCreator=true;
-    else if(now>rankXpMarker)state.rankWeek.xp=Math.min(1e8,state.rankWeek.xp+now-rankXpMarker);
+    if(now>rankXpMarker)state.rankWeek.xp=Math.min(1e8,state.rankWeek.xp+now-rankXpMarker);
     rankXpMarker=now;
   }
   let storageOK=true;

@@ -1,5 +1,5 @@
-/* v98 — opt-in, cloud-backed leaderboards. Clients are not a trusted game server. */
-import { validPhoto } from './rebentao-profile.js?v=98';
+/* v98.1 — opt-in, cloud-backed leaderboards. Clients are not a trusted game server. */
+import { validPhoto } from './rebentao-profile.js?v=98.1';
 export const WEEK_MS=604800000, WEEK_OFFSET=345600000;
 export const weekKey=(time=Date.now())=>'w'+Math.floor((time-WEEK_OFFSET)/WEEK_MS);
 const weekNumber=key=>Number(key.slice(1));
@@ -35,16 +35,19 @@ export function outfitString(save){
 }
 const fingerprint=save=>JSON.stringify([extractStats(save),outfitString(save),save.rankWeek,!!save.rankCreator]);
 export function buildRank(save,old,creator,week){
- if(creator||old?.creator||save?.rankCreator)return {creator:true,stats:{},weekly:{},week,outfit:''};
  if(!save)throw Error('link-required');
+ // A creator may compete in every category except fortune. Do not write a coin value.
+ const isCreator=!!(creator||old?.creator||save.rankCreator);
+ const stats=extractStats(save);
+ if(isCreator)delete stats.coins;
  const weekly={...(old?.weekly||{})};
  if(save.rankWeek?.key===week){
   const n=bounded(save.rankWeek.xp);
   if(n>0)weekly[week]=Math.max(weekly[week]||0,n);
  }
- return {creator:false,stats:extractStats(save),weekly,week,outfit:outfitString(save)};
+ return {creator:isCreator,stats,weekly,week,outfit:outfitString(save)};
 }
-export async function publishRanking(api,db,uid,{join=false,creator=false,now=Date.now()}={}){
+export async function publishRanking(api,db,uid,{join=false,creator=false,localSave=null,now=Date.now()}={}){
  const rankingRef=api.doc(db,'rankings',uid),profileRef=api.doc(db,'profiles',uid),playerRef=api.doc(db,'players',uid);
  return api.runTransaction(db,async tx=>{
   const old=dataOf(await tx.get(rankingRef));
@@ -52,7 +55,9 @@ export async function publishRanking(api,db,uid,{join=false,creator=false,now=Da
   const profile=dataOf(await tx.get(profileRef));
   if(!profile)throw Error('profile-required');
   const player=dataOf(await tx.get(playerRef));
-  const result=buildRank(player?.save,old,creator,weekKey(now));
+  // Creator mode is local by design; publish only rank fields, never overwrite the private cloud save.
+  const source=creator&&localSave?localSave:player?.save;
+  const result=buildRank(source,old,creator,weekKey(now));
   if(old){const {updatedAt,...previous}=old;if(JSON.stringify(previous)===JSON.stringify(result))return previous;}
   tx.set(rankingRef,{...result,updatedAt:api.serverTimestamp()});
   return result;
@@ -81,7 +86,7 @@ export function setupRankings({button,getSession,bridge,openProfile,openAccount,
  function errorText(error){
   if(error.message==='profile-required')return t('Crea un perfil abans de participar.','Crea un perfil antes de participar.');
   if(error.message==='link-required')return t('Vincula la partida al núvol abans de participar.','Vincula la partida a la nube antes de participar.');
-  if(error.code==='permission-denied')return t('No es pot accedir. Comprova les normes de Firebase v98.','No se puede acceder. Comprueba las reglas de Firebase v98.');
+  if(error.code==='permission-denied')return t('No es pot accedir. Comprova les normes de Firebase v98.1.','No se puede acceder. Comprueba las reglas de Firebase v98.1.');
   return t('No s’ha pogut connectar. Torna-ho a provar.','No se ha podido conectar. Vuelve a intentarlo.');
  }
  function serial(fn){
@@ -92,7 +97,7 @@ export function setupRankings({button,getSession,bridge,openProfile,openAccount,
   if(!uid)return Promise.resolve(null);
   return serial(async()=>{
    if(current()!==uid||(!join&&enrolled!==true))return null;
-   const result=await publishRanking(session.api,session.db,uid,{join,creator:bridge.rankCreator()});
+   const result=await publishRanking(session.api,session.db,uid,{join,creator:bridge.rankCreator(),localSave:bridge.rankCreator()?bridge.snapshot():null});
    if(current()===uid){enrolled=!!result;enrolledUid=uid;}
    return result;
   });
@@ -105,7 +110,7 @@ export function setupRankings({button,getSession,bridge,openProfile,openAccount,
    const snap=await session.api.getDocFromServer(ref(session.api,session.db,uid));
    if(current()!==uid)return;
    enrolled=snap.exists();
-   if(enrolled&&bridge.rankCreator()&&!snap.data().creator)await update();
+   if(enrolled&&bridge.rankCreator())await onSaved(bridge.snapshot());
   }catch(e){console.warn('Ranking enrollment unavailable',e.code||e.message);}
  }
  async function onSaved(save){
@@ -136,7 +141,7 @@ export function setupRankings({button,getSession,bridge,openProfile,openAccount,
   const position=node('span','rank-position',['🥇','🥈','🥉'][row.position-1]||'#'+row.position);
   const avatar=node('div','rank-avatar',profile?.username?.slice(0,2).toUpperCase()||'R');
   if(profile?.photo&&validPhoto(profile.photo)){const img=node('img');img.src=profile.photo;img.alt='';avatar.replaceChildren(img);}
-  const person=node('div','rank-player');person.append(node('strong','','@'+(profile?.username||t('Jugador','Jugador'))+(own?' · '+t('Tu','Tú'):'')));
+  const person=node('div','rank-player');person.append(node('strong','','@'+(profile?.username||t('Jugador','Jugador'))+(own?' · '+t('Tu','Tú'):'')+(row.data.creator?' · 👑 '+t('Creador','Creador'):'')));
   const look=(row.data.outfit||'').split('|').map(id=>bridge.accessoryIcon?.(id)||'').filter(Boolean).join(' ');
   const info=node('small','',[(profile?.petName||''),look].filter(Boolean).join(' · '));person.append(info);
   const score=node('b','rank-value',formatted(cat,rowValue(row.data,cat,week)));item.append(position,avatar,person,score);return item;
@@ -144,12 +149,12 @@ export function setupRankings({button,getSession,bridge,openProfile,openAccount,
  async function queryTop(api,db,cat,week,limit=10){
   const collection=api.collection(db,'rankings'),field=rankField(cat,week);
   const snap=await api.getDocsFromServer(api.query(collection,api.orderBy(field,cat.lower?'asc':'desc'),api.limit(limit)));
-  const rows=snap.docs.map(d=>({id:d.id,data:d.data()})).filter(r=>r.data.creator!==true&&Number.isFinite(rowValue(r.data,cat,week)));
+  const rows=snap.docs.map(d=>({id:d.id,data:d.data()})).filter(r=>(cat.id!=='coins'||r.data.creator!==true)&&Number.isFinite(rowValue(r.data,cat,week)));
   return currentPosition(rows,cat,week);
  }
  async function ownPosition(api,db,cat,week,mine){
   const value=rowValue(mine,cat,week);
-  if(mine?.creator||!Number.isFinite(value))return null;
+  if((cat.id==='coins'&&mine?.creator)||!Number.isFinite(value))return null;
   const q=api.query(api.collection(db,'rankings'),api.where(rankField(cat,week),cat.lower?'<':'>',value));
   return 1+(await api.getCountFromServer(q)).data().count;
  }
@@ -185,20 +190,20 @@ export function setupRankings({button,getSession,bridge,openProfile,openAccount,
    [mine,profile]=await Promise.all([api.getDocFromServer(ref(api,db,uid)).then(dataOf),loadProfile(api,db,uid,cache)]);
    if(!alive())return;
    enrolled=!!mine;enrolledUid=uid;
-   if(mine&&bridge.rankCreator()&&!mine.creator){
+   if(mine&&bridge.rankCreator()){
     mine=await update();if(!alive())return;
    }
    if(!profile){
     control.append(txt('Crea el teu perfil per competir amb nom i foto.','Crea tu perfil para competir con nombre y foto.'),btn(t('Crea el perfil','Crear perfil'),'rank-primary',()=>{dlg.close();openProfile();}));
    }else if(!mine){
-    control.append(txt('Participació voluntària: es mostraran el perfil, les puntuacions, les monedes i els accessoris equipats. Pots sortir-ne quan vulguis.','Participación voluntaria: se mostrarán tu perfil, tus puntuaciones, monedas y accesorios equipados. Puedes salir cuando quieras.'));
-    control.append(btn(bridge.rankCreator()?t('Mostra la insígnia de creador','Mostrar insignia de creador'):t('Participa a la classificació','Participar en la clasificación'),'rank-primary',async()=>{
+    control.append(txt('Participació voluntària: es mostraran el perfil, les puntuacions, les monedes (excepte creadors) i els accessoris equipats. Pots sortir-ne quan vulguis.','Participación voluntaria: se mostrarán tu perfil, tus puntuaciones, monedas (excepto creadores) y accesorios equipados. Puedes salir cuando quieras.'));
+    control.append(btn(t('Participa a la classificació','Participar en la clasificación'),'rank-primary',async()=>{
      if(working)return;working=true;control.querySelectorAll('button').forEach(b=>b.disabled=true);
      try{await syncGame?.();if(current()!==uid)return;await update(true);if(alive())void render();}catch(e){if(alive()){control.append(node('p','rank-error',errorText(e)));control.append(btn(t('Obre el compte','Abrir mi cuenta'),'rank-secondary',()=>{dlg.close();openAccount();}));control.querySelectorAll('button').forEach(b=>b.disabled=false);}}finally{working=false;}
     }));
    }else{
-    control.append(txt(mine.creator?'👑 Creador · Fora de competició':'✓ Participes · S’actualitza amb la partida del núvol.',
-      mine.creator?'👑 Creador · Fuera de competición':'✓ Participas · Se actualiza con tu partida en la nube.'));
+    control.append(txt(mine.creator?'👑 Creador · Participes en tot excepte Fortuna':'✓ Participes · S’actualitza amb la partida del núvol.',
+      mine.creator?'👑 Creador · Participas en todo excepto Fortuna':'✓ Participas · Se actualiza con tu partida en la nube.'));
     const actions=node('div','rank-actions');
     actions.append(btn(t('Actualitza','Actualizar'),'rank-secondary',async()=>{if(working)return;working=true;try{await syncGame?.();if(current()!==uid)return;await update();if(alive())void render()}catch(e){if(alive())control.append(node('p','rank-error',errorText(e)))}finally{working=false;}}));
     actions.append(btn(t('Deixa de participar','Dejar de participar'),'rank-secondary',async()=>{
@@ -229,27 +234,25 @@ export function setupRankings({button,getSession,bridge,openProfile,openAccount,
    const profiles=await Promise.all(rows.map(r=>loadProfile(api,db,r.id,cache)));
    if(!alive())return;
    for(let i=0;i<rows.length;i++)if(profiles[i])body.append(playerRow(rows[i],profiles[i],cat,week,rows[i].id===uid));
-   if(mine&&!mine.creator&&profile&&!rows.some(r=>r.id===uid)){
+   if(mine&&profile&&!rows.some(r=>r.id===uid)){
     const pos=await ownPosition(api,db,cat,week,mine);
     if(!alive())return;
     if(pos){body.append(node('h3','','📍 '+t('La teva posició','Tu posición')),playerRow({id:uid,data:mine,position:pos},profile,cat,week,true));}
+    else if(cat.id==='coins'&&mine.creator)body.append(txt('El mode creador no participa a Fortuna.','El modo creador no participa en Fortuna.'));
     else body.append(txt('En aquesta categoria encara no tens rècord.','Todavía no tienes récord en esta categoría.'));
    }
-   // Display opt-in Creator badges separately; no numeric ranking fields are written for them.
-   if(mode==='global'&&cat.id==='xp'){
-    const creators=await api.getDocsFromServer(api.query(api.collection(db,'rankings'),api.where('creator','==',true),api.limit(12)));
-    if(!alive())return;
-    if(creators.docs.length){
-     const section=node('section','rank-history');section.append(node('h3','','👑 '+t('Creadors · fora de competició','Creadores · fuera de competición')));
-     for(const entry of creators.docs){const p=await loadProfile(api,db,entry.id,cache);if(!alive())return;if(p)section.append(node('p','rank-creator-name','👑 @'+p.username));}
-     body.append(section);
-    }
-   }
+
   }catch(e){if(alive()){body.replaceChildren(node('p','rank-error',errorText(e)),btn(t('Reintenta','Reintentar'),'rank-secondary',render));}}
  }
  button.addEventListener('click',show);
  dlg.addEventListener('close',()=>{gen++;});
  window.addEventListener('pet-profile-changed',()=>{void refreshEnrollment();if(dlg.open)void render();});
- window.addEventListener('pet-creator-active',()=>{if(enrolled)void update().catch(e=>console.warn('Creator ranking',e.code||e.message));});
+ window.addEventListener('pet-creator-active',()=>{if(enrolled)void onSaved(bridge.snapshot());});
+ // Local creator progress is ranked separately from the intentionally paused cloud backup.
+ function returnLocalSync(){
+  if(bridge.rankCreator()&&enrolled)void onSaved(bridge.snapshot());
+ }
+ setInterval(returnLocalSync,60000);
+ window.addEventListener('online',returnLocalSync);
  return {onSaved,authChanged(){void refreshEnrollment();if(dlg.open)void render();},unavailable(){if(dlg.open)void render();}};
 }

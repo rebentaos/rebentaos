@@ -1,5 +1,5 @@
-import { setupProfiles } from './rebentao-profile.js?v=98';
-import { setupRankings } from './rebentao-rankings.js?v=98';
+import { setupProfiles } from './rebentao-profile.js?v=98.1';
+import { setupRankings } from './rebentao-rankings.js?v=98.1';
 const button=document.getElementById('pet-cloud'),label=document.getElementById('pet-cloud-label'),bridge=window.petCloudBridge;
 const t=(ca,es)=>document.documentElement.lang==='es'?es:ca;
 const dlg=document.createElement('dialog');dlg.className='pet-cloud-dialog';document.body.append(dlg);
