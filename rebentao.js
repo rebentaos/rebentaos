@@ -5,7 +5,8 @@
   const KEY='rebentaos-pet-v1';
   const clamp=n=>Math.max(0,Math.min(100,n));
   const nextAccident=()=>Date.now()+(6+Math.random()*6)*3600000;
-  const initial=()=>({name:'Rebentao',coins:35,xp:0,rewardedLevel:1,food:85,clean:85,energy:85,happy:85,asleep:false,owned:[],equipped:'',outfit:{},hairBestMs:0,scrollBest:0,flightBest:0,raveBest:{},gangBest:0,last:Date.now(),poop:false,lastToilet:0,wet:false,nextAccident:nextAccident()});
+  const rankWeekKey=()=> 'w'+Math.floor((Date.now()-345600000)/604800000);
+  const initial=()=>({saveId:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),catchBest:0,memoryBestMoves:0,reflexBestMs:0,rankWeek:{key:rankWeekKey(),xp:0},rankCreator:false,name:'Rebentao',coins:35,xp:0,rewardedLevel:1,food:85,clean:85,energy:85,happy:85,asleep:false,owned:[],equipped:'',outfit:{},hairBestMs:0,scrollBest:0,flightBest:0,raveBest:{},gangBest:0,last:Date.now(),poop:false,lastToilet:0,wet:false,nextAccident:nextAccident()});
   const accessories={
     crown:{icon:"👑",ca:"Corona",es:"Corona",price:1425,slot:"head"},
     cap:{icon:"🧢",ca:"Gorra R",es:"Gorra R",price:209,slot:"head"},
@@ -172,6 +173,7 @@
   // Local creator unlock; no account or other player's save is affected.
   // Only a one-way verifier is distributed. The activation code stays private.
   const CREATOR_KEY='rebentaos-pet-creator-proof-v1';
+  const CREATOR_HISTORY='rebentaos-pet-creator-history-v1';
   const CREATOR_VERIFY='4c689fd5fccfd1f02b9aff14d9190ab85c50680f9845d1f61b98af4fd04ba4ee';
   let creatorMode=false,creatorBusy=false,creatorTaps=0,creatorTapStarted=0;
   async function digest(text){
@@ -182,7 +184,12 @@
   function spend(cost){if(!creatorMode)state.coins-=cost}
   function applyCreatorMode(active){
     creatorMode=active;
-    if(active)window.dispatchEvent(new Event("pet-creator-active"));
+    if(active){
+      state.rankCreator=true;
+      try{localStorage.setItem(CREATOR_HISTORY,'1')}catch{}
+      save();
+      window.dispatchEvent(new Event("pet-creator-active"));
+    }
     renderStats();renderPanel();
   }
   async function restoreCreator(){
@@ -240,6 +247,7 @@
     try{
       const data=source===undefined?JSON.parse(localStorage.getItem(KEY)||'null'):source;
       if(!data||typeof data!=='object')return d;
+      if(typeof data.saveId==='string'&&/^[a-z0-9-]{8,80}$/.test(data.saveId))d.saveId=data.saveId;
       for(const k of ['food','clean','energy','happy'])if(Number.isFinite(data[k]))d[k]=clamp(data[k]);
       for(const k of ['coins','xp'])if(Number.isFinite(data[k]))d[k]=Math.max(0,Math.min(1e8,Math.floor(data[k])));
       if(typeof data.name==='string'&&data.name.trim())d.name=data.name.trim().slice(0,20);
@@ -249,6 +257,9 @@
       if(data.outfit&&typeof data.outfit==='object'){
         for(const [slot,id] of Object.entries(data.outfit))if(d.owned.includes(id)&&accessories[id]?.slot===slot)d.outfit[slot]=id;
       }else if(d.equipped)d.outfit[accessories[d.equipped].slot]=d.equipped;
+      for(const k of ['catchBest','memoryBestMoves','reflexBestMs'])if(Number.isFinite(data[k]))d[k]=Math.max(0,Math.min(1e8,Math.floor(data[k])));
+      if(data.rankWeek?.key===rankWeekKey()&&Number.isFinite(data.rankWeek.xp))d.rankWeek={key:rankWeekKey(),xp:Math.max(0,Math.min(1e8,Math.floor(data.rankWeek.xp)))};
+      d.rankCreator=data.rankCreator===true;
       if(Number.isFinite(data.hairBestMs))d.hairBestMs=Math.max(0,data.hairBestMs);
       if(Number.isFinite(data.scrollBest))d.scrollBest=Math.max(0,data.scrollBest);
       if(Number.isFinite(data.flightBest))d.flightBest=Math.max(0,Math.floor(data.flightBest));
@@ -263,6 +274,18 @@
     return d;
   }
   let state=read(),room='living',game=null,timeoutIds=new Set(),intervalIds=new Set(),messageTimer=0,touchTime=0,careTimer=0;
+  let rankXpMarker=state.xp;
+  function rankCreator(){
+    try{return creatorMode||state.rankCreator||!!localStorage.getItem(CREATOR_HISTORY)||!!localStorage.getItem(CREATOR_KEY)}
+    catch{return creatorMode||state.rankCreator}
+  }
+  function trackRankXp(){
+    const key=rankWeekKey(),now=Math.max(0,Math.floor(state.xp));
+    if(state.rankWeek?.key!==key)state.rankWeek={key,xp:0};
+    if(rankCreator())state.rankCreator=true;
+    else if(now>rankXpMarker)state.rankWeek.xp=Math.min(1e8,state.rankWeek.xp+now-rankXpMarker);
+    rankXpMarker=now;
+  }
   let storageOK=true;
   const rooms={living:['Sala','Sala'],kitchen:['Cuina','Cocina'],bath:['Bany','Baño'],bed:['Habitació','Habitación'],games:['Sala de jocs','Sala de juegos'],shop:['Botiga','Tienda']};
   function save(){try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true}catch{storageOK=false}}
@@ -311,7 +334,7 @@
     $('pet-speech').textContent=t(ca,es);$('pet-effect').textContent=effect;
     messageTimer=setTimeout(()=>{messageTimer=0;$('pet-effect').textContent='';$('pet-speech').textContent=mood()},2700);
   }
-  function persist(){rewardLevels();save();renderStats();refreshDailyButton()}
+  function persist(){rewardLevels();trackRankXp();save();renderStats();refreshDailyButton()}
   function clearCare(){
     clearTimeout(careTimer);careTimer=0;
     const fx=$('pet-care-fx');if(fx)fx.dataset.care='';
@@ -427,7 +450,14 @@
   function every(fn,ms){const id=setInterval(fn,ms);intervalIds.add(id);return id}
   function clearGame(){if(game?.audio){game.audio.pause();window.petGameMusic?.(false)}for(const id of timeoutIds)clearTimeout(id);for(const id of intervalIds)clearInterval(id);timeoutIds.clear();intervalIds.clear();game=null}
   function finishGame(coins,xp,label){
-    if(!game)return;clearGame();tick();dailyAdd(2);
+    if(!game)return;
+    if(game.kind==='catch')state.catchBest=Math.max(state.catchBest||0,game.points);
+    if(game.kind==='memory'&&game.matched.size===12){const n=game.moves;if(n>=6&&(!state.memoryBestMoves||n<state.memoryBestMoves))state.memoryBestMoves=n}
+    if(game.kind==='reflex'&&game.results.length===5&&game.results.every(n=>Number.isFinite(n))){
+      const average=Math.max(1,Math.round(game.results.reduce((a,b)=>a+b,0)/5));
+      if(!state.reflexBestMs||average<state.reflexBestMs)state.reflexBestMs=average;
+    }
+    clearGame();tick();dailyAdd(2);
     state.coins+=Math.max(0,coins);state.xp+=Math.max(0,xp);state.happy=clamp(state.happy+12);state.energy=clamp(state.energy-4);persist();
     $('pet-panel').innerHTML='<div class="pet-game-top"><h2>'+t('Partida acabada!','¡Partida terminada!')+'</h2></div><p>'+label+'</p><p class="pet-score">+'+coins+' 🪙 · +'+xp+' XP</p><button type="button" class="pet-action" data-action="games">'+t('Torna als jocs','Volver a los juegos')+'</button>';
     say('Ben jugat!','¡Bien jugado!','🎉');
@@ -725,7 +755,7 @@
   let swipe=null;
   $('pet-stage').addEventListener('touchstart',e=>{if(game||e.target.closest('button,.games-sheet')){swipe=null;return}const p=e.changedTouches[0];swipe={x:p.clientX,y:p.clientY}},{passive:true});
   $('pet-stage').addEventListener('touchend',e=>{if(!swipe||game)return;const p=e.changedTouches[0],dx=p.clientX-swipe.x,dy=p.clientY-swipe.y;swipe=null;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.3){const keys=Object.keys(rooms),i=keys.indexOf(room);selectRoom(keys[(i+(dx<0?1:keys.length-1))%keys.length])}},{passive:true});
-  window.petCloudBridge={snapshot:()=>JSON.parse(JSON.stringify(state)),blocked:()=>creatorMode||!!localStorage.getItem(CREATOR_KEY)||!!game,restore:data=>{if(game)throw Error('game active');localStorage.setItem(KEY+'-backup-'+Date.now(),JSON.stringify(state));state=read(data);selectRoom(room)}};
+  window.petCloudBridge={snapshot:()=>JSON.parse(JSON.stringify(state)),blocked:()=>creatorMode||!!localStorage.getItem(CREATOR_KEY)||!!game,rankCreator,accessoryIcon:id=>Object.prototype.hasOwnProperty.call(accessories,id)?accessories[id].icon:'',restore:data=>{if(game)throw Error('game active');localStorage.setItem(KEY+'-backup-'+Date.now(),JSON.stringify(state));state=read(data);rankXpMarker=state.xp;selectRoom(room)}};
   $('pet-daily').addEventListener('click',()=>{if(game)return;renderDaily();$('pet-daily-dialog').showModal();$('pet-daily-dialog').scrollTop=0});
   $('daily-close').addEventListener('click',()=>$('pet-daily-dialog').close());
   $('daily-list').addEventListener('click',e=>{const b=e.target.closest('[data-daily]');if(b&&!b.disabled)claimDaily(Number(b.dataset.daily))});

@@ -39,6 +39,9 @@ export async function deleteProfile(api,db,uid,expected) {
     if (!current) return;
     const ref = validUsername(current.username) ? api.doc(db,'usernames',current.username) : null;
     const reservation = ref ? dataOf(await tx.get(ref)) : null;
+    const rankingRef=api.doc(db,'rankings',uid);
+    const ranking=dataOf(await tx.get(rankingRef));
+    if(ranking)tx.delete(rankingRef);
     tx.delete(profileRef);
     if (ref && reservation?.uid === uid) tx.delete(ref);
   });
@@ -227,6 +230,7 @@ export function setupProfiles({button,getSession,signIn,petName,nativeGoogle}) {
       try {
         if(deleting)await deleteProfile(api,db,user.uid,current);
         else await saveProfile(api,db,user.uid,current,{username:name.value,photo,petName:petInput.value});
+        window.dispatchEvent(new Event('pet-profile-changed'));
         if(gen!==generation||!dlg.open)return;
         working=false;shell(deleting?t('Perfil eliminat','Perfil eliminado'):t('Perfil desat!','¡Perfil guardado!'));
         dlg.append(note(deleting?t('La partida no s’ha modificat.','La partida no se ha modificado.'):t('El perfil ja està al núvol. El veuràs en qualsevol dispositiu amb el mateix compte.','El perfil ya está en la nube. Lo verás en cualquier dispositivo con la misma cuenta.')),btn(t('Fet','Listo'),'profile-primary',()=>dlg.close()));
