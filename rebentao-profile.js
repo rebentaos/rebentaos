@@ -1,4 +1,4 @@
-/* v97 — opt-in player profiles, independent of the private game save. */
+/* v97.1 — opt-in profiles with the Android system photo picker. */
 export const normalizeUsername = value => String(value).trim().toLowerCase();
 export const validUsername = value => /^[a-z0-9_]{3,20}$/.test(value);
 export const validPhoto = value => typeof value === 'string' &&
@@ -74,7 +74,18 @@ export function setupProfiles({button,getSession,signIn,petName,nativeGoogle}) {
   const dlg=document.createElement('dialog');
   dlg.className='pet-profile-dialog';dlg.setAttribute('aria-labelledby','pet-profile-title');
   document.body.append(dlg);
-  let generation=0, working=false, loginPending=false, loginError='';
+  const nativePhoto = nativeGoogle && navigator.userAgent.includes('PetPhoto/1');
+  const canChoosePhoto = !nativeGoogle || nativePhoto;
+  let generation=0, working=false, loginPending=false, loginError='', photoPending=null;
+  function clearPendingPhoto(){
+    if(photoPending)clearTimeout(photoPending.timer);
+    photoPending=null;
+  }
+  window.rebentaosPetPhotoResult=(request,image,reason)=>{
+    if(!photoPending||photoPending.request!==request)return;
+    const finish=photoPending.finish;
+    clearPendingPhoto();finish(image,reason);
+  };
   const el=(tag,cls,content)=> {const e=document.createElement(tag);if(cls)e.className=cls;if(content)e.textContent=content;return e};
   function btn(label,cls,run) {
     const b=el('button',cls,label);b.type='button';b.addEventListener('click',run);return b;
@@ -106,6 +117,7 @@ export function setupProfiles({button,getSession,signIn,petName,nativeGoogle}) {
     }
   }
   async function render(){
+    clearPendingPhoto();
     const gen=++generation;
     working=false;
     const {ready,failed,user,api,db}=getSession();
@@ -130,7 +142,13 @@ export function setupProfiles({button,getSession,signIn,petName,nativeGoogle}) {
     shell(t('El meu perfil','Mi perfil'));
     const form=el('form','profile-form');
     const card=el('div','profile-preview');
-    const avatar=el('div','profile-avatar');
+    const avatar=canChoosePhoto
+      ? btn('','profile-avatar profile-avatar-action',()=>pickPhoto())
+      : el('div','profile-avatar');
+    if(canChoosePhoto){
+      avatar.setAttribute('aria-label',t('Canvia la foto de perfil','Cambiar foto de perfil'));
+      avatar.title=t('Canvia la foto de perfil','Cambiar foto de perfil');
+    }
     const avatarImage=el('img');avatarImage.alt='';avatarImage.hidden=true;
     const initials=el('span','', 'R');avatar.append(initials,avatarImage);
     const words=el('div','profile-identity'), display=el('strong','','@rebentao'), petText=el('small');
@@ -144,12 +162,12 @@ export function setupProfiles({button,getSession,signIn,petName,nativeGoogle}) {
     form.append(petLabel,petInput);
     const photoTools=el('div','profile-photo-tools');
     const file=el('input');file.type='file';file.accept='image/jpeg,image/png,image/webp,image/heic,image/heif';file.id='profile-photo';file.className='profile-file';
-    const photoBtn=btn(t('📷 Tria una foto','📷 Elegir foto'),'profile-secondary',()=>file.click());
+    const photoBtn=btn(t('📷 Tria una foto','📷 Elegir foto'),'profile-secondary',()=>pickPhoto());
     const remove=btn(t('Treu la foto','Quitar foto'),'profile-secondary',()=>{photo='';file.value='';preview();});
     photoTools.append(photoBtn,remove,file);form.append(photoTools);
     const error=note('','profile-error');error.setAttribute('role','status');error.setAttribute('aria-live','polite');
-    if(nativeGoogle) {
-      // The current APK WebView does not expose a gallery picker.
+    if(nativeGoogle && !nativePhoto) {
+      // Old APKs retain the browser fallback until upgraded.
       photoBtn.hidden=true;
       const hint=note(t('Per posar o canviar la foto a l’APK, obre aquest enllaç amb Chrome i entra amb el mateix Google. La foto se sincronitza.','Para poner o cambiar la foto en la APK, abre este enlace en Chrome e inicia sesión con el mismo Google. La foto se sincroniza.'));
       const link='https://rebentaos.github.io/rebentaos/rebentao.html?profile=1';
@@ -157,6 +175,29 @@ export function setupProfiles({button,getSession,signIn,petName,nativeGoogle}) {
       url.onclick=()=>url.select();
       const copy=btn(t('Copia l’enllaç','Copiar enlace'),'profile-secondary',async()=>{try{await navigator.clipboard.writeText(link);error.textContent=t('Enllaç copiat! Obre Chrome i enganxa’l.','¡Enlace copiado! Abre Chrome y pégalo.')}catch{url.select();error.textContent=t('Mantén premut l’enllaç per copiar-lo.','Mantén pulsado el enlace para copiarlo.')}});
       form.append(hint,url,copy);
+    }
+    function pickPhoto(){
+      if(working||!canChoosePhoto)return;
+      if(!nativePhoto){file.click();return}
+      // The native app opens Android's system picker and returns only a small JPEG.
+      const request=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+      markWorking(true);error.textContent=t('Tria una foto…','Elige una foto…');
+      const finish=(image,reason)=>{
+        if(gen!==generation||!dlg.open)return;
+        markWorking(false);
+        if(reason==='cancelled'){error.textContent='';return}
+        if(!reason&&validPhoto(image)&&image){
+          photo=image;preview();error.textContent=t('Foto seleccionada. Desa els canvis.','Foto seleccionada. Guarda los cambios.');
+        }else if(reason==='busy'){
+          error.textContent=t('Hi ha un selector obert. Tanca’l i torna-ho a provar.','Hay un selector abierto. Ciérralo y vuelve a intentarlo.');
+        }else{
+          error.textContent=t('No s’ha pogut obrir aquesta foto. Torna-ho a provar.','No se ha podido abrir esa foto. Vuelve a intentarlo.');
+        }
+      };
+      photoPending={request,finish,timer:setTimeout(()=>{
+        if(photoPending?.request===request){clearPendingPhoto();finish(null,'timeout');}
+      },300000)};
+      location.href='rebentaos://pet/photo?request='+request;
     }
     function preview(){
       const username=normalizeUsername(name.value)||'rebentao';
@@ -196,7 +237,7 @@ export function setupProfiles({button,getSession,signIn,petName,nativeGoogle}) {
   }
   button.addEventListener('click',show);
   dlg.addEventListener('cancel',e=>{if(working)e.preventDefault()});
-  dlg.addEventListener('close',()=>{generation++;working=false;});
+  dlg.addEventListener('close',()=>{clearPendingPhoto();generation++;working=false;});
   if(new URLSearchParams(location.search).get('profile')==='1')show();
   return {
     authChanged(){loginPending=false;loginError='';if(dlg.open)void render();},

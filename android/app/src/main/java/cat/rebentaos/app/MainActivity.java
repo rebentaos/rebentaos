@@ -10,6 +10,7 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
+import android.provider.MediaStore;
 import android.util.Base64;
 import android.view.Gravity;
 import android.view.View;
@@ -49,7 +50,8 @@ public class MainActivity extends Activity {
     private byte[] pendingImage;
     private boolean failed;
     private AppUpdater updater;
-    private static final int PET_SIGN_IN = 103;
+    private static final int PET_SIGN_IN = 103, PET_PHOTO = 104;
+    private String petPhotoRequest;
     private boolean petSignInPending;
     private static final String PET_WEB_CLIENT = "142508429813-vj1jhlj8kn8a64m00j5b17050790rior.apps.googleusercontent.com";
     private boolean petPage() {
@@ -74,6 +76,51 @@ public class MainActivity extends Activity {
             try { startActivityForResult(client.getSignInIntent(), PET_SIGN_IN); }
             catch (RuntimeException e) { petResult(null, "unavailable"); }
         });
+    }
+
+    // The system picker grants temporary access to exactly the selected image.
+    // No broad gallery permission, file access or content access in WebView.
+    private void petPhotoResult(String request, String image, String error) {
+        if (!request.equals(petPhotoRequest)) return;
+        petPhotoRequest = null;
+        sendPetPhotoResult(request, image, error);
+    }
+
+    private void sendPetPhotoResult(String request, String image, String error) {
+        if (!isDestroyed() && !isFinishing() && petPage()) {
+            web.evaluateJavascript("window.rebentaosPetPhotoResult && window.rebentaosPetPhotoResult(" +
+                JSONObject.quote(request) + "," +
+                (image == null ? "null" : JSONObject.quote(image)) + "," +
+                (error == null ? "null" : JSONObject.quote(error)) + ")", null);
+        }
+    }
+
+    private void pickPetPhoto(String request) {
+        if (!petPage() || request == null || !request.matches("[a-f0-9]{32}")) return;
+        if (petPhotoRequest != null) {
+            sendPetPhotoResult(request, null, "busy");
+            return;
+        }
+        petPhotoRequest = request;
+        if (Build.VERSION.SDK_INT >= 33) {
+            try {
+                Intent picker = new Intent(MediaStore.ACTION_PICK_IMAGES);
+                picker.setType("image/*");
+                startActivityForResult(picker, PET_PHOTO);
+                return;
+            } catch (RuntimeException unavailable) {
+                // Older or customized devices may need the system document picker.
+            }
+        }
+        try {
+            Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            picker.addCategory(Intent.CATEGORY_OPENABLE);
+            picker.setType("image/*");
+            picker.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivityForResult(picker, PET_PHOTO);
+        } catch (RuntimeException unavailable) {
+            petPhotoResult(request, null, "unavailable");
+        }
     }
 
     @Override public void onCreate(Bundle state) {
@@ -132,7 +179,7 @@ public class MainActivity extends Activity {
 
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
-        settings.setUserAgentString(settings.getUserAgentString()+" RebentaosAPK/2 PetGoogle/1");
+        settings.setUserAgentString(settings.getUserAgentString()+" RebentaosAPK/2 PetGoogle/1 PetPhoto/1");
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
@@ -240,6 +287,14 @@ public class MainActivity extends Activity {
 
     private boolean handleNavigation(String url) {
         if ("rebentaos://pet/google".equals(url)) { if (petPage()) petSignIn(); return true; }
+        if (url.startsWith("rebentaos://pet/photo?")) {
+            Uri request = Uri.parse(url);
+            if (petPage() && "rebentaos".equals(request.getScheme()) &&
+                "pet".equals(request.getHost()) && "/photo".equals(request.getPath())) {
+                pickPetPhoto(request.getQueryParameter("request"));
+            }
+            return true;
+        }
         if (pushPage() && "rebentaos://notifications/status".equals(url)) { reportPush(); return true; }
         if (pushPage() && "rebentaos://notifications/enable".equals(url)) { enablePush(); return true; }
         if (pushPage() && "rebentaos://notifications/disable".equals(url)) { disablePush(); return true; }
@@ -345,6 +400,28 @@ public class MainActivity extends Activity {
             } catch (ApiException e) { petResult(null, "google-" + e.getStatusCode()); }
             return;
         }
+        if (requestCode == PET_PHOTO) {
+            final String request = petPhotoRequest;
+            if (request == null) return;
+            if (resultCode != RESULT_OK || data == null || data.getData() == null) {
+                petPhotoResult(request, null, "cancelled");
+                return;
+            }
+            final Uri selected = data.getData();
+            if (!"content".equals(selected.getScheme())) {
+                petPhotoResult(request, null, "invalid-photo");
+                return;
+            }
+            // Decode in a background thread; never send the original file or URI to JS.
+            new Thread(() -> {
+                String image = null;
+                try { image = PetPhoto.read(this, selected); }
+                catch (Exception | OutOfMemoryError ignored) { }
+                final String result = image;
+                runOnUiThread(() -> petPhotoResult(request, result, result == null ? "invalid-photo" : null));
+            }, "rebentaos-profile-photo").start();
+            return;
+        }
         if (requestCode != SAVE_IMAGE) return;
         if (resultCode == RESULT_OK && data != null && data.getData() != null && pendingImage != null) {
             try (OutputStream out = getContentResolver().openOutputStream(data.getData())) {
@@ -382,6 +459,7 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        petPhotoRequest = null;
         if (updater != null) updater.close();
         if (loadingPhoto != null) loadingPhoto.removeCallbacks(loadingTimeout);
         ViewGroup parent=(ViewGroup)web.getParent();

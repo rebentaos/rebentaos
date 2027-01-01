@@ -747,3 +747,8 @@ body[data-page="pet"] .pet-top .pet-profile-open{flex:0 0 auto;min-width:42px;he
 .pet-profile-dialog .profile-danger{background:transparent;color:#ffc2cb;border-color:#a45068;width:100%}
 .pet-profile-dialog .profile-note,.pet-profile-dialog .profile-error{font-size:12px;line-height:1.45;margin:3px 0;color:#eac8d4;overflow-wrap:anywhere}
 .pet-profile-dialog .profile-error{color:#ffb1b8;font-weight:700}.pet-profile-dialog .profile-error:empty{display:none}
+
+/* v97.1 — tap the portrait to change it, on the web or in the native APK. */
+.pet-profile-dialog button.profile-avatar-action{position:relative;padding:0;min-height:72px;min-width:72px;outline-offset:3px;cursor:pointer}
+.pet-profile-dialog button.profile-avatar-action::after{content:"📷";position:absolute;right:2px;bottom:2px;border-radius:50%;background:#600d25;color:white;font-size:12px;padding:3px;line-height:1;border:1px solid #f3d9e3}
+.pet-profile-dialog button.profile-avatar-action:disabled{opacity:.7}
